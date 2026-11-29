@@ -6,7 +6,7 @@ import { CrawlResult, Finding, templateOf } from './crawler';
 import { Guard } from './guard';
 
 /**
- * 権限の表（docs/guidleine.md 2 章「権限」）。
+ * 権限の表（docs/guideline.md 2 章「権限」）。
  * 巡回で見つかった全画面を、ロールごとに URL を直接開いて、見えるか・どこへ飛ばされるかを表にする。
  * 「画面上の導線は無いのに、URL を直接開くと見える」画面を権限漏れの候補（高）として出す。
  */

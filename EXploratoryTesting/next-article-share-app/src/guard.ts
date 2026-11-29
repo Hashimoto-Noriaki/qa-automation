@@ -1,7 +1,7 @@
 import { Browser, BrowserContext, BrowserContextOptions } from '@playwright/test';
 
 /**
- * 安全装置。ブラウザから出る通信を全部ここで判定する（docs/guidleine.md 3 章）。
+ * 安全装置。ブラウザから出る通信を全部ここで判定する（docs/guideline.md 3 章）。
  *
  * - POST / PUT / PATCH / DELETE は遮断（allowWrites の間だけ例外。ログイン操作用）
  * - 許可したホスト以外への通信は遮断
@@ -15,6 +15,10 @@ export interface BlockedRequest {
   method: string;
   url: string;
   reason: string;
+  /** fetch / xhr / document / image など。安全装置起因の判定に使う */
+  resourceType: string;
+  /** 遮断した時刻（ms） */
+  at: number;
 }
 
 export interface GuardOptions {
@@ -61,14 +65,14 @@ export class Guard {
     await context.route('**/*', async (route, request) => {
       const reason = this.judge(request.method(), request.url());
       if (reason) {
-        this.blocked.push({ method: request.method(), url: request.url(), reason });
+        this.blocked.push({ method: request.method(), url: request.url(), reason, resourceType: request.resourceType(), at: Date.now() });
         await route.abort('blockedbyclient');
         return;
       }
       await route.continue();
     });
     await context.routeWebSocket(/.*/, (ws) => {
-      this.blocked.push({ method: 'WS', url: ws.url(), reason: 'WebSocket' });
+      this.blocked.push({ method: 'WS', url: ws.url(), reason: 'WebSocket', resourceType: 'websocket', at: Date.now() });
       ws.close().catch(() => {});
     });
     context.on('page', (page) => {

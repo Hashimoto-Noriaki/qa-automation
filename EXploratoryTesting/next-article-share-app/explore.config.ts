@@ -2,7 +2,7 @@ import environments from './environments.json';
 
 /**
  * 探索的テストの設定。巡回のルールと安全装置の判定はすべてここの値で決まる。
- * 方針は docs/guidleine.md。
+ * 方針は docs/guideline.md。
  */
 export interface ExploreConfig {
   /** 接続先以外に通信を許すホスト（表示に必要な CDN など）。遮断した通信の一覧を見て、確かめてから足す */
@@ -11,9 +11,12 @@ export interface ExploreConfig {
   dangerousGetPaths: RegExp[];
   /** この文言を含むボタンは押さない（小文字で比較） */
   dangerousWords: string[];
-  /** 画面に出ていたらエラーとみなす文言 */
+  /**
+   * 画面に出ていたらエラーとみなす文言。
+   * 本文全体ではなく、タイトル・h1〜h3・[role=alert] だけに当てる（article / li の中は投稿などの中身なので除く）
+   */
   errorTextPatterns: RegExp[];
-  /** 読み込み中の表示 */
+  /** 読み込み中の表示。errorTextPatterns と同じ範囲と [role=status] に当てる（aria-busy / progressbar は文言に関係なく読み込み中とみなす） */
   loadingTextPattern: RegExp;
   /** 1 ロールあたりの持ち時間 */
   budgetMs: number;

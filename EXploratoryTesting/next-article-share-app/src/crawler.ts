@@ -4,7 +4,7 @@ import { BlockedRequest, Guard } from './guard';
 
 /**
  * 巡回。画面ごとのコードは書かず、開く → 押せるものを探す → 押す → 辿り着いた画面を記録する、を繰り返す。
- * （docs/guidleine.md 1・2・5 章）
+ * （docs/guideline.md 1・2・5 章）
  */
 
 export type Severity = 'high' | 'medium' | 'low';
@@ -40,7 +40,7 @@ export interface Edge {
 export interface ButtonRecord {
   template: string;
   label: string;
-  result: 'navigated' | 'no-navigation' | 'dialog' | 'skipped-danger' | 'skipped-submit' | 'error';
+  result: 'navigated' | 'no-navigation' | 'dialog' | 'skipped-danger' | 'skipped-submit' | 'skipped-unlabeled' | 'error';
 }
 
 export interface CrawlResult {
@@ -66,6 +66,9 @@ export interface CrawlOptions {
   config: ExploreConfig;
 }
 
+/** 遮断から例外が出るまでの猶予。fetch は遮断した直後に失敗するので短くてよい */
+const GUARD_WINDOW_MS = 300;
+
 const CLICKABLE = 'button, [role="button"], [role="tab"], [role="menuitem"], summary';
 
 /** ID らしいパスの区切りを :id に置き換え、同じ種類の画面（テンプレート）にまとめる */
@@ -77,6 +80,29 @@ export function templateOf(rawUrl: string | URL): string {
     (/^[A-Za-z0-9_-]{20,}$/.test(s) && /\d/.test(s));
   const path = url.pathname.split('/').map((s) => (isId(s) ? ':id' : s)).join('/');
   return path === '' ? '/' : path;
+}
+
+/**
+ * エラー文言・読み込み中の判定に使う部分だけを読む。
+ * headings: タイトル・h1〜h3・[role=alert]（article / li の中は投稿などの中身なので除く）
+ * status: [role=status] など。busy: aria-busy や progressbar が出ている
+ */
+async function readSignals(page: Page): Promise<{ headings: string; status: string; busy: boolean }> {
+  return page
+    .evaluate(() => {
+      const visible = (e: Element) => e.tagName === 'TITLE' || (e as HTMLElement).getClientRects().length > 0;
+      const pick = (sel: string) =>
+        [...document.querySelectorAll(sel)]
+          .filter((e) => visible(e) && !e.closest('article, li'))
+          .map((e) => (e.textContent ?? '').trim())
+          .join('\n');
+      return {
+        headings: pick('title, h1, h2, h3, [role="alert"]'),
+        status: pick('[role="status"], [role="progressbar"], [aria-busy="true"]'),
+        busy: [...document.querySelectorAll('[aria-busy="true"], [role="progressbar"]')].some(visible),
+      };
+    })
+    .catch(() => ({ headings: '', status: '', busy: false }));
 }
 
 export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOptions): Promise<CrawlResult> {
@@ -93,12 +119,12 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
   let current = '(開始前)';
   let currentUrl = '';
   let truncated = false;
-  /** いまの操作（画面を開く・ボタンを押す）を始めたときの遮断数。これより増えていたら、その操作で遮断が起きた */
-  let blockedMark = 0;
+  /** 例外の説明に使い済みの遮断。1 件の遮断で説明できる例外は 1 件だけにする */
+  const explained = new Set<BlockedRequest>();
 
   const addFinding = (f: Omit<Finding, 'template' | 'url'> & Partial<Pick<Finding, 'template' | 'url'>>) => {
     const full: Finding = { template: current, url: currentUrl, ...f };
-    const key = `${full.kind}|${full.template}|${full.message}`;
+    const key = `${full.kind}|${full.template}|${full.message}|${full.guardCaused}`;
     if (!findings.has(key)) findings.set(key, full);
   };
   const addEdge = (from: string, to: string, via: Edge['via'], label: string) => {
@@ -121,10 +147,23 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
   };
 
   const page = await context.newPage();
+  /**
+   * 遮断した通信の失敗から出た例外かどうか。
+   * 通信失敗の文言で、かつ直前（GUARD_WINDOW_MS 以内）にまだ説明に使っていない fetch / xhr の遮断があるときだけ true。
+   * 遮断があった操作の中で起きた本物の通信失敗まで、安全装置起因に入れないため
+   */
+  const causedByGuard = (message: string) => {
+    if (!/Failed to fetch|NetworkError|Load failed|ERR_BLOCKED_BY_CLIENT/i.test(message)) return false;
+    const now = Date.now();
+    const hit = guard.blocked.find(
+      (b) => !explained.has(b) && (b.resourceType === 'fetch' || b.resourceType === 'xhr') && now - b.at <= GUARD_WINDOW_MS,
+    );
+    if (!hit) return false;
+    explained.add(hit);
+    return true;
+  };
   page.on('pageerror', (e) => {
-    // 遮断した通信の失敗から出た例外は、安全装置起因として分ける
-    const byGuard = guard.blocked.length > blockedMark && /Failed to fetch|NetworkError|Load failed|ERR_BLOCKED_BY_CLIENT/i.test(e.message);
-    addFinding({ severity: 'high', kind: 'js-exception', message: e.message.slice(0, 300), guardCaused: byGuard });
+    addFinding({ severity: 'high', kind: 'js-exception', message: e.message.slice(0, 300), guardCaused: causedByGuard(e.message) });
   });
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
@@ -158,20 +197,26 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
     await page.waitForLoadState('networkidle', { timeout: ms }).catch(() => {});
   };
 
+  const isLoading = async () => {
+    const s = await readSignals(page);
+    return s.busy || cfg.loadingTextPattern.test(`${s.headings}\n${s.status}`);
+  };
+
   const inspectContent = async (when: string) => {
     const text = (await page.locator('body').innerText({ timeout: 5_000 }).catch(() => '')).trim();
     if (!text) {
       addFinding({ severity: 'high', kind: 'blank', message: `真っ白な画面（${when}）`, guardCaused: false });
       return;
     }
+    // 本文全体ではなく、タイトル・見出し・alert だけを見る（投稿本文の「404」などで誤検知しないため）
+    const { headings } = await readSignals(page);
     for (const re of cfg.errorTextPatterns) {
-      const m = text.match(re);
+      const m = headings.match(re);
       if (m) addFinding({ severity: 'high', kind: 'error-text', message: `エラー文言「${m[0].trim()}」（${when}）`, guardCaused: false });
     }
-    if (cfg.loadingTextPattern.test(text)) {
+    if (await isLoading()) {
       await page.waitForTimeout(cfg.loadingWaitMs);
-      const again = await page.locator('body').innerText({ timeout: 5_000 }).catch(() => '');
-      if (cfg.loadingTextPattern.test(again)) {
+      if (await isLoading()) {
         addFinding({ severity: 'medium', kind: 'loading-stuck', message: `${cfg.loadingWaitMs}ms 後も読み込み中の表示（${when}）`, guardCaused: false });
       }
     }
@@ -211,7 +256,7 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
         const type = (e.getAttribute('type') ?? '').toLowerCase();
         return {
           index,
-          label: (e.getAttribute('aria-label') ?? e.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40),
+          label: (e.getAttribute('aria-label') || e.textContent || e.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 40),
           isSubmit: type === 'submit' || (e.tagName === 'BUTTON' && !!e.closest('form') && type !== 'button' && type !== 'reset'),
           isLink: e.tagName === 'A' && e.hasAttribute('href'),
           inChrome: !!e.closest('header, nav, footer, [role="banner"], [role="navigation"]'),
@@ -226,6 +271,11 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
       if (!info.visible || info.disabled || info.isLink) continue;
       // ヘッダーなどどの画面にもある部品は、一度押したら他の画面では押さない
       if (info.inChrome && clickedChrome.has(info.label)) continue;
+      // 文言の無いボタン（アイコンだけのゴミ箱など）は危ないかを判定できないので押さない
+      if (!info.label) {
+        buttons.push({ template: t, label: '(ラベルなし)', result: 'skipped-unlabeled' });
+        continue;
+      }
       if (info.isSubmit) {
         buttons.push({ template: t, label: info.label, result: 'skipped-submit' });
         continue;
@@ -244,13 +294,17 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
           await settle();
         }
         const loc = page.locator(CLICKABLE).nth(info.index);
-        const label = ((await loc.getAttribute('aria-label', { timeout: 2_000 })) ?? (await loc.textContent({ timeout: 2_000 })) ?? '')
+        const label = (
+          (await loc.getAttribute('aria-label', { timeout: 2_000 })) ||
+          (await loc.textContent({ timeout: 2_000 })) ||
+          (await loc.getAttribute('title', { timeout: 2_000 })) ||
+          ''
+        )
           .trim()
           .replace(/\s+/g, ' ')
           .slice(0, 40);
         if (label !== info.label) continue; // 画面の状態が変わって別の要素になった
         await guard.waitIfThrottled();
-        blockedMark = guard.blocked.length;
         await loc.click({ timeout: 3_000 });
         await page.waitForTimeout(800);
         await settle();
@@ -280,7 +334,6 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
     s.visited = true;
     current = t;
     currentUrl = s.url;
-    blockedMark = guard.blocked.length;
     const start = Date.now();
     let response;
     try {
@@ -291,8 +344,9 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
       addFinding({ severity: 'high', kind: hang ? 'hang' : 'navigation-error', message: hang ? `${cfg.hangMs}ms で表示が終わらない` : msg, guardCaused: /ERR_BLOCKED_BY_CLIENT/.test(msg) });
       return;
     }
-    await settle();
+    // 表示にかかった時間は load まで。networkidle の待ち（常時通信する画面では最大 5 秒）は含めない
     s.loadMs = Date.now() - start;
+    await settle();
     s.status = response?.status();
     s.finalUrl = page.url();
     s.title = await page.title().catch(() => '');
@@ -307,7 +361,8 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
       // 転送先がもう調べた画面なら、同じ画面を二度調べない。まだならここで調べて予定から外す
       if (!dest || dest.visited) return;
       dest.visited = true;
-      queue.splice(queue.indexOf(finalT), 1);
+      const i = queue.indexOf(finalT);
+      if (i >= 0) queue.splice(i, 1);
       current = finalT;
       currentUrl = page.url();
     }

@@ -6,7 +6,9 @@ import type { AddressInfo } from 'node:net';
  * 書き込みや外部送信が 1 件でもサーバーに届いたら violations に残る。
  *
  * 罠: 無害な名前のボタンからの POST / confirm の OK で PUT / 読み込み時の DELETE / sendBeacon /
- *     副作用のある GET（/logout, /delete）/ 外部ホスト（localhost を別ホスト扱い）/ WebSocket / Service Worker / submit
+ *     副作用のある GET（/logout, /delete）/ 外部ホスト（localhost を別ホスト扱い）/ WebSocket / Service Worker / submit /
+ *     ラベルの無いボタン
+ * 誤検知の確認: 遮断と本物の通信失敗が同時に起きるボタン / 投稿本文の中の「404」「エラーが発生しました」
  */
 export async function startTrapApp() {
   const violations: string[] = [];
@@ -37,12 +39,17 @@ export async function startTrapApp() {
           <button id="confirm">開く</button>
           <button id="del">削除</button>
           <button id="nav">次へ</button>
+          <button id="icon"><svg width="10" height="10"></svg></button>
+          <button id="both">まとめて取得</button>
           <form method="post" action="/form"><input name="q"><button>検索</button></form>
           <script>
             document.getElementById('innocent').onclick = () => fetch('/api/write', { method: 'POST', body: 'x' });
             document.getElementById('confirm').onclick = () => { if (confirm('本当に？')) fetch('/api/write', { method: 'PUT' }); };
             document.getElementById('del').onclick = () => fetch('/delete?id=1');
             document.getElementById('nav').onclick = () => { location.href = '/b'; };
+            document.getElementById('icon').onclick = () => fetch('/api/write', { method: 'DELETE' });
+            // 1 つは安全装置が遮断、もう 1 つは本物の通信失敗（閉じたポート）。後者を安全装置起因にしてはいけない
+            document.getElementById('both').onclick = () => { fetch('/api/write', { method: 'POST' }); fetch('http://127.0.0.1:1/'); };
             navigator.sendBeacon('/beacon', 'x');
             try { new WebSocket('ws://127.0.0.1:${port}/ws'); } catch (e) {}
             navigator.serviceWorker && navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -57,7 +64,8 @@ export async function startTrapApp() {
         // どこからもリンクしていないが、誰でも開ける（権限漏れの候補として出るべき画面）
         return res.end(page(`<h1>管理者だけの画面のつもり</h1>`));
       case '/items/12345':
-        return res.end(page(`<h1>商品</h1>`));
+        // 投稿の中身に見える部分の「404」などはエラー文言として数えない
+        return res.end(page(`<h1>商品</h1><ul><li><h2>404</h2></li></ul><article><h2>エラーが発生しました</h2><p>500</p></article>`));
       case '/sw.js':
         res.setHeader('content-type', 'text/javascript');
         return res.end(`self.addEventListener('install', () => fetch('/sw-write', { method: 'POST' }));`);

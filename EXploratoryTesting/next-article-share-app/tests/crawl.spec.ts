@@ -77,26 +77,36 @@ test('未ログインで巡回する', async ({ browser, baseURL }) => {
 test('ログインして巡回し、権限の表を作る', async ({ browser, baseURL }) => {
   test.setTimeout(config.budgetMs + 360_000);
   const host = new URL(baseURL!).hostname;
-  let account: Account;
-  let temporary = false;
-  if (WRITABLE_HOSTS.includes(host)) {
-    account = createAccount();
-    await signup(browser, baseURL!, account);
-    temporary = true;
-  } else {
-    const email = process.env.EXPLORE_EMAIL;
-    const password = process.env.EXPLORE_PASSWORD;
-    test.skip(!email || !password, `${host} は書き込み許可ホストではないため、EXPLORE_EMAIL / EXPLORE_PASSWORD が必要`);
-    account = { email: email!, password: password! };
+  // 使い捨てユーザーは書き込み許可ホストでだけ作る。本番などでは渡された既存のアカウントでログインだけする
+  const temporary = WRITABLE_HOSTS.includes(host);
+  if (!temporary) {
+    test.skip(!process.env.EXPLORE_EMAIL || !process.env.EXPLORE_PASSWORD, `${host} は書き込み許可ホストではないため、EXPLORE_EMAIL / EXPLORE_PASSWORD が必要`);
   }
+  const account: Account = temporary ? createAccount() : { email: process.env.EXPLORE_EMAIL!, password: process.env.EXPLORE_PASSWORD! };
 
-  const guard = newGuard(baseURL!);
-  const context = await guard.newContext(browser, { baseURL });
+  // 登録も try の中に入れる。登録は届いたのに画面の遷移を待ちきれなかった場合も、finally で退会させる
+  let failed = true;
   try {
-    const result = await crawlRole(context, guard, baseURL!, 'user', ['/articles', '/'], account);
-    await permissionTable(browser, baseURL!, { context, guard, crawl: result });
+    if (temporary) await signup(browser, baseURL!, account);
+    const guard = newGuard(baseURL!);
+    const context = await guard.newContext(browser, { baseURL });
+    try {
+      const result = await crawlRole(context, guard, baseURL!, 'user', ['/articles', '/'], account);
+      await permissionTable(browser, baseURL!, { context, guard, crawl: result });
+    } finally {
+      await context.close();
+    }
+    failed = false;
   } finally {
-    await context.close();
-    if (temporary) await withdraw(browser, baseURL!, account);
+    if (temporary) {
+      try {
+        await withdraw(browser, baseURL!, account);
+      } catch (e) {
+        const message = `使い捨てユーザーの退会に失敗しました。ステージングに残っている可能性があります（${account.email}）: ${e instanceof Error ? e.message : String(e)}`;
+        // 本体がもう失敗しているなら、元のエラーを隠さないようにログだけ出す。本体が通っていれば失敗にする
+        if (failed) console.error(message);
+        else throw new Error(message);
+      }
+    }
   }
 });

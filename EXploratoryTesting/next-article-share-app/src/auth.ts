@@ -44,16 +44,30 @@ export async function signup(browser: Browser, baseURL: string, account: Account
   }
 }
 
-/** 安全装置の無いコンテキストでログインして退会する。退会で投稿も消える */
-export async function withdraw(browser: Browser, baseURL: string, account: Account) {
+/**
+ * 安全装置の無いコンテキストでログインして退会する。退会で投稿も消える。
+ * 登録が途中で失敗した場合にも呼ぶので、ログインが拒否された（＝登録されていない）ときは何もせず false を返す。
+ * どちらとも判定できないときは例外を投げる（データが残っている可能性がある）
+ */
+export async function withdraw(browser: Browser, baseURL: string, account: Account): Promise<boolean> {
   const context = await browser.newContext({ baseURL });
   try {
     const page = await context.newPage();
-    await login(page, account);
+    await page.goto('/login');
+    await page.getByPlaceholder('メールアドレス').fill(account.email);
+    await page.getByPlaceholder('パスワード').fill(account.password);
+    await page.locator('button[type="submit"]').filter({ hasText: 'ログイン' }).click();
+    const result = await Promise.race([
+      page.waitForURL((url) => url.pathname !== '/login', { timeout: 30_000 }).then(() => 'loggedIn' as const),
+      page.getByText('メールアドレスまたはパスワードが間違っています').waitFor({ timeout: 30_000 }).then(() => 'rejected' as const),
+    ]).catch(() => 'unknown' as const);
+    if (result === 'rejected') return false;
+    if (result === 'unknown') throw new Error(`退会のためのログインの結果を判定できませんでした（${account.email}）`);
     await page.goto('/settings/withdraw');
     page.once('dialog', (d) => d.accept());
     await page.getByRole('button', { name: '退会する' }).click();
     await page.waitForURL((url) => !url.pathname.startsWith('/settings'), { timeout: 30_000 });
+    return true;
   } finally {
     await context.close();
   }
