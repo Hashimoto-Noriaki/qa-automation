@@ -1,0 +1,3 @@
+# Maestro のワークスペース設定。`maestro test .` で flows/ 配下のフローをまとめて流す
+flows:
+  - "flows/**"

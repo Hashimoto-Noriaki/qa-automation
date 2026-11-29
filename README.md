@@ -94,4 +94,5 @@ Playwright（TypeScript） / claude.ai Artifact（テストケース台帳） / 
 | ディレクトリ | 内容 |
 | --- | --- |
 | [`e2e/playwright-next-article-share-app`](e2e/playwright-next-article-share-app) | next-article-share-app の外部 E2E（Playwright）。テストケースの運用ルールと registry は `test-management/` |
+| [`e2e/maestro-line-official`](e2e/maestro-line-official) | エルメの公式 LINE のモバイル E2E（Maestro）。枠だけで、フローは未作成（[#46](https://github.com/Hashimoto-Noriaki/qa-automation/issues/46)） |
 | [`poc/`](poc) | 外部 E2E の計画書と、セキュリティ系ツールの評価計画 |

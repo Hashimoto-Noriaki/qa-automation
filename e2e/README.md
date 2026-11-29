@@ -8,6 +8,7 @@
 | ディレクトリ | 対象 | ツール |
 | --- | --- | --- |
 | [playwright-next-article-share-app](playwright-next-article-share-app/) | [next-article-share-app](https://github.com/Hashimoto-Noriaki/next-article-share-app)（外部 E2E） | Playwright |
+| [maestro-line-official](maestro-line-official/) | エルメ（L Message）で運用する公式 LINE（Android の LINE アプリ）。枠だけ・[#46](https://github.com/Hashimoto-Noriaki/qa-automation/issues/46) | Maestro |
 
 ## 決まりごと
 
@@ -18,7 +19,7 @@
 
 ## プロジェクトを足すとき
 
-1. `e2e/<ツール>-<アプリ>/` を作り、その中で `npm init playwright@latest` などで初期化する
+1. `e2e/<ツール>-<アプリ>/` を作り、その中で `npm init playwright@latest` など（Maestro なら `config.yaml` と `flows/`）で初期化する
 2. `test-management/README.md`（運用ルール）を置く。既存のプロジェクトのものを写して直すと早い
 3. この README の「プロジェクト」の表、ルートの `README.md` の「構成」、`AGENTS.md` に行を足す
 
