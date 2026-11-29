@@ -52,14 +52,20 @@ test('[ART-008] 他人の記事の編集 URL に直接アクセスしても編�
 
   await test.step('編集 URL から保存を試みる', async () => {
     await page.goto(`${url}/edit`);
-    // フォームはクライアント側で描画されるため、描画が落ち着いてから有無を見る
-    await page.waitForLoadState('networkidle');
     const titleInput = page.getByPlaceholder('タイトルを入力してください');
-    // 編集画面が出ない（エラー・リダイレクト）なら保存は試せないので、ここで終わる
-    if ((await titleInput.count()) === 0) return;
+    // フォームはクライアント側で描画されるため、一定時間待ってもフォームが出ないときだけ「編集画面が出ない」とみなす
+    const formShown = await titleInput
+      .waitFor({ state: 'visible', timeout: 15_000 })
+      .then(() => true)
+      .catch(() => false);
+    // 編集画面が出ない（エラー・リダイレクト）なら保存は試せないので、ここで終わる（次の step で記事が変わっていないことは確認する）
+    if (!formShown) return;
     await titleInput.fill(hijackedTitle);
-    // 保存（Server Action の POST）の応答を待ってから確認する
-    const saved = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().startsWith(`${url}/edit`));
+    // 保存（Server Action の POST）の応答を待ってから確認する。URL のクエリ・ハッシュに左右されないようパスで比較する
+    const editPath = new URL(`${url}/edit`).pathname;
+    const saved = page.waitForResponse(
+      (res) => res.request().method() === 'POST' && new URL(res.url()).pathname === editPath,
+    );
     await page.locator('button').filter({ hasText: '更新する' }).click();
     await saved;
   });
