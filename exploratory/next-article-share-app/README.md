@@ -1,7 +1,7 @@
 # 自動の探索的テスト（next-article-share-app）
 
 画面ごとのテストコードを書かず、ブラウザで画面を開いて押せるものを押し、辿り着いた画面とエラーを記録する。
-方針は [docs/guideline.md](docs/guideline.md)。`e2e/playwright-next-article-share-app`（ケースごとの自動テスト）とは別の、独立した Playwright プロジェクト。
+方針は [../docs/guideline.md](../docs/guideline.md)。`e2e/playwright-next-article-share-app`（ケースごとの自動テスト）とは別の、独立した Playwright プロジェクト。
 
 ## 使い方
 
@@ -28,6 +28,11 @@ npm run approve -- stg                                        # 直近の結果�
 | 前回比較 | `baseline/<環境>/<ロール>.json` と比べ、消えた画面・遷移、新しい検知を出す |
 | 権限 | 見つかった全画面を未ログイン・ログインで直接開いて表にする（`results/<環境>/latest/permissions.md`）。導線が無いのに開ける画面を権限漏れの候補（高）にする。未ログインでも開ける公開の画面は候補にせず低で残す。前回の表と比べて変わったセルを中で出す |
 | イレギュラー操作・入力値・シナリオ・巡回予定の一覧 | 未着手 |
+
+## 探索セッション（2 層目）
+
+チャーターは [charters/](charters/)、探索ノートは [sessions/](sessions/) に置く（書式は各 `README.md`）。
+今は書式だけで、人が手で探索した記録にも使える。AI がブラウザを操作する仕組みは未着手。
 
 ロールは `anonymous`（未ログイン）と `user`（ログイン）。`user` は書き込み許可ホスト（local / stg）なら
 `e2e-explore-...@example.com` の使い捨てユーザーを登録し、最後に退会させる。それ以外のホストでは

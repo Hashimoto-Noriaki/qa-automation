@@ -4,7 +4,7 @@ import { BlockedRequest, Guard } from './guard';
 
 /**
  * 巡回。画面ごとのコードは書かず、開く → 押せるものを探す → 押す → 辿り着いた画面を記録する、を繰り返す。
- * （docs/guideline.md 1・2・5 章）
+ * （exploratory/docs/guideline.md 1・2・5 章）
  */
 
 export type Severity = 'high' | 'medium' | 'low';

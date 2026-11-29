@@ -10,7 +10,8 @@
   - `playwright-ec2` — デモ EC サイト（tutorialsninja）の E2E
   - `playwright-next-article-share-app` — 別リポジトリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next-article-share-app) の外部 E2E
 - `e2e/<プロジェクト>/test-management/` — テストケースの運用ルール（`README.md`）と、機能ごとの `<機能>/TEST_CASE_ID_REGISTRY.md`（ケース ID と自動テストの対応表）。ケースの中身の正本はリポジトリではなく claude.ai の Artifact（テストケース台帳。URL は `test-management/README.md`。いずれスプレッドシートに移す）。自動化の状況の正本は registry で、台帳の `automation_status` は更新しない。Playwright のテスト名は `[ケースID] タイトル` にし、テストを足す・消す・移す PR では同じ registry も直す。
-- `EXploratoryTesting/next-article-share-app/` — 自動の探索的テスト（画面ごとのコードを書かず巡回してエラー・権限の表・前回との差分を出す）。独立した Playwright プロジェクトで、方針は `docs/guideline.md`、使い方は `README.md`。巡回中の通信はすべて `src/guard.ts`（安全装置）を通し、POST などの書き込みを遮断する。例外はログイン操作の POST だけで、本番でもこれは許す（セッションを作るだけでデータは書き込まない。上の「本番に向けて書き込み系テストを流さない」の例外）。本番では使い捨てユーザーを作らず、人が渡した既存アカウント（`EXPLORE_EMAIL` / `EXPLORE_PASSWORD`）でログインする。自己テスト（`npm run selftest`）が通らなければ実環境を巡回しない。AI がブラウザを操作する探索セッション層を足す予定（未着手）。
+- `exploratory/` — 探索的テスト。方針はアプリに依存しない `exploratory/docs/guideline.md`、層とアプリの一覧は `exploratory/README.md`。
+- `exploratory/next-article-share-app/` — 自動の探索的テスト（画面ごとのコードを書かず巡回してエラー・権限の表・前回との差分を出す）。独立した Playwright プロジェクトで、使い方は `README.md`。探索セッション（2 層目）のチャーターは `charters/`、探索ノートは `sessions/`（書式は各 `README.md`）。巡回中の通信はすべて `src/guard.ts`（安全装置）を通し、POST などの書き込みを遮断する。例外はログイン操作の POST だけで、本番でもこれは許す（セッションを作るだけでデータは書き込まない。上の「本番に向けて書き込み系テストを流さない」の例外）。本番では使い捨てユーザーを作らず、人が渡した既存アカウント（`EXPLORE_EMAIL` / `EXPLORE_PASSWORD`）でログインする。自己テスト（`npm run selftest`）が通らなければ実環境を巡回しない。AI がブラウザを操作する探索セッション層を足す予定（未着手）。
 - `poc/` — 計画書と評価記録。セキュリティ系ツールの評価（`poc/docs/`）と、外部 E2E の計画（`poc/next-article-share-app/poc-plan.md`）。
   - `poc/targets/`, `poc/tools/` は clone した外部コードの置き場で git 管理外。リポジトリに取り込まない。
 
