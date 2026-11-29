@@ -12,7 +12,7 @@
 - `exploratory/` — 探索的テスト。方針はアプリに依存しない `exploratory/docs/guideline.md`、層とアプリの一覧は `exploratory/README.md`。
 - `exploratory/next-article-share-app/` — 自動の探索的テスト（画面ごとのコードを書かず巡回してエラー・権限の表・前回との差分を出す）。独立した Playwright プロジェクトで、使い方は `README.md`。探索セッション（2 層目）のチャーターは `charters/`、探索ノートは `sessions/`（書式は各 `README.md`）。巡回中の通信はすべて `src/guard.ts`（安全装置）を通し、POST などの書き込みを遮断する。例外はログイン操作の POST だけで、本番でもこれは許す（セッションを作るだけでデータは書き込まない。上の「本番に向けて書き込み系テストを流さない」の例外）。本番では使い捨てユーザーを作らず、人が渡した既存アカウント（`EXPLORE_EMAIL` / `EXPLORE_PASSWORD`）でログインする。自己テスト（`npm run selftest`）が通らなければ実環境を巡回しない。AI がブラウザを操作する探索セッション層を足す予定（未着手）。
 - `uat/` — UAT（受け入れテスト）。方針はアプリに依存しない `uat/docs/guideline.md`、next-article-share-app での読み替え（依頼票はアプリの GitHub Issue、本番では書き込まない、など）と未決事項は `uat/README.md`。UAT は単独の工程にせず、ステージングでの「リリース前の確認」の中でリグレッションの後に行う。確認中は機能フリーズ → コードフリーズで `master` に入れるものを絞り、リリースは確認した commit を指定する。キット（`uat/_kit/`）は未着手。
-- `poc/` — 計画書と評価記録。セキュリティ系ツールの評価（`poc/docs/`）と、外部 E2E の計画（`poc/next-article-share-app/poc-plan.md`）。
+- `poc/` — 計画書と評価記録。セキュリティ系ツールの評価（`poc/docs/`）と、外部 E2E の計画（`poc/next-article-share-app/poc-plan.md`）、エルメの公式 LINE を Maestro で操作する PoC（`poc/line-official-maestro/poc-plan.md`、issue #46。テスト用の公式アカウントと規約の確認が済むまでフローを流さない。普段使いの LINE アカウントと本番の公式アカウントでは試さない。合否の基準を満たしたら `e2e/maestro-line-official/` に移す）。
   - `poc/targets/`, `poc/tools/` は clone した外部コードの置き場で git 管理外。リポジトリに取り込まない。
 
 lint・ビルドのスクリプトは無い。`playwright-next-article-share-app` には型チェックなどの静的チェック `scripts/check.sh` と、環境を指定して実行する `scripts/run.sh` がある。
