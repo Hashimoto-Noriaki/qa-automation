@@ -6,8 +6,7 @@
 
 テスト対象アプリのコードを持たない、外部 QA 用リポジトリ。ドキュメント・テスト名は日本語で書かれている。
 
-- `e2e/` — 独立した Playwright プロジェクト群。ルートに `package.json` は無く（ワークスペースでもない）、コマンドは各プロジェクトのディレクトリで実行する。
-  - `playwright-ec2` — デモ EC サイト（tutorialsninja）の E2E
+- `e2e/` — 独立した Playwright プロジェクト群（一覧・命名・足し方は `e2e/README.md`）。ルートに `package.json` は無く（ワークスペースでもない）、コマンドは各プロジェクトのディレクトリで実行する。
   - `playwright-next-article-share-app` — 別リポジトリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next-article-share-app) の外部 E2E
 - `e2e/<プロジェクト>/test-management/` — テストケースの運用ルール（`README.md`）と、機能ごとの `<機能>/TEST_CASE_ID_REGISTRY.md`（ケース ID と自動テストの対応表）。ケースの中身の正本はリポジトリではなく claude.ai の Artifact（テストケース台帳。URL は `test-management/README.md`。いずれスプレッドシートに移す）。自動化の状況の正本は registry で、台帳の `automation_status` は更新しない。Playwright のテスト名は `[ケースID] タイトル` にし、テストを足す・消す・移す PR では同じ registry も直す。
 - `exploratory/` — 探索的テスト。方針はアプリに依存しない `exploratory/docs/guideline.md`、層とアプリの一覧は `exploratory/README.md`。
@@ -68,10 +67,6 @@ BASE_URL=https://example.com/ npm test           # 接続先の切り替え
 - タイムアウトが長いのはサーバーレス環境（Vercel / Cloud Run）のコールドスタート対策。
 
 poc-plan.md の「ディレクトリ構成（案）」は `poc/next-article-share-app/` 配下を想定しているが、実装は `e2e/playwright-next-article-share-app/` にある。実装済みなのは `@smoke` のシナリオ 1〜3（`tests/smoke/`）と、fixture を使うシナリオ 4・5（`tests/regression/`。シナリオ 5 はケース ID ごとに分け、記事の CRUD として `article-crud.spec.ts` にある）。書き込み系テストは `fixtures/index.ts` の `test` を使う（`testUser` は後片付けで退会させ、記事も一緒に削除される）。書き込み系は許可したホスト（`WRITABLE_HOSTS`）でのみ動く。GitHub Actions はステージング向けの手動実行（`.github/workflows/e2e-next-article-share-app.yml`、`workflow_dispatch`）のみ。デプロイ後の自動起動と本番は未着手。
-
-## playwright-ec2 の注意点
-
-`baseURL` がパス付き（`.../demo/`）なので、遷移は相対パスで書く（`page.goto('./')`）。`page.goto('/')` だと `/demo/` が外れる。
 
 ## セキュリティ PoC の安全境界
 
