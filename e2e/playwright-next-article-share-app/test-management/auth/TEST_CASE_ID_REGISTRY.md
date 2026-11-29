@@ -11,3 +11,5 @@
 | 5 | AUTH-005 | 実装済 | `tests/regression/signup-validation.spec.ts` | 本番は対象外。テストは 2 本（空欄・パスワードの文字数 / メール形式）。チェックが壊れて登録された場合に備え、送る認証情報を `cleanupAlso` で後片付けの対象にする。メール形式は UI から片付けられないため、テスト全体で同じオリジンへの POST を遮断して確認（ブラウザ標準のチェックを `validity` と `noValidate` で確認） |
 | 6 | AUTH-006 | 実装済 | `tests/regression/signup-validation.spec.ts` | 本番は対象外。`loggedInPage` で登録 → ログアウトし、同じメール・別のパスワードで送信（`cleanupAlso` で後片付け）。「登録されない」は送ったパスワードでログインできないことで確認 |
 | 7 | AUTH-013 | 実装済 | `tests/regression/password-reset.spec.ts` | 本番は対象外。未登録のアドレスなのでメールは送られず、fixture も使わない |
+| 8 | AUTH-007 | 実装済 | `tests/regression/login.spec.ts` | 台帳では本番も自動（`@smoke`）だが、本番の固定テストアカウントが無いため当面はステージングのみ。`loggedInPage` で登録 → ログアウト → ログインし直し、`/articles` に遷移してログアウトボタンが出ることで確認。固定アカウントができたら `@smoke` 版を `tests/smoke/` に足す |
+| 9 | AUTH-008 | 実装済 | `tests/regression/logout.spec.ts` | 台帳では本番も自動（`@smoke`）だが、本番の固定テストアカウントが無いため当面はステージングのみ。`loggedInPage` で登録し、`/articles` のヘッダーからログアウト。`/login` に遷移してログアウトボタンが消えること、再度 `/articles` を開くと `/login` へリダイレクトされることで確認。固定アカウントができたら `@smoke` 版を `tests/smoke/` に足す |
