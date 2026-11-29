@@ -13,3 +13,4 @@
 | 7 | AUTH-013 | 実装済 | `tests/regression/password-reset.spec.ts` | 本番は対象外。未登録のアドレスなのでメールは送られず、fixture も使わない |
 | 8 | AUTH-007 | 実装済 | `tests/regression/login.spec.ts` | 台帳では本番も自動（`@smoke`）だが、本番の固定テストアカウントが無いため当面はステージングのみ。`loggedInPage` で登録 → ログアウト → ログインし直し、`/articles` に遷移してログアウトボタンが出ることで確認。固定アカウントができたら `@smoke` 版を `tests/smoke/` に足す |
 | 9 | AUTH-008 | 実装済 | `tests/regression/logout.spec.ts` | 台帳では本番も自動（`@smoke`）だが、本番の固定テストアカウントが無いため当面はステージングのみ。`loggedInPage` で登録し、`/articles` のヘッダーからログアウト。`/login` に遷移してログアウトボタンが消えること、再度 `/articles` を開くと `/login` へリダイレクトされることで確認。固定アカウントができたら `@smoke` 版を `tests/smoke/` に足す |
+| 10 | AUTH-009 | 実装済 | `tests/regression/logged-in-redirect.spec.ts` | 台帳では本番も自動（`@smoke`）だが、本番の固定テストアカウントが無いため当面はステージングのみ。台帳の期待結果は「遷移先は仕様を確認」のため、ステージングの実際の挙動（`/login`・`/signup` とも `/articles` へリダイレクト）に合わせた。`loggedInPage` で登録し、両方を開いて `/articles` に遷移しフォームが出ないことで確認。固定アカウントができたら `@smoke` 版を `tests/smoke/` に足す |
