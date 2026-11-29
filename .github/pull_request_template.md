@@ -16,7 +16,7 @@
 
 ## 対象
 
-- アプリ: <!-- next-article-share-app / tutorialsninja（playwright-ec2）/ なし -->
+- アプリ: <!-- next-article-share-app / なし -->
 - ケース ID: <!-- 例: AUTH-001, ART-003 -->
 
 ## 確認したこと
@@ -34,8 +34,6 @@ BASE_URL=<本番の URL> npm run test:smoke
 ## チェックリスト
 
 ### next-article-share-app のテストを追加・変更したとき
-
-<!-- playwright-ec2 だけの PR では不要 -->
 
 - [ ] 書き込みをするテストは `fixtures/index.ts` の `test` を使っている（`WRITABLE_HOSTS` に無いホスト＝本番では自動でスキップされる）
 - [ ] `@smoke` に書き込みをするテストを入れていない（本番で流すため）

@@ -120,7 +120,7 @@ test('記事を作成できる', async ({ loggedInPage: page }) => {
 | `npx playwright test tests/xxx.spec.ts --headed` | 指定ファイルだけをブラウザ表示ありで実行 |
 | `npx playwright test --debug` | Inspector で1ステップずつ実行 |
 
-その他の Playwright CLI は [playwright-ec2 の README](../playwright-ec2/README.md#playwright-cli) を参照。
+その他の Playwright CLI は [e2e/README.md](../README.md#playwright-cli) を参照。
 
 ### check.sh のチェック内容
 
