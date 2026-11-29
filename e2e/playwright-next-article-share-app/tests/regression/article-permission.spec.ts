@@ -43,7 +43,9 @@ test('[ART-007] 他人の記事には編集・削除ボタンが表示されな�
 
 // 台帳の期待結果は「編集画面が表示されない（エラーかリダイレクト。仕様を確認）」だが、
 // ステージングでは編集画面が（他人の記事の内容入りで）表示される。保存はサーバー側で止まり、記事は変わらない。
-// 画面が出てしまう点は台帳・アプリ側で確認中のため、ここでは「保存しても他人の記事が変わらない」ことを確認する
+// 画面が出てしまう点はアプリ側の Issue で確認中のため、ここでは「保存しても他人の記事が変わらない」ことを確認する。
+// Issue: https://github.com/Hashimoto-Noriaki/next-article-share-app/issues/527
+// 直ったら「編集画面が表示されない」ことも確認するよう、このテストを直す
 test('[ART-008] 他人の記事の編集 URL に直接アクセスしても編集できない', async ({ loggedInPage: page, browser, baseURL, cleanupAlso }) => {
   const { article, url } = await createOthersArticle(browser, baseURL, cleanupAlso);
   const hijackedTitle = `${article.title}-hijacked`;

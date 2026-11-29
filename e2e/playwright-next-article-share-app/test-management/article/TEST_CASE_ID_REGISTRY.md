@@ -11,5 +11,5 @@
 | 5 | ART-006 | 実装済 | `tests/regression/article-crud.spec.ts` | 本番は手動。確認ダイアログ（「本当に削除しますか？」）で削除し、一覧からカードが消えること、詳細 URL が 404 になることで確認 |
 | 6 | ART-004 | 実装済 | `tests/regression/article-validation.spec.ts` | 本番は対象外。タグ・本文は入れてタイトルだけ空で送信し、「タイトルを入力してください」が出て `/articles/new` に留まることで確認。「投稿されない」は一覧にタイトルが空の記事カードが無いことで確認（チェックが壊れて投稿されても `testUser` の退会で消える） |
 | 7 | ART-007 | 実装済 | `tests/regression/article-permission.spec.ts` | 台帳では本番も自動（`@smoke`、固定記事）だが、固定アカウント・固定記事が無いため当面はステージングのみ。他人役の使い捨てユーザーを別コンテキストで登録して記事を作り（`cleanupAlso` で後片付け）、`loggedInPage` から開いて編集リンク・削除ボタンが無いことで確認 |
-| 8 | ART-008 | 実装済 | `tests/regression/article-permission.spec.ts` | ART-007 と同じく当面はステージングのみ。台帳の期待結果は「編集画面が表示されない」だが、ステージングでは他人の記事の内容入りで編集画面が表示される（保存はサーバー側で止まり、エラー表示も無い）。そのため「保存を試みても他人の記事のタイトルが変わらない」ことで確認。画面が出る点は仕様を確認中 |
+| 8 | ART-008 | 実装済 | `tests/regression/article-permission.spec.ts` | ART-007 と同じく当面はステージングのみ。台帳の期待結果は「編集画面が表示されない」だが、ステージングでは他人の記事の内容入りで編集画面が表示される（保存はサーバー側で止まり、エラー表示も無い）。そのため「保存を試みても他人の記事のタイトルが変わらない」ことで確認。画面が出る点はアプリ側の Issue（[next-article-share-app#527](https://github.com/Hashimoto-Noriaki/next-article-share-app/issues/527)）で確認中。直ったら「編集画面が表示されない」ことも確認するようテストを直す |
 | 9 | ART-009 | 実装済 | `tests/regression/article-not-found.spec.ts` | 台帳では本番も自動（`@smoke`）だが、記事詳細は認証必須で固定アカウントが無いため当面はステージングのみ。`loggedInPage` で `/articles/e2e-not-found` を開き、ステータス 404 と「This page could not be found.」で確認 |
