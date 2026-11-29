@@ -86,6 +86,7 @@ npx playwright test -g "ART-003"   # ID で 1 件だけ実行
 | ディレクトリ | 領域 | ID のプレフィックス |
 | --- | --- | --- |
 | [`auth/`](auth/TEST_CASE_ID_REGISTRY.md) | 認証 | `AUTH` |
+| [`article/`](article/TEST_CASE_ID_REGISTRY.md) | 記事 | `ART` |
 | [`static/`](static/TEST_CASE_ID_REGISTRY.md) | 静的ページ | `STC` |
 
 ほかの領域は、最初のケースを自動化するときにディレクトリを作り、この表に足す。
