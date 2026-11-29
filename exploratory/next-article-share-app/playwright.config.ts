@@ -16,7 +16,7 @@ export default defineConfig({
   use: {
     baseURL: process.env.BASE_URL ?? environments.local,
     navigationTimeout: 30_000,
-    // 録画・トレースは負荷で件数が変わるので普段はオフ（docs/guideline.md 6 章）
+    // 録画・トレースは負荷で件数が変わるので普段はオフ（exploratory/docs/guideline.md 6 章）
     trace: 'off',
     video: 'off',
     ...devices['Desktop Chrome'],

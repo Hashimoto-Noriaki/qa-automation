@@ -2,7 +2,7 @@ import environments from './environments.json';
 
 /**
  * 探索的テストの設定。巡回のルールと安全装置の判定はすべてここの値で決まる。
- * 方針は docs/guideline.md。
+ * 方針は exploratory/docs/guideline.md。
  */
 export interface ExploreConfig {
   /** 接続先以外に通信を許すホスト（表示に必要な CDN など）。遮断した通信の一覧を見て、確かめてから足す */

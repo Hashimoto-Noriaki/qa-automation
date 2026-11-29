@@ -1,7 +1,7 @@
 import { Browser, BrowserContext, BrowserContextOptions } from '@playwright/test';
 
 /**
- * 安全装置。ブラウザから出る通信を全部ここで判定する（docs/guideline.md 3 章）。
+ * 安全装置。ブラウザから出る通信を全部ここで判定する（exploratory/docs/guideline.md 3 章）。
  *
  * - POST / PUT / PATCH / DELETE は遮断（allowWrites の間だけ例外。ログイン操作用）
  * - 許可したホスト以外への通信は遮断

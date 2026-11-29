@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { CrawlResult, Finding } from './crawler';
 
 /**
- * 結果の保存・前回（ベースライン）との比較・レポート（docs/guideline.md 6 章）。
+ * 結果の保存・前回（ベースライン）との比較・レポート（exploratory/docs/guideline.md 6 章）。
  *
  * results/<環境>/<日時>/<ロール>.json   … 全部入り（git 管理外）
  * results/<環境>/latest/                … 直近の実行のコピー
