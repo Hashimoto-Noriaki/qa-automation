@@ -27,12 +27,18 @@ uat/          依頼票をどの順に流すか
 
 | ディレクトリ | 対象 | 状態 |
 |---|---|---|
-| `next-article-share-app/`（未作成） | [next-article-share-app](https://github.com/Hashimoto-Noriaki/next-article-share-app) | 未着手。② の影響度リストから始める（障害の記録が少ないため ① は保留） |
+| [`next-article-share-app/`](next-article-share-app/README.md) | [next-article-share-app](https://github.com/Hashimoto-Noriaki/next-article-share-app) | ② の影響度リスト（35 行）を AI が下書き。点数は未確定。① は障害の記録が少ないため保留 |
 
 アプリを足すときは `<アプリ>/` を作り、次を置く。
 
 - `README.md` — `docs/` の読み替え（そのアプリに無いもの、本番の smoke に当たるタグ、など）
-- `impact-list.tsv` — ② の影響度リスト（起きやすさ・優先度・関係するケース ID の列を足す）
-- ケース ID ごとの優先度の表 — 影響度リストから作る生成物。手で直さない
+- `impact-list.tsv` — ② の影響度リスト（起きやすさ・関係するケース ID の列を足す）。列は `scripts/build-priority.py` の `COLUMNS` に揃える
+- `priority-table.md` — リスク優先度の表。`scripts/build-priority.py` で作る生成物。手で直さない
+
+## スクリプト
+
+| スクリプト | 中身 |
+|---|---|
+| [`scripts/build-priority.py`](scripts/build-priority.py) | `impact-list.tsv` から総合ランク・リスク優先度を計算し、テストの穴・自動化の候補・台帳との食い違いを出す。標準ライブラリだけ（Python 3.9+） |
 
 ケースの優先度の正本はテストケース台帳、自動化の状況の正本は `e2e/<プロジェクト>/test-management/<機能>/TEST_CASE_ID_REGISTRY.md`。ここには二重に持たず、台帳と食い違うケースは見直しの一覧に出す（`docs/priority.md` 4 章）。
