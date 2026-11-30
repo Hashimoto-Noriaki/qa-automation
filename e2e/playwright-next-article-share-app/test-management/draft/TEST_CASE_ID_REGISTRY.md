@@ -5,3 +5,4 @@
 | No. | テストケース ID | 状態 | フローファイル | 自動化のメモ |
 | --- | --- | --- | --- | --- |
 | 1 | DRF-006 | 実装済 | `tests/regression/draft-permission.spec.ts` | 本番は対象外。持ち主役の使い捨てユーザーを別コンテキストで登録して下書きを保存し（`cleanupAlso` で後片付け）、`loggedInPage` から記事一覧・`/drafts`・`/drafts?id=`・`/drafts/{id}/edit`・`/articles/{id}` に下書きのタイトルが出ないことで確認。どこで見えたかを全部出すため `expect.soft`。自動化した時点のステージングでは `/drafts/{id}/edit` と `/articles/{id}` で見えて落ちた（[next-article-share-app#528](https://github.com/Hashimoto-Noriaki/next-article-share-app/issues/528)）。#529 の修正後、2026-11-30 にステージングで passed |
+| 2 | DRF-004 | 実装済 | `tests/regression/draft-publish.spec.ts` | 本番は手動。`loggedInPage` で下書きを保存し、下書き一覧の「編集する」から開いて「公開する」。`/articles` に遷移し、一覧に出ること・詳細でタイトルと本文が出ること・下書き一覧から消えることで確認。公開した記事は `testUser` の退会で消える |

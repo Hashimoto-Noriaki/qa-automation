@@ -25,3 +25,15 @@ export async function saveDraft(page: Page, draft: TestArticle): Promise<string>
   if (!id) throw new Error(`下書き一覧から「${draft.title}」の ID を読めませんでした`);
   return id;
 }
+
+/** 下書き一覧から、タイトルの下書きの「編集する」で編集画面へ移動する */
+export async function openDraftFromList(page: Page, title: string) {
+  await page.goto('/drafts');
+  await page
+    .locator('li, div')
+    .filter({ has: page.getByRole('heading', { name: title, exact: true }) })
+    .getByRole('button', { name: /編集する/ })
+    .last()
+    .click();
+  await page.waitForURL(/\/drafts\/[^/]+\/edit$/);
+}
