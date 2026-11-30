@@ -47,3 +47,14 @@ jobs:
           # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
           # or https://code.claude.com/docs/en/cli-reference for available options
 
+      # 失敗したときに、結果のエラーの文面だけを表示する。
+      # action は会話全体を隠す（show_full_output: false）。public リポジトリなので会話全体は出さない。
+      - name: Show Claude error message
+        if: failure()
+        run: |
+          f="${RUNNER_TEMP}/claude-execution-output.json"
+          if [ -f "$f" ]; then
+            jq -r '.[] | select(.type == "result") | (.subtype // "") + ": " + ((.result // .errors // "") | tostring)' "$f" | head -c 2000
+          else
+            echo "no execution output"
+          fi
