@@ -7,7 +7,7 @@ import { saveDraft } from '../../helpers/draft';
 // ユーザー A（下書きの持ち主）は別コンテキストで登録し、cleanupAlso で後片付けの対象にする（退会で下書きも消える）。
 // ユーザー B は testUser（loggedInPage）。
 // 下書きが出うる場所を 1 か所ずつ確かめる。どこで見えたかを全部出すため expect.soft にしている。
-// 2026-11-30 時点のステージングでは /drafts/{id}/edit と /articles/{id} で見えるため落ちる。今の挙動には合わせない
+// 自動化した時点では /drafts/{id}/edit と /articles/{id} で見えていた（修正済み）
 // Issue: https://github.com/Hashimoto-Noriaki/next-article-share-app/issues/528
 
 test('[DRF-006] 下書きは他のユーザーから見えない', async ({ loggedInPage: page, browser, baseURL, cleanupAlso }) => {
