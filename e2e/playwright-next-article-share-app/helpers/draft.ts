@@ -26,14 +26,20 @@ export async function saveDraft(page: Page, draft: TestArticle): Promise<string>
   return id;
 }
 
+/**
+ * 下書き一覧で、タイトルの下書きのカード。
+ * タイトル（h3）を含む div のうち、文書順で最後のもの（いちばん内側）がカードになる
+ */
+export function draftCard(page: Page, title: string) {
+  return page
+    .locator('div')
+    .filter({ has: page.getByRole('heading', { name: title, exact: true }) })
+    .last();
+}
+
 /** 下書き一覧から、タイトルの下書きの「編集する」で編集画面へ移動する */
 export async function openDraftFromList(page: Page, title: string) {
   await page.goto('/drafts');
-  await page
-    .locator('li, div')
-    .filter({ has: page.getByRole('heading', { name: title, exact: true }) })
-    .getByRole('button', { name: /編集する/ })
-    .last()
-    .click();
+  await draftCard(page, title).getByRole('button', { name: /編集する/ }).click();
   await page.waitForURL(/\/drafts\/[^/]+\/edit$/);
 }

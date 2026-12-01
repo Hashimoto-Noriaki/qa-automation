@@ -25,7 +25,8 @@ test('[DRF-004] 下書きを公開できる', async ({ loggedInPage: page }) => 
 
   await test.step('下書き一覧から消える', async () => {
     await page.goto('/drafts');
-    await page.waitForLoadState('networkidle');
+    // testUser の下書きはこの 1 件だけなので、0 件の表示が出ることで確かめる（一覧が描画されずに通るのを防ぐ）
+    await expect(page.getByText('下書きはありません')).toBeVisible();
     await expect(page.getByRole('heading', { name: draft.title, exact: true })).toHaveCount(0);
   });
 });
