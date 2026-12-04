@@ -12,6 +12,8 @@
 - --registry: 自動化の状況の正本（TEST_CASE_ID_REGISTRY.md）を読む。
 - --ledger: 台帳の「CSV で書き出す」の CSV。渡したときだけ、台帳の優先度との
   食い違い（見直しの一覧）を出す。渡さなければその章は出さない。
+- risk/<アプリ>/accepted-diffs.tsv があれば、そこに書いた食い違い（人が「残す」と決めたもの）を
+  見直しの一覧から分けて出す。台帳の優先度か目安が、決めたときから変わったものは見直しの一覧に戻す。
 - 標準ライブラリだけを使う。入力の誤り（点数の範囲外など）があれば終了コード 1。
 """
 from __future__ import annotations
@@ -120,11 +122,48 @@ def load_ledger(path: Path) -> dict[str, dict]:
         return {r["id"]: r for r in csv.DictReader(fh) if r.get("id")}
 
 
+ACCEPTED_COLUMNS = ["ケースID", "台帳", "目安", "理由", "決めた日"]
+
+
+def load_accepted(path: Path) -> dict[str, dict]:
+    """人が「食い違いのまま残す」と決めたケース。{ケースID: 行}"""
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8", newline="") as fh:
+        reader = csv.DictReader(fh, delimiter="\t")
+        if reader.fieldnames != ACCEPTED_COLUMNS:
+            sys.exit(f"{path}: 列が {ACCEPTED_COLUMNS} ではない")
+        out, errors = {}, []
+        for i, r in enumerate(reader, start=2):
+            where = f"{path.name}:{i}"
+            if any(r.get(k) is None for k in ACCEPTED_COLUMNS) or None in r:
+                errors.append(f"{where}: 列の数が {len(ACCEPTED_COLUMNS)} ではない")
+                continue
+            r = {k: v.strip() for k, v in r.items()}
+            if r["台帳"] not in ("P1", "P2", "P3") or r["目安"] not in ("P1", "P2", "P3"):
+                errors.append(f"{where}: 台帳・目安は P1〜P3 で書く（{r['台帳']} / {r['目安']}）")
+            elif r["台帳"] == r["目安"]:
+                errors.append(f"{where}: 台帳と目安が同じ（食い違っていない）")
+            if not re.match(r"^\d{4}-\d{2}-\d{2}$", r["決めた日"]):
+                errors.append(f"{where}: 決めた日は YYYY-MM-DD で書く（{r['決めた日']}）")
+            if not CASE_ID.match(r["ケースID"]):
+                errors.append(f"{where}: ケースID の形式が不正（{r['ケースID']}）")
+            if not r["理由"].strip():
+                errors.append(f"{where}: 理由が無い")
+            if r["ケースID"] in out:
+                errors.append(f"{where}: ケースID が重複している（{r['ケースID']}）")
+            out[r["ケースID"]] = r
+    if errors:
+        sys.exit("\n".join(errors))
+    return out
+
+
 def md(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
 
-def build(rows, registry, ledger, ledger_name) -> str:
+def build(rows, registry, ledger, ledger_name, accepted=None) -> str:
+    accepted = accepted or {}
     rank = {"R1": 0, "R2": 1, "R3": 2, "R4": 3}
     by_case: dict[str, list[dict]] = {}
     for r in rows:
@@ -211,16 +250,50 @@ def build(rows, registry, ledger, ledger_name) -> str:
         L.append(f"台帳: `{ledger_name}` の時点。台帳の優先度が正本で、ここでは直さない。"
                  "人が「台帳を直す / 行の点数を直す / 食い違いのまま残す（理由を書く）」を決める（priority.md 4 章）。")
         L.append("")
-        diff = [c for c in sorted(by_case) if c in ledger and ledger[c].get("priority") != R_TO_P[case_risk(c)]]
+        all_diff = [c for c in sorted(by_case) if c in ledger and ledger[c].get("priority") != R_TO_P[case_risk(c)]]
+        # 人が残すと決めたときと、台帳の優先度・目安が同じものだけを「残す」に分ける
+        kept = [c for c in all_diff if c in accepted
+                and accepted[c]["台帳"] == ledger[c].get("priority") and accepted[c]["目安"] == R_TO_P[case_risk(c)]]
+        stale = [c for c in all_diff if c in accepted and c not in kept]
+        diff = [c for c in all_diff if c not in kept]
+        unknown_accepted = sorted(c for c in accepted if c not in ledger or c not in by_case)
+        resolved = sorted(c for c in accepted if c not in all_diff and c not in unknown_accepted)
         if diff:
-            L.append("| ケースID | タイトル | 台帳 | 目安 | リスク優先度 | 当たる行 |")
-            L.append("| --- | --- | --- | --- | --- | --- |")
+            L.append("| ケースID | タイトル | 台帳 | 目安 | リスク優先度 | 当たる行 | 前に残すと決めたとき |")
+            L.append("| --- | --- | --- | --- | --- | --- | --- |")
             for c in diff:
+                prev = (f"台帳 {accepted[c]['台帳']} / 目安 {accepted[c]['目安']}（{accepted[c]['決めた日']}）: "
+                        f"{md(accepted[c]['理由'])}") if c in stale else ""
                 L.append(f"| {c} | {md(ledger[c].get('title', ''))} | {ledger[c].get('priority')} | "
-                         f"{R_TO_P[case_risk(c)]} | {case_risk(c)} | {', '.join(r['行ID'] for r in by_case[c])} |")
+                         f"{R_TO_P[case_risk(c)]} | {case_risk(c)} | {', '.join(r['行ID'] for r in by_case[c])} | {prev} |")
         else:
             L.append("なし")
         L.append("")
+        if stale:
+            L.append("「前に残すと決めたとき」があるものは、accepted-diffs.tsv で残すと決めたあとに台帳の優先度か目安が変わった。"
+                     "もう一度決める: " + ", ".join(stale))
+            L.append("")
+        L.append("### 食い違いのまま残すと決めたもの")
+        L.append("")
+        L.append("`accepted-diffs.tsv` に人が理由を書いたもの。台帳の優先度か目安が変わったら、見直しの一覧に戻る。")
+        L.append("")
+        if kept:
+            L.append("| ケースID | タイトル | 台帳 | 目安 | 理由 | 決めた日 |")
+            L.append("| --- | --- | --- | --- | --- | --- |")
+            for c in kept:
+                a = accepted[c]
+                L.append(f"| {c} | {md(ledger[c].get('title', ''))} | {a['台帳']} | {a['目安']} | "
+                         f"{md(a['理由'])} | {a['決めた日']} |")
+        else:
+            L.append("なし")
+        L.append("")
+        if unknown_accepted:
+            L.append("accepted-diffs.tsv にあるが、台帳か影響度リストに無いケース ID（打ち間違いか、ケースが消えた）: "
+                     + ", ".join(unknown_accepted))
+            L.append("")
+        if resolved:
+            L.append("accepted-diffs.tsv にあるが、もう食い違っていないもの（行を消してよい）: " + ", ".join(resolved))
+            L.append("")
         missing = sorted(c for c in ledger if c not in by_case
                          and ledger[c].get("review") != "drop" and not ledger[c].get("title", "").startswith("【廃止】"))
         unknown = sorted(c for c in by_case if c not in ledger)
@@ -260,7 +333,9 @@ def main() -> None:
     registry = load_registry(a.registry)
     ledger = load_ledger(a.ledger) if a.ledger else None
     out = a.app_dir / "priority-table.md"
-    out.write_text(build(rows, registry, ledger, a.ledger.name if a.ledger else ""), encoding="utf-8")
+    # 見直しの一覧（--ledger のとき）でしか使わないので、そのときだけ読む
+    accepted = load_accepted(a.app_dir / "accepted-diffs.tsv") if a.ledger else {}
+    out.write_text(build(rows, registry, ledger, a.ledger.name if a.ledger else "", accepted), encoding="utf-8")
     print(f"wrote {out}")
 
 
