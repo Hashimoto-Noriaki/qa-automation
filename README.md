@@ -8,11 +8,11 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 
 [![リグレッションテストケース台帳（ケース一覧）](images/board-list.png)](https://claude.ai/artifact/MgNuPUxHXpuNYDJKb2Zy83)
 
-ケースごとに、優先度（P1〜P3）とステージング / 本番それぞれの実施方法（自動・手動・対象外）を決めている。画像は「ステージング・本番とも自動」で絞り込んだ 23 / 57 件。ケースは AI でたたき台を作り、チームでレビューして採否を決める（撮影時点ではレビュー中）。
+ケースごとに、優先度（P1〜P3）とステージング / 本番それぞれの実施方法（自動・手動・対象外）を決めている。画像は撮影時点のもので、「ステージング・本番とも自動」で絞り込んだ 23 / 57 件。ケースは AI でたたき台を作り、チームでレビューして採否を決める（撮影時点ではレビュー中）。
 
 | 画面 | できること |
 | --- | --- |
-| ケース一覧 | 57 件のケースを領域・環境・自動 / 手動・優先度で絞り込む。ケースごとにレビュー（採用 / 要修正 / 不要） |
+| ケース一覧 | 59 件のケースを領域・環境・自動 / 手動・優先度で絞り込む。ケースごとにレビュー（採用 / 要修正 / 不要） |
 | 自動化マップ | 領域ごとに、ステージング / 本番それぞれの自動・手動・対象外の割合と、自動テストの実装状況を見る |
 | 修正依頼・質問 | ケースへの修正依頼や仕様の質問をやり取りし、解決まで追う |
 | テスト手順書 | 環境と領域を選ぶと、準備 → 各ケースの手順・期待結果 → 後片付けの手順書をケースから自動で組み立てる |
@@ -29,6 +29,33 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 | ローカル | http://localhost:3000 | 全テスト |
 
 テストの実行コマンドは [`e2e/playwright-next-article-share-app`](e2e/playwright-next-article-share-app) を参照（例: `./scripts/run.sh stg`）。URL を変えるときは `environments.json` も直す（`run.sh` と書き込み許可リストはそちらを読む）。
+
+## テストの流れ
+
+どの段階で何を使うか。細かい決まりは各リンク先にある。
+
+```
+リスクの評価（risk/）    影響度 × 起きやすさ → リスク優先度 R1〜R4 → 台帳の優先度 P1〜P3
+  ↓
+開発中                  アプリの master に push → ステージング
+                        リグレッションの自動テスト（e2e/）・探索的テストの巡回（exploratory/）
+  ↓
+リリース前の確認（ステージング）
+  機能フリーズ   → 1. リグレッション（台帳の P1・P2 の手動ケース ＋ 自動テスト）
+  コードフリーズ → 2. 受け入れ（uat/）
+  ブロッカーが 0 件か判定
+  ↓
+確認した commit を GitHub Release → 本番
+  ↓
+本番の確認              @smoke（読み取りだけ）
+```
+
+| 段階 | 詳しい文書 | 未決・未着手 |
+| --- | --- | --- |
+| リスクの評価 | [`risk/docs/impact.md`](risk/docs/impact.md)（影響度）・[`risk/docs/priority.md`](risk/docs/priority.md)（リスク優先度）・[next-article-share-app のリスク優先度の表](risk/next-article-share-app/priority-table.md) | 影響度リストの点数は AI の下書き（確定前） |
+| 開発中の自動テスト | [`e2e/playwright-next-article-share-app`](e2e/playwright-next-article-share-app)・[`exploratory/`](exploratory) | デプロイ後の自動実行（[#58](https://github.com/Hashimoto-Noriaki/qa-automation/issues/58)） |
+| リリース前の確認 | [`uat/docs/guideline.md`](uat/docs/guideline.md)（フリーズと確認の流れ）・[`uat/README.md`](uat/README.md)（next-article-share-app での読み替え）・[テストケース台帳](https://claude.ai/artifact/MgNuPUxHXpuNYDJKb2Zy83)（実施記録） | ブロッカーの定義とフリーズの運用（[#75](https://github.com/Hashimoto-Noriaki/qa-automation/issues/75)） |
+| 本番の確認 | [`e2e/playwright-next-article-share-app`](e2e/playwright-next-article-share-app)（`./scripts/run.sh prod`） | 本番の運用の設計（固定テストアカウントなど）。初回の実行（[#59](https://github.com/Hashimoto-Noriaki/qa-automation/issues/59)） |
 
 ## このリポジトリで示していること
 
@@ -47,6 +74,7 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 - **本番では書き込みを自動化しない**: テスト記事が一般ユーザーに見える、実在するユーザーに通知が届く、テストが途中で落ちるとデータが残る、といった影響を避けるため
 - **入力チェックのテストを本番で流さない**: 一見安全なテストでも、チェックが壊れていた場合は本番にデータが作られてしまうため
 - **優先度を 3 段階で定義**: P1 = 壊れたらリリースできない / P2 = 主要機能 / P3 = その他。リグレッションテストの手動ケースは P1・P2 を対象にする
+- **リスク優先度で順番を決める**: 故障したときの影響度と起きやすさから R1〜R4 を付け、自動化の順番・台帳の優先度の見直し・テストの穴（ケースが無い故障）の洗い出しに使う（[`risk/`](risk)）
 - **手動にしたケースには理由を残す**: 「外部の認証画面が不安定」「実メールの受信が必要」など。条件がそろえば自動化できるものは、その条件も書く
 
 ### 3. テストケースの設計とチームでの運用
@@ -73,16 +101,18 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 - API への攻撃を自動で行うツールと、LLM の入出力を評価するツールについて、QA に取り込めるかを評価する計画を立てた（[`poc/docs/`](poc/docs)）
 - 対象は自分で用意したローカルの練習用アプリに限定し、既知の脆弱性リストを正解にして検出率と誤検知を採点する
 
-## 進捗（2026-11-19 時点）
+## 進捗（2026-12-06 時点）
 
 | 項目 | 状態 |
 | --- | --- |
 | テスト戦略・自動 / 手動の判断基準 | ✅ 決定 |
-| リグレッションテストケース | 57 件（レビュー中） |
-| 自動テスト | 6 件実装済（うちケース ID 対応済み 4 件。自動化の対象は 49 件） |
-| リグレッションテストの実施 | ⬜ 未実施（ステージングで初回実施予定） |
-| 本番 | 未リリース（リリース後は読み取り系の `@smoke` を流す前提で設計済み） |
-| GitHub Actions でのデプロイ後の自動実行 | ⬜ 未着手 |
+| リスクの評価 | ✅ 影響度リスト 35 行・リスク優先度の表（点数は確定前） |
+| リグレッションテストケース | 59 件（ステージングで自動 51 件・本番で自動 23 件。レビュー中） |
+| 自動テスト | 33 ケース実装済（ステージングで自動の 51 件のうち。R1・R2 はすべて実装済で、残り 18 件は P3） |
+| リグレッションテストの実施 | ステージングで手動実行（GitHub Actions の `workflow_dispatch`）。リリース前の確認としての初回は未実施 |
+| 本番 | 未リリース。`@smoke` 4 件（読み取りだけ）。本番の固定テストアカウントが無く、`@smoke` にしたいケースの一部はステージングのみで流している |
+| GitHub Actions でのデプロイ後の自動実行 | ⬜ 未着手（[#58](https://github.com/Hashimoto-Noriaki/qa-automation/issues/58)） |
+| UAT（受け入れ） | 進め方を決定（[`uat/`](uat)）。ブロッカーとフリーズの運用は未決（[#75](https://github.com/Hashimoto-Noriaki/qa-automation/issues/75)） |
 | セキュリティツールの評価 | 計画済・実行は未着手 |
 
 ## 使っているもの
@@ -94,6 +124,7 @@ Playwright（TypeScript） / claude.ai Artifact（テストケース台帳） / 
 | ディレクトリ | 内容 |
 | --- | --- |
 | [`e2e/playwright-next-article-share-app`](e2e/playwright-next-article-share-app) | next-article-share-app の外部 E2E（Playwright）。テストケースの運用ルールと registry は `test-management/` |
+| [`risk/`](risk) | リスクベースドテスト。影響度と起きやすさからリスク優先度（R1〜R4）を決める。アプリごとの影響度リストとリスク優先度の表 |
 | [`exploratory/`](exploratory) | 探索的テスト（ルールで巡回する層と、チャーターに沿って探索するセッションの層） |
 | [`uat/`](uat) | UAT（受け入れテスト）の進め方。依頼票ごとに期待結果どおりかを確かめ、リリースしてよいか判断する |
 | [`poc/`](poc) | 外部 E2E の計画書、セキュリティ系ツールの評価計画、エルメの公式 LINE を Maestro で試す PoC の計画 |
