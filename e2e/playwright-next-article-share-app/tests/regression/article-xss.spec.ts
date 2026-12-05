@@ -19,7 +19,7 @@ test('[ART-012] 記事本文に書いた HTML のタグは、文字として表�
 
   const executed: string[] = [];
   page.on('console', (msg) => {
-    if (msg.text().startsWith(marker)) executed.push(msg.text());
+    if (msg.text().includes(marker)) executed.push(msg.text());
   });
   page.on('dialog', async (dialog) => {
     executed.push(`dialog: ${dialog.message()}`);
@@ -33,8 +33,9 @@ test('[ART-012] 記事本文に書いた HTML のタグは、文字として表�
   await expect(page.getByText(`本文の終わり ${marker}`)).toBeVisible();
 
   await test.step('タグがスクリプトとして動かない', async () => {
-    // img の onerror は画像の読み込み失敗後に動くため、少し待ってから見る
-    await page.waitForLoadState('networkidle');
+    // img の onerror は画像の読み込み失敗後に動く。タグが文字になっていれば読み込み自体が起きず待つ対象が無いため、
+    // 通信の静まりは待たず（networkidle は非推奨で、Vercel では解析などの通信で不安定になりうる）、固定で少し待つ
+    await page.waitForTimeout(1000);
     expect(executed).toEqual([]);
   });
 
