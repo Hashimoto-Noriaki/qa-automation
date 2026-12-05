@@ -4,7 +4,7 @@ import { createTestUser, signup, TestUser } from '../../helpers/auth';
 import { createTestArticle, createArticle, openArticleFromList } from '../../helpers/article';
 import { createTestComment, postComment } from '../../helpers/comment';
 
-// 通知（NTF-001〜003）。NTF-001・002 は本番は手動（2 ユーザーが必要で、本番への書き込みになるため）。ステージングで担保する。
+// 通知（NTF-001〜004）。NTF-001・002 は本番は手動（2 ユーザーが必要で、本番への書き込みになるため）。ステージングで担保する。
 // A は loggedInPage の使い捨てユーザーで、記事を作る。B は別コンテキストで登録し（cleanupAlso で後片付け）、A の記事に何かする。
 // A の画面でベルに未読数が出て、ベルから開く通知一覧（ヘッダーのパネル）に通知があることを確かめる。
 // 使い捨てユーザーは名前がどちらも e2e-user なので、通知は「リンク先がこの記事であること」で見分ける
@@ -17,6 +17,19 @@ async function createAndOpenArticle(page: Page) {
   return new URL(page.url()).pathname;
 }
 
+/**
+ * 他の利用者を別コンテキストで登録し、そのページを返す。使い終わったら context を閉じる。
+ * 登録を送る前に後片付けの対象にする（途中で失敗しても残さない）
+ */
+async function signupOtherUser(browser: Browser, baseURL: string | undefined, cleanupAlso: (user: TestUser) => void) {
+  const other = createTestUser();
+  cleanupAlso(other);
+  const context = await browser.newContext({ baseURL });
+  const otherPage = await context.newPage();
+  await signup(otherPage, other);
+  return { context, otherPage };
+}
+
 /** B を別コンテキストで登録し、記事を開いて action を行う */
 async function asOtherUser(
   browser: Browser,
@@ -25,18 +38,22 @@ async function asOtherUser(
   articlePath: string,
   action: (otherPage: Page) => Promise<void>,
 ) {
-  const other = createTestUser();
-  // 登録を送る前に後片付けの対象にする（途中で失敗しても残さない）
-  cleanupAlso(other);
-  const context = await browser.newContext({ baseURL });
+  const { context, otherPage } = await signupOtherUser(browser, baseURL, cleanupAlso);
   try {
-    const otherPage = await context.newPage();
-    await signup(otherPage, other);
     await otherPage.goto(articlePath);
     await action(otherPage);
   } finally {
     await context.close();
   }
+}
+
+/** 開いている記事にいいねする。いいねボタンは、いいね数がそのままボタンの名前になっている */
+async function likeArticle(otherPage: Page) {
+  const likeButton = otherPage.getByRole('article').getByRole('button', { name: /^\d+$/ });
+  await expect(likeButton).toHaveAccessibleName('0');
+  await likeButton.click();
+  // 押した結果が保存されたことを、数が 1 になることで待つ（Server Actions のコールドスタートに備えて長め）
+  await expect(likeButton).toHaveAccessibleName('1', { timeout: 30_000 });
 }
 
 /** ヘッダーのベル（「通知」ボタン）。未読数はこの中のバッジに出る */
@@ -60,14 +77,7 @@ test('[NTF-001] 他ユーザーのいいねで通知が届き、ベルに未読�
   const articlePath = await createAndOpenArticle(page);
 
   await test.step('B が A の記事にいいねする', async () => {
-    await asOtherUser(browser, baseURL, cleanupAlso, articlePath, async (otherPage) => {
-      // いいねボタンは、いいね数がそのままボタンの名前になっている
-      const likeButton = otherPage.getByRole('article').getByRole('button', { name: /^\d+$/ });
-      await expect(likeButton).toHaveAccessibleName('0');
-      await likeButton.click();
-      // 押した結果が保存されたことを、数が 1 になることで待つ（Server Actions のコールドスタートに備えて長め）
-      await expect(likeButton).toHaveAccessibleName('1', { timeout: 30_000 });
-    });
+    await asOtherUser(browser, baseURL, cleanupAlso, articlePath, likeArticle);
   });
 
   await page.reload();
@@ -112,3 +122,54 @@ test('[NTF-003] 通知一覧を開ける', async ({ loggedInPage: page }) => {
   await expect(page.getByRole('banner').getByRole('heading', { name: '通知', exact: true })).toBeVisible();
   await expect(page.getByRole('banner').getByText('通知はありません', { exact: true })).toBeVisible();
 });
+
+// 本番は対象外（3 人の利用者と書き込みが要るため）。影響度リスト IMP-027（R1）。
+// B が A の記事にいいねし、A には通知が届いていることを先に確かめる（通知そのものが壊れていると「無い」が当たり前になるため）。
+// そのうえで、B（いいねした本人。宛先ではなく操作した人で絞るバグ）と C（関係ない人。全員の通知を出すバグ）のベルに、その通知が無いことを確かめる。
+// B・C は登録したばかりなので、自分宛ての通知も無く「通知はありません」が出る。
+// 他の利用者の通知を既読にできないこと（サーバー側）は、外から叩ける API が無く確かめていない
+test('[NTF-004] 他の利用者宛ての通知は見えない', async ({ loggedInPage: page, browser, baseURL, cleanupAlso }) => {
+  const articlePath = await createAndOpenArticle(page);
+  const b = await signupOtherUser(browser, baseURL, cleanupAlso);
+  try {
+    await test.step('B が A の記事にいいねする', async () => {
+      await b.otherPage.goto(articlePath);
+      await likeArticle(b.otherPage);
+    });
+
+    await test.step('A には通知が届いている', async () => {
+      await expect(async () => {
+        await page.reload();
+        const notification = await openPanelAndFind(page, articlePath, 'さんがあなたの記事にいいねしました');
+        await expect(notification).toBeVisible({ timeout: 5_000 });
+      }).toPass({ timeout: 30_000 });
+    });
+
+    await test.step('B（いいねした本人）には見えない', async () => {
+      await b.otherPage.reload();
+      await expectNoNotificationFor(b.otherPage, articlePath);
+    });
+  } finally {
+    await b.context.close();
+  }
+
+  await test.step('C（関係ない人）には見えない', async () => {
+    const c = await signupOtherUser(browser, baseURL, cleanupAlso);
+    try {
+      await c.otherPage.goto('/articles');
+      await expectNoNotificationFor(c.otherPage, articlePath);
+    } finally {
+      await c.context.close();
+    }
+  });
+});
+
+/** ベルを開き、この記事への通知が無く、「通知はありません」が出ることを確かめる（登録したばかりの利用者で使う） */
+async function expectNoNotificationFor(page: Page, articlePath: string) {
+  await bell(page).click();
+  const banner = page.getByRole('banner');
+  await expect(banner.getByRole('heading', { name: '通知', exact: true })).toBeVisible();
+  // 「通知はありません」は一覧の読み込みが終わってから出るので、これが出てから「無い」を判定する
+  await expect(banner.getByText('通知はありません', { exact: true })).toBeVisible();
+  await expect(banner.locator(`a[href="${articlePath}"]`)).toHaveCount(0);
+}
