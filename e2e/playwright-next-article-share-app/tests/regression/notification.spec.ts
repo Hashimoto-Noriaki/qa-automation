@@ -4,7 +4,7 @@ import { createTestUser, signup, TestUser } from '../../helpers/auth';
 import { createTestArticle, createArticle, openArticleFromList } from '../../helpers/article';
 import { createTestComment, postComment } from '../../helpers/comment';
 
-// 通知（NTF-001・002）。本番は手動（2 ユーザーが必要で、本番への書き込みになるため）。ステージングで担保する。
+// 通知（NTF-001〜003）。NTF-001・002 は本番は手動（2 ユーザーが必要で、本番への書き込みになるため）。ステージングで担保する。
 // A は loggedInPage の使い捨てユーザーで、記事を作る。B は別コンテキストで登録し（cleanupAlso で後片付け）、A の記事に何かする。
 // A の画面でベルに未読数が出て、ベルから開く通知一覧（ヘッダーのパネル）に通知があることを確かめる。
 // 使い捨てユーザーは名前がどちらも e2e-user なので、通知は「リンク先がこの記事であること」で見分ける
@@ -80,6 +80,17 @@ test('[NTF-001] 他ユーザーのいいねで通知が届き、ベルに未読�
   await test.step('通知一覧にいいねの通知がある', async () => {
     await expect(await openNotification(page, articlePath, 'さんがあなたの記事にいいねしました')).toBeVisible();
   });
+});
+
+// 台帳では本番も自動（@smoke）だが、本番の固定テストアカウントが無いため、当面はステージングで使い捨てユーザーを使う。
+// 登録したばかりのユーザーなので通知は 0 件で、「通知はありません」が出る。通知があるときの一覧は NTF-001・002 で確かめている。
+// 固定アカウントができたら、書き込みなしの @smoke 版を tests/smoke/ に足す（件数は決まらないので、見出しが出ることで確かめる）
+test('[NTF-003] 通知一覧を開ける', async ({ loggedInPage: page }) => {
+  await page.goto('/articles');
+  await bell(page).click();
+
+  await expect(page.getByRole('banner').getByRole('heading', { name: '通知', exact: true })).toBeVisible();
+  await expect(page.getByRole('banner').getByText('通知はありません', { exact: true })).toBeVisible();
 });
 
 test('[NTF-002] 他ユーザーのコメントで通知が届く', async ({ loggedInPage: page, browser, baseURL, cleanupAlso }) => {
