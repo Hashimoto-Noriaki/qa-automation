@@ -119,6 +119,15 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 
 Playwright（TypeScript） / claude.ai Artifact（テストケース台帳） / Claude Code（たたき台の作成・実装の補助）
 
+## 関連する記事
+
+このリポジトリの背景にある考え方と、ツールを試した記録（Zenn）。
+
+| 記事 | 内容 |
+| --- | --- |
+| [AI時代こそ大事な品質担保💪 QAを自動化するツールは何があるか](https://zenn.dev/norihashimo/articles/a28f2f0d893123#ai%E6%99%82%E4%BB%A3%E3%81%93%E3%81%9D%E5%93%81%E8%B3%AA%E6%8B%85%E4%BF%9D%E3%81%8C%E5%A4%A7%E4%BA%8B) | AI でコードを書く時代こそ品質担保が大事、という考えと、Web 開発向けの QA 自動化ツール（E2E・モバイル・ノーコード / AI 系・VRT・API / 負荷）、Smoke テスト、実行のタイミング |
+| [非エンジニアでも使える💪 MaestroによりE2Eテストの自動化を検証してみた](https://zenn.dev/norihashimo/articles/b66e6c7da9cf6b) | YAML で書ける Maestro で E2E テストを自動化できるかの検証。導入、ログインの例、コマンドとセレクターの一覧（[`poc/line-official-maestro/`](poc/line-official-maestro) の PoC につながる） |
+
 ## 構成
 
 | ディレクトリ | 内容 |
