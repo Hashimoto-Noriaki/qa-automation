@@ -8,7 +8,7 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 
 [![リグレッションテストケース台帳（ケース一覧）](images/board-list.png)](https://claude.ai/artifact/MgNuPUxHXpuNYDJKb2Zy83)
 
-ケースごとに、優先度（P1〜P3）とステージング / 本番それぞれの実施方法（自動・手動・対象外）を決めている。画像は撮影時点のもので、「ステージング・本番とも自動」で絞り込んだ 23 / 57 件。ケースは AI でたたき台を作り、チームでレビューして採否を決める（撮影時点ではレビュー中）。
+ケースごとに、優先度（P1〜P3）とステージング / 本番それぞれの実施方法（自動・手動・対象外）を決めている。画像は撮影時点（57 件）のもので、「ステージング・本番とも自動」で絞り込んだ 23 / 57 件。2026-12-06 時点では 59 件（うちステージング・本番とも自動は 23 件）。ケースは AI でたたき台を作り、チームでレビューして採否を決める（撮影時点ではレビュー中）。
 
 | 画面 | できること |
 | --- | --- |
@@ -25,7 +25,7 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 | 環境 | URL | 流すテスト |
 | --- | --- | --- |
 | ステージング | https://article-share-stg.vercel.app | 全テスト（書き込みあり） |
-| 本番 | 未リリース | `@smoke` のみ（読み取りだけ） |
+| 本番 | 未リリース | `@smoke` のみ（書き込みなし。ログインの POST だけは例外） |
 | ローカル | http://localhost:3000 | 全テスト |
 
 テストの実行コマンドは [`e2e/playwright-next-article-share-app`](e2e/playwright-next-article-share-app) を参照（例: `./scripts/run.sh stg`）。URL を変えるときは `environments.json` も直す（`run.sh` と書き込み許可リストはそちらを読む）。
@@ -43,11 +43,11 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 リリース前の確認（ステージング）
   機能フリーズ   → 1. リグレッション（台帳の P1・P2 の手動ケース ＋ 自動テスト）
   コードフリーズ → 2. 受け入れ（uat/）
-  ブロッカーが 0 件か判定
+  ブロッカーが 0 件か判定（ブロッカーの定義は未決: #75）
   ↓
 確認した commit を GitHub Release → 本番
   ↓
-本番の確認              @smoke（読み取りだけ）
+本番の確認              @smoke（書き込みなし。ログインの POST だけは例外）
 ```
 
 | 段階 | 詳しい文書 | 未決・未着手 |
@@ -55,7 +55,7 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 | リスクの評価 | [`risk/docs/impact.md`](risk/docs/impact.md)（影響度）・[`risk/docs/priority.md`](risk/docs/priority.md)（リスク優先度）・[next-article-share-app のリスク優先度の表](risk/next-article-share-app/priority-table.md) | 影響度リストの点数は AI の下書き（確定前） |
 | 開発中の自動テスト | [`e2e/playwright-next-article-share-app`](e2e/playwright-next-article-share-app)・[`exploratory/`](exploratory) | デプロイ後の自動実行（[#58](https://github.com/Hashimoto-Noriaki/qa-automation/issues/58)） |
 | リリース前の確認 | [`uat/docs/guideline.md`](uat/docs/guideline.md)（フリーズと確認の流れ）・[`uat/README.md`](uat/README.md)（next-article-share-app での読み替え）・[テストケース台帳](https://claude.ai/artifact/MgNuPUxHXpuNYDJKb2Zy83)（実施記録） | ブロッカーの定義とフリーズの運用（[#75](https://github.com/Hashimoto-Noriaki/qa-automation/issues/75)） |
-| 本番の確認 | [`e2e/playwright-next-article-share-app`](e2e/playwright-next-article-share-app)（`./scripts/run.sh prod`） | 本番の運用の設計（固定テストアカウントなど）。初回の実行（[#59](https://github.com/Hashimoto-Noriaki/qa-automation/issues/59)） |
+| 本番の確認 | [`e2e/playwright-next-article-share-app`](e2e/playwright-next-article-share-app)（`./scripts/run.sh prod`。本番の URL はリポジトリに置かず、`PROD_URL` で渡す） | 本番の運用の設計（固定テストアカウントなど）。初回の実行（[#59](https://github.com/Hashimoto-Noriaki/qa-automation/issues/59)） |
 
 ## このリポジトリで示していること
 
@@ -65,7 +65,7 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 
 | | ステージング | 本番 |
 | --- | --- | --- |
-| 自動 | 原則すべて（UI からデータを作り、後片付けまで自動） | 読み取りだけ（表示・ログイン・アクセス制御） |
+| 自動 | 原則すべて（UI からデータを作り、後片付けまで自動） | 書き込みをしないものだけ（表示・ログイン・アクセス制御。ログインの POST だけは例外） |
 | 手動 | OAuth、パスワードリセット（実メール）、画像アップロード、見た目の確認 | 書き込みが必要なもの、OAuth、パスワードリセット |
 | 対象外 | - | 入力チェック系（ステージングで担保） |
 
@@ -108,9 +108,9 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 | テスト戦略・自動 / 手動の判断基準 | ✅ 決定 |
 | リスクの評価 | ✅ 影響度リスト 35 行・リスク優先度の表（点数は確定前） |
 | リグレッションテストケース | 59 件（ステージングで自動 51 件・本番で自動 23 件。レビュー中） |
-| 自動テスト | 33 ケース実装済（ステージングで自動の 51 件のうち。R1・R2 はすべて実装済で、残り 18 件は P3） |
-| リグレッションテストの実施 | ステージングで手動実行（GitHub Actions の `workflow_dispatch`）。リリース前の確認としての初回は未実施 |
-| 本番 | 未リリース。`@smoke` 4 件（読み取りだけ）。本番の固定テストアカウントが無く、`@smoke` にしたいケースの一部はステージングのみで流している |
+| 自動テスト | 33 ケース実装済（ステージングで自動の 51 件のうち。ステージングで自動にした R1・R2 のケースはすべて実装済で、残り 18 件は P3。ケースが無い R1・R2 の故障（テストの穴）が 3 件あり、[リスク優先度の表](risk/next-article-share-app/priority-table.md) の 2 章に出している） |
+| リグレッションテストの実施 | 自動テストをステージングに向けて手動で起動できる（GitHub Actions の `workflow_dispatch`）。リリース前の確認としての初回は未実施 |
+| 本番 | 未リリース。`@smoke` 4 件（書き込みなし。ログインの POST だけは例外）。本番の固定テストアカウントが無く、`@smoke` にしたいケースの一部はステージングのみで流している |
 | GitHub Actions でのデプロイ後の自動実行 | ⬜ 未着手（[#58](https://github.com/Hashimoto-Noriaki/qa-automation/issues/58)） |
 | UAT（受け入れ） | 進め方を決定（[`uat/`](uat)）。ブロッカーとフリーズの運用は未決（[#75](https://github.com/Hashimoto-Noriaki/qa-automation/issues/75)） |
 | セキュリティツールの評価 | 計画済・実行は未着手 |
