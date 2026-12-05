@@ -13,3 +13,5 @@
 | 7 | AUTH-013 | 実装済 | `tests/regression/password-reset.spec.ts` | 本番は対象外。未登録のアドレスなのでメールは送られず、fixture も使わない |
 | 8 | AUTH-007 | 実装済 | `tests/regression/login.spec.ts` | 台帳では本番も自動（`@smoke`）だが、本番の固定テストアカウントが無いため当面はステージングのみ。`loggedInPage` で登録 → ログアウト → ログインし直し、`/articles` に遷移してログアウトボタンが出ることで確認。固定アカウントができたら `@smoke` 版を `tests/smoke/` に足す |
 | 9 | AUTH-008 | 実装済 | `tests/regression/logout.spec.ts` | 台帳では本番も自動（`@smoke`）だが、本番の固定テストアカウントが無いため当面はステージングのみ。`loggedInPage` で登録し、`/articles` のヘッダーからログアウト。`/login` に遷移してログアウトボタンが消えること、再度 `/articles` を開くと `/login` へリダイレクトされることで確認。固定アカウントができたら `@smoke` 版を `tests/smoke/` に足す |
+| 10 | AUTH-010 | 対象外 | - | 台帳で stg・本番とも手動。OAuth（GitHub）は外部プロバイダの画面・2 段階認証・bot 検知があり、外部 E2E の対象外（AGENTS.md） |
+| 11 | AUTH-011 | 対象外 | - | 台帳で stg・本番とも手動。OAuth（Google）は外部プロバイダの画面・2 段階認証・bot 検知があり、外部 E2E の対象外（AGENTS.md） |

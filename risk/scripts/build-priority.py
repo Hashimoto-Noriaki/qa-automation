@@ -217,12 +217,12 @@ def build(rows, registry, ledger, ledger_name, accepted=None) -> str:
         L.append("なし")
     L.append("")
 
-    L.append("## 3. 自動化の候補（R1・R2 で registry が実装済でないケース）")
+    L.append("## 3. 自動化の候補（R1・R2 で registry が実装済・対象外でないケース）")
     L.append("")
-    todo = [c for c in by_case if rank[case_risk(c)] <= 1 and state(c) != "実装済"]
+    todo = [c for c in by_case if rank[case_risk(c)] <= 1 and state(c) not in ("実装済", "対象外")]
     todo.sort(key=lambda c: (rank[case_risk(c)], -max(r["_lk"] for r in by_case[c]), c))
     if todo:
-        L.append("同じリスク優先度の中では起きやすさの高い順。状態は registry から読んでいる（`未登録` は registry に行が無い）。")
+        L.append("同じリスク優先度の中では起きやすさの高い順。状態は registry から読んでいる（`未登録` は registry に行が無い）。`対象外`（自動化しないと決めたもの）は載せない。")
         L.append("")
         L.append("| ケースID | リスク優先度 | 起きやすさ | registry の状態 | 当たる行 |")
         L.append("| --- | --- | --- | --- | --- |")
