@@ -85,6 +85,10 @@ BASE_URL=https://example.com/ npm test
 | `article.ts` | `createTestArticle()` | タイトルが `e2e-記事-` で始まる記事データを生成する |
 | | `createArticle(page, article)` | `/articles/new` から記事を公開する |
 | | `openArticleFromList(page, title)` | 記事一覧からタイトルをクリックして詳細へ移動する |
+| `comment.ts` | `createTestComment()` | `e2e-コメント-` で始まるコメント本文を生成する |
+| | `commentSection(page)` | 記事詳細のコメント欄 |
+| | `commentItem(page, body)` | 本文でコメント 1 件を探す（投稿者名は使い捨てユーザーで同じなので本文で見分ける） |
+| | `postComment(page, body)` | 開いている記事詳細でコメントを投稿し、一覧に出るまで待つ |
 
 ### 書き方の例
 
@@ -149,7 +153,7 @@ playwright-next-article-share-app/
     check.sh             # 静的チェック（型・.only・smoke の書き込み・ケース ID）
     lib/inspect-tests.js # check.sh の 3・4 の判定
   fixtures/              # テストデータの用意と後片付け（testUser・loggedInPage）
-  helpers/               # 画面操作の関数（認証・記事）
+  helpers/               # 画面操作の関数（認証・記事・下書き・コメント）
   test-management/       # テストケースの運用ルールと、機能ごとの TEST_CASE_ID_REGISTRY.md
   tests/
     smoke/               # @smoke: 本番でも流せる読み取り系
