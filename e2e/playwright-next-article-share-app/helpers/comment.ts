@@ -21,9 +21,12 @@ export function commentItem(page: Page, body: string): Locator {
     .filter({ has: page.getByText(body, { exact: true }) });
 }
 
-/** 開いている記事詳細でコメントを投稿し、一覧に出るまで待つ */
-export async function postComment(page: Page, body: string) {
+/**
+ * 開いている記事詳細でコメントを投稿し、一覧に出るまで待つ。
+ * 投稿は Server Actions なので、コールドスタートに備えて一覧に出るまでの待ちだけ長めにする
+ */
+export async function postComment(page: Page, body: string, timeout = 30_000) {
   await commentSection(page).getByPlaceholder('コメントを入力...').fill(body);
   await commentSection(page).getByRole('button', { name: 'コメントする', exact: true }).click();
-  await commentItem(page, body).waitFor();
+  await commentItem(page, body).waitFor({ timeout });
 }
