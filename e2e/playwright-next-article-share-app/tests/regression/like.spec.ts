@@ -46,3 +46,31 @@ test('[LIKE-001] 他人の記事にいいねできる', async ({ loggedInPage: p
     await expect(button).toHaveAccessibleName('1');
   });
 });
+
+// 本番は手動（本番への書き込みのため）。
+// LIKE-001 と同じく他人役の記事に loggedInPage でいいねしてから、もう一度押して取り消す。
+// 「いいねが外れる」は数が 1→0 になり、再読み込みしても 0 のままであることで確かめる
+test('[LIKE-002] いいねを取り消せる', async ({ loggedInPage: page, browser, baseURL, cleanupAlso }) => {
+  const url = await test.step('他人役が記事を作る', () => createOthersArticle(browser, baseURL, cleanupAlso));
+  await page.goto(url);
+  const button = likeButton(page);
+
+  await test.step('いいねする', async () => {
+    await expect(button).toHaveAccessibleName('0');
+    await button.click();
+    await expect(button).toHaveAccessibleName('1', { timeout: 30_000 });
+    // 保存されてから取り消すよう、再読み込みして 1 のままであることを確かめておく
+    await page.reload();
+    await expect(button).toHaveAccessibleName('1');
+  });
+
+  await test.step('もう一度押すと数が 1 減る', async () => {
+    await button.click();
+    await expect(button).toHaveAccessibleName('0', { timeout: 30_000 });
+  });
+
+  await test.step('再読み込みしても取り消したまま', async () => {
+    await page.reload();
+    await expect(button).toHaveAccessibleName('0');
+  });
+});
