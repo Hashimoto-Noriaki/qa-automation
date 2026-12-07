@@ -59,3 +59,26 @@ test('[STK-002] ストックを解除できる', async ({ loggedInPage: page }) 
     await expect(stockedCard(page, articlePath)).toHaveCount(0);
   });
 });
+
+// 本番は対象外（ステージングで担保する）。
+// 自分の記事をストックし、記事詳細を再読み込みしてもボタンが「ストック済み」のままであることを確かめる。
+// 押した直後の表示だけが変わって保存されていない（画面の状態だけ切り替わる）不具合を見つけるためのケース。
+// 新しいコンテキスト（同じユーザーでログインし直す）で開いても保たれることまでは見ていない
+test('[STK-003] ストック状態はページを再読み込みしても保たれる', async ({ loggedInPage: page }) => {
+  const article = createTestArticle();
+  await createArticle(page, article);
+  await openArticleFromList(page, article.title);
+  const button = stockButton(page);
+
+  await test.step('ストックする', async () => {
+    await expect(button).toHaveAccessibleName('ストック');
+    await button.click();
+    await expect(button).toHaveAccessibleName('ストック済み', { timeout: 30_000 });
+  });
+
+  await test.step('再読み込みしてもストック済みのまま', async () => {
+    await page.reload();
+    await expect(page.getByRole('heading', { name: article.title, exact: true, level: 1 })).toBeVisible();
+    await expect(button).toHaveAccessibleName('ストック済み');
+  });
+});
