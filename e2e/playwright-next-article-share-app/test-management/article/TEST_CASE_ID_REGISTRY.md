@@ -15,3 +15,4 @@
 | 9 | ART-009 | 実装済 | `tests/regression/article-not-found.spec.ts` | 台帳では本番も自動（`@smoke`）だが、記事詳細は認証必須で固定アカウントが無いため当面はステージングのみ。`loggedInPage` で `/articles/e2e-not-found` を開き、ステータス 404 と「This page could not be found.」で確認 |
 | 10 | ART-012 | 実装済 | `tests/regression/article-xss.spec.ts` | 本番は対象外。`loggedInPage` で本文に script・img の onerror・svg の onload を入れた記事を投稿し、詳細を開く。各タグはコンソールに実行ごとにユニークな目印を出すようにしておき、投稿から詳細の表示までに目印が出ないこと（ダイアログも出ないこと）、本文に目印入りの script 要素やイベント属性が無いことで確認。Next.js のデータ埋め込み（`self.__next_f.push`）にはエスケープされた本文が入るため数えない。代表的なタグだけを見ており、XSS がまったく無いことの証明ではない（Markdown のリンクの `javascript:` なども見ていない） |
 | 11 | ART-011 | 対象外 | - | 台帳で stg・本番とも手動。画像アップロードは Cloudinary に実ファイルが送られるため、外部 E2E の対象外（AGENTS.md）。ステージング用の Cloudinary を分けたら自動化を考え直す |
+| 12 | ART-010 | 対象外 | - | 台帳で stg・本番とも手動。表示崩れの良し悪しは人が判断する。ビジュアルリグレッション（スクリーンショット比較、app#491）を入れたら一部の自動化を考え直す |
