@@ -94,8 +94,9 @@ npx playwright test -g "ART-003"   # ID で 1 件だけ実行
 | [`notification/`](notification/TEST_CASE_ID_REGISTRY.md) | 通知 | `NTF` |
 | [`static/`](static/TEST_CASE_ID_REGISTRY.md) | 静的ページ | `STC` |
 | [`user/`](user/TEST_CASE_ID_REGISTRY.md) | ユーザー | `USR` |
+| [`nfr/`](nfr/TEST_CASE_ID_REGISTRY.md) | 横断 | `NFR` |
 
-ほかの領域は、最初のケースを自動化するときにディレクトリを作り、この表に足す。
+ほかの領域は、最初のケースを registry に載せるとき（自動化するとき、または対象外にするとき）にディレクトリを作り、この表に足す。
 
 ### 列
 
