@@ -74,3 +74,19 @@ test('[LIKE-002] いいねを取り消せる', async ({ loggedInPage: page, brow
     await expect(button).toHaveAccessibleName('0');
   });
 });
+
+// 台帳では本番も自動（@smoke、固定記事）だが、本番の固定テストアカウント・固定記事が無いため当面はステージングのみ。
+// loggedInPage で自分の記事を作って開き、いいねボタンが無効（disabled）で数が 0 のままであることを確かめる。
+// 読み込み前の判定でないと言えるよう、ボタンが表示され数が出ていることを先に確かめる。
+// 他人の記事では押せること（肯定の確認）は LIKE-001 で見ている。
+// 画面で押せないことだけを見ている。サーバー側で自分の記事にいいねできないことは、外部から叩ける API が無く確かめていない
+test('[LIKE-003] 自分の記事ではいいねボタンが押せない', async ({ loggedInPage: page }) => {
+  const article = createTestArticle();
+  await createArticle(page, article);
+  await openArticleFromList(page, article.title);
+  const button = likeButton(page);
+
+  await expect(button).toBeVisible();
+  await expect(button).toHaveAccessibleName('0');
+  await expect(button).toBeDisabled();
+});
