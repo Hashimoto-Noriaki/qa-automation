@@ -27,3 +27,35 @@ test('[STK-001] 記事をストックできる', async ({ loggedInPage: page }) 
     await expect(card.getByRole('heading', { name: article.title, exact: true })).toBeVisible();
   });
 });
+
+// 本番は手動（本番への書き込みのため）。
+// STK-001 と同じく自分の記事をストックし、/stocks に出ることを確かめてから記事に戻ってもう一度押す。
+// ボタンが「ストック」に戻ること、/stocks からこの記事のカードが消えることを確かめる（このユーザーのストックはこれだけなので「ストックした記事はありません」も出る）
+test('[STK-002] ストックを解除できる', async ({ loggedInPage: page }) => {
+  const article = createTestArticle();
+  await createArticle(page, article);
+  await openArticleFromList(page, article.title);
+  const articlePath = new URL(page.url()).pathname;
+  const button = stockButton(page);
+
+  await test.step('ストックして /stocks に出ることを確かめる', async () => {
+    await button.click();
+    await expect(button).toHaveAccessibleName('ストック済み', { timeout: 30_000 });
+    await page.goto('/stocks');
+    await expect(stockedCard(page, articlePath)).toBeVisible();
+  });
+
+  await test.step('もう一度押すとストックが外れる', async () => {
+    await page.goto(articlePath);
+    await expect(button).toHaveAccessibleName('ストック済み');
+    await button.click();
+    await expect(button).toHaveAccessibleName('ストック', { timeout: 30_000 });
+  });
+
+  await test.step('/stocks から消える', async () => {
+    await page.goto('/stocks');
+    await expect(stocksHeading(page)).toBeVisible();
+    await expect(page.getByText('ストックした記事はありません', { exact: true })).toBeVisible();
+    await expect(stockedCard(page, articlePath)).toHaveCount(0);
+  });
+});
