@@ -1,4 +1,5 @@
 import { test, expect } from '../../fixtures';
+import { createTestUser, signup } from '../../helpers/auth';
 import { createTestArticle, createArticle, openArticleFromList } from '../../helpers/article';
 import { commentItem, commentSection, createTestComment, postComment } from '../../helpers/comment';
 
@@ -94,3 +95,34 @@ test('[CMT-003] 自分のコメントを削除できる（確認ダイアログ�
   });
 });
 
+// 台帳では本番も自動（@smoke、固定記事）だが、本番の固定テストアカウント・固定記事が無いため当面はステージングのみ。
+// 他人役の使い捨てユーザーを別コンテキストで登録して記事とコメント 2 件を作る（cleanupAlso で後片付け。退会で記事ごと消える）。
+// loggedInPage は何も書き込まずに記事を開くだけにし、投稿した本人の画面以外でも一覧が出ることを確かめる（投稿直後の表示は CMT-001）。
+// 固定記事ができたら、書き込みなしの @smoke 版（件数は決まらないので見出しとコメントの有無で確認）を tests/smoke/ に足す
+test('[CMT-005] 記事詳細にコメント一覧が表示される', async ({ loggedInPage: page, browser, baseURL, cleanupAlso }) => {
+  const comments = [createTestComment(), createTestComment()];
+
+  const url = await test.step('他人役が記事を作り、コメントを 2 件付ける', async () => {
+    const other = createTestUser();
+    // 登録を送る前に後片付けの対象にする（途中で失敗しても残さない）
+    cleanupAlso(other);
+    const context = await browser.newContext({ baseURL });
+    try {
+      const otherPage = await context.newPage();
+      await signup(otherPage, other);
+      const article = createTestArticle();
+      await createArticle(otherPage, article);
+      await openArticleFromList(otherPage, article.title);
+      for (const body of comments) await postComment(otherPage, body);
+      return otherPage.url();
+    } finally {
+      await context.close();
+    }
+  });
+
+  await test.step('別のユーザーで記事詳細を開くとコメントが 2 件出る', async () => {
+    await page.goto(url);
+    await expect(commentSection(page).getByRole('heading', { name: /^コメント/ })).toHaveText('コメント (2)');
+    for (const body of comments) await expect(commentItem(page, body)).toBeVisible();
+  });
+});
