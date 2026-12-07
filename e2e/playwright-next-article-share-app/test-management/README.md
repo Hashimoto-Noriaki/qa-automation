@@ -90,6 +90,7 @@ npx playwright test -g "ART-003"   # ID で 1 件だけ実行
 | [`draft/`](draft/TEST_CASE_ID_REGISTRY.md) | 下書き | `DRF` |
 | [`comment/`](comment/TEST_CASE_ID_REGISTRY.md) | コメント | `CMT` |
 | [`like/`](like/TEST_CASE_ID_REGISTRY.md) | いいね | `LIKE` |
+| [`stock/`](stock/TEST_CASE_ID_REGISTRY.md) | ストック | `STK` |
 | [`notification/`](notification/TEST_CASE_ID_REGISTRY.md) | 通知 | `NTF` |
 | [`static/`](static/TEST_CASE_ID_REGISTRY.md) | 静的ページ | `STC` |
 | [`user/`](user/TEST_CASE_ID_REGISTRY.md) | ユーザー | `USR` |
