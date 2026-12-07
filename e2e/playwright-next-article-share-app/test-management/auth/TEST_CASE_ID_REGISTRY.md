@@ -15,3 +15,4 @@
 | 9 | AUTH-008 | 実装済 | `tests/regression/logout.spec.ts` | 台帳では本番も自動（`@smoke`）だが、本番の固定テストアカウントが無いため当面はステージングのみ。`loggedInPage` で登録し、`/articles` のヘッダーからログアウト。`/login` に遷移してログアウトボタンが消えること、再度 `/articles` を開くと `/login` へリダイレクトされることで確認。固定アカウントができたら `@smoke` 版を `tests/smoke/` に足す |
 | 10 | AUTH-010 | 対象外 | - | 台帳で stg・本番とも手動。OAuth（GitHub）は外部プロバイダの画面・2 段階認証・bot 検知があり、外部 E2E の対象外（AGENTS.md） |
 | 11 | AUTH-011 | 対象外 | - | 台帳で stg・本番とも手動。OAuth（Google）は外部プロバイダの画面・2 段階認証・bot 検知があり、外部 E2E の対象外（AGENTS.md） |
+| 12 | AUTH-009 | 実装済 | `tests/regression/auth-redirect.spec.ts` | 台帳では本番も自動（`@smoke`）だが、本番の固定テストアカウントが無いため当面はステージングのみ。`/login` と `/signup` で 1 本ずつ。`loggedInPage` で開き、`/articles` にリダイレクトされてログアウトボタンが出ること、パスワードの入力欄が無いことで確認。台帳の期待結果は「遷移先は仕様を確認」なので、2026-12-08 のステージングの挙動（どちらも `/articles`）に合わせた。ログインしていないときにフォームが出ることは AUTH-003（`/login`）と AUTH-004・005（`/signup`）で見ている。固定アカウントができたら `@smoke` 版を `tests/smoke/` に足す |
