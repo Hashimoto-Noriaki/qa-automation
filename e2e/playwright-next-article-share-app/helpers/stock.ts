@@ -14,5 +14,5 @@ export function stocksHeading(page: Page): Locator {
 
 /** ストック一覧（/stocks）で、記事のパスへのリンクになっているカードを探す。タイトルは呼び出し側で確かめる */
 export function stockedCard(page: Page, articlePath: string): Locator {
-  return page.getByRole('main').locator(`a[href="${articlePath}"]`);
+  return page.getByRole('main').locator(`a[href$="${articlePath}"]`);
 }

@@ -39,6 +39,7 @@ test('[STK-002] ストックを解除できる', async ({ loggedInPage: page }) 
   const button = stockButton(page);
 
   await test.step('ストックして /stocks に出ることを確かめる', async () => {
+    await expect(button).toHaveAccessibleName('ストック');
     await button.click();
     await expect(button).toHaveAccessibleName('ストック済み', { timeout: 30_000 });
     await page.goto('/stocks');
@@ -84,7 +85,7 @@ test('[STK-003] ストック状態はページを再読み込みしても保た�
 });
 
 // 台帳では本番も自動（@smoke）だが、/stocks は認証必須で本番の固定テストアカウントが無いため当面はステージングのみ。
-// 登録直後の loggedInPage（ストック 0 件）で /stocks を開き、見出しと「ストックした記事はありません」が出ることを確かめる。
+// 登録直後の loggedInPage（使い捨てユーザー前提でストック 0 件。fixture が既存ユーザーを使い回す形に変わったらこの前提が崩れる）で /stocks を開き、見出しと「ストックした記事はありません」が出ることを確かめる。
 // 0 件の表示が出続ける不具合と区別するため、1 件ストックするとカードが出て 0 件の表示が消えることも確かめる。
 // 固定アカウントができたら、書き込みなしの @smoke 版（件数は決まらないので見出しで確認）を tests/smoke/ に足す
 test('[STK-004] ストック一覧が表示される', async ({ loggedInPage: page }) => {
@@ -101,6 +102,7 @@ test('[STK-004] ストック一覧が表示される', async ({ loggedInPage: pa
     await createArticle(page, article);
     await openArticleFromList(page, article.title);
     const articlePath = new URL(page.url()).pathname;
+    await expect(stockButton(page)).toHaveAccessibleName('ストック');
     await stockButton(page).click();
     await expect(stockButton(page)).toHaveAccessibleName('ストック済み', { timeout: 30_000 });
 
