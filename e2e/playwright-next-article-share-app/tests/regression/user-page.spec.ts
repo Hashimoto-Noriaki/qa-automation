@@ -22,6 +22,8 @@ test('[USR-001] ユーザーページに投稿記事が表示される', async (
       await createArticle(otherPage, article);
       const card = otherPage.getByRole('link').filter({ has: otherPage.getByRole('heading', { name: article.title, exact: true }) });
       const articlePath = await card.getAttribute('href');
+      // null のまま後の a[href="null"] で探して原因が分かりにくくならないよう、ここで確かめる
+      expect(articlePath).toBeTruthy();
       await otherPage.getByRole('banner').getByRole('button', { name: /▼$/ }).click();
       await otherPage.getByRole('banner').getByRole('link', { name: 'プロフィール', exact: true }).click();
       await otherPage.waitForURL(/\/users\/[^/]+$/);
