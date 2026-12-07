@@ -52,3 +52,45 @@ test('[CMT-002] 自分のコメントを編集できる', async ({ loggedInPage:
     await expect(commentItem(page, before)).toHaveCount(0);
   });
 });
+
+// 本番は手動（本番への書き込みのため）。
+// 確認ダイアログはブラウザの confirm（「コメントを削除しますか？」）。
+// 先にキャンセルして消えないことを確かめ（確認なしで消える・キャンセルしても消えるバグ）、そのあと OK で消えることを確かめる
+test('[CMT-003] 自分のコメントを削除できる（確認ダイアログあり）', async ({ loggedInPage: page }) => {
+  const article = createTestArticle();
+  await createArticle(page, article);
+  await openArticleFromList(page, article.title);
+  const body = createTestComment();
+  await postComment(page, body);
+  const heading = commentSection(page).getByRole('heading', { name: /^コメント/ });
+  const deleteButton = commentItem(page, body).getByRole('button', { name: '削除', exact: true });
+
+  await test.step('確認ダイアログでキャンセルすると消えない', async () => {
+    // confirm が開いている間は click() が戻らないので、ハンドラを先に登録して閉じる
+    let shown: { type: string; message: string } | undefined;
+    page.once('dialog', async (d) => {
+      shown = { type: d.type(), message: d.message() };
+      await d.dismiss();
+    });
+    await deleteButton.click();
+    expect(shown).toEqual({ type: 'confirm', message: 'コメントを削除しますか？' });
+    await page.reload();
+    await expect(commentItem(page, body)).toBeVisible();
+    await expect(heading).toHaveText('コメント (1)');
+  });
+
+  await test.step('確認ダイアログで OK すると消える', async () => {
+    page.once('dialog', (d) => d.accept());
+    await deleteButton.click();
+    // 削除は Server Actions なので、コールドスタートに備えて長めに待つ
+    await expect(commentItem(page, body)).toHaveCount(0, { timeout: 30_000 });
+    await expect(heading).toHaveText('コメント (0)');
+  });
+
+  await test.step('再読み込みしても消えたまま', async () => {
+    await page.reload();
+    await expect(heading).toHaveText('コメント (0)');
+    await expect(commentItem(page, body)).toHaveCount(0);
+  });
+});
+
