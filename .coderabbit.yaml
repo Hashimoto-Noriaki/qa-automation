@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit の設定（issue #74）。Claude Code Review（.github/workflows/claude-code-review.yml）と並べて比べる。
+# リポジトリの決まりの正本は AGENTS.md。ここには二重に書かず、knowledge_base で AGENTS.md を読ませる。
+# path_instructions には「どの決まりをどのファイルで見るか」だけを書く。
+
+language: ja-JP
+
+reviews:
+  # 比較の間は指摘を絞る（ノイズが多ければ Claude Code Review と重なる分をさらに絞る）
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  sequence_diagrams: false
+  auto_review:
+    enabled: true
+    drafts: false
+
+  # レビューしないファイル。PR の差分を外部に送るので、送らないものもここで外す
+  path_filters:
+    # 生成物（risk/scripts/build-priority.py で作る。直すのは TSV）
+    - "!risk/next-article-share-app/priority-table.md"
+    - "!**/package-lock.json"
+    # テストの出力（git 管理外だが念のため）
+    - "!**/playwright-report/**"
+    - "!**/test-results/**"
+    - "!**/blob-report/**"
+    - "!exploratory/next-article-share-app/results/**"
+    # promptfoo で作る敵対的プロンプトは外部に送らない（poc/docs/ の決まり。ディレクトリは未作成）
+    - "!poc/promptfoo/**"
+
+  path_instructions:
+    - path: "e2e/**/tests/**/*.spec.ts"
+      instructions: |
+        AGENTS.md の「外部 E2E の設計」と test-management の決まりに沿っているか見る。
+        特に、テスト名が `[ケースID] タイトル` か、`@smoke` のテストに書き込みが無いか、
+        テストを足す・消す・移すときに同じ機能の TEST_CASE_ID_REGISTRY.md も直しているか。
+    - path: "e2e/**/{environments.json,fixtures/**}"
+      instructions: |
+        書き込みを許すホスト（WRITABLE_HOSTS / environments.json）に本番のホストが足されていないか見る。
+    - path: "exploratory/**/src/**"
+      instructions: |
+        巡回中の通信が src/guard.ts を通り、ログイン以外の書き込み（POST など）が遮断されたままか見る。
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "AGENTS.md"
+
+chat:
+  auto_reply: true
