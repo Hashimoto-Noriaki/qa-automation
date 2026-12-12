@@ -50,11 +50,14 @@ test('[ART-008] 他人の記事の編集 URL に直接アクセスしても編�
   const { article, url } = await createOthersArticle(browser, baseURL, cleanupAlso);
 
   const response = await page.goto(`${url}/edit`);
+  // 他の確認で画面が遷移・再描画される前に、レスポンスの本文を取っておく
+  const html = await response!.text();
   expect(response?.status()).toBe(404);
   await expect(page.getByText('This page could not be found.')).toBeVisible();
   await expect(page.getByPlaceholder('タイトルを入力してください')).toHaveCount(0);
   // 404 の HTML（RSC のペイロードを含む）に他人の記事の内容が入っていないこと。
-  // 本文は改行入りで HTML 内ではエスケープされうるため、実行ごとにユニークなタイトルで照合する
-  const html = await response!.text();
+  // 本文は改行入りで HTML 内ではエスケープされうるため、実行ごとにユニークなタイトルで照合する。
+  // タイトル（e2e-記事-<id>）には HTML でエスケープされる文字（& < > "）が無いので、そのまま includes で照合できる。
+  // createTestArticle のタイトルにそれらを入れる場合は、照合の仕方を見直すこと
   expect(html.includes(article.title), 'HTML に他人の記事のタイトルが含まれる').toBe(false);
 });
