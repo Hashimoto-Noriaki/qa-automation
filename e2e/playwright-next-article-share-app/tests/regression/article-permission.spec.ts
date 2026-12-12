@@ -41,38 +41,23 @@ test('[ART-007] 他人の記事には編集・削除ボタンが表示されな�
   await expect(page.getByRole('button', { name: '削除', exact: true })).toHaveCount(0);
 });
 
-// 台帳の期待結果は「編集画面が表示されない（エラーかリダイレクト。仕様を確認）」だが、
-// ステージングでは編集画面が（他人の記事の内容入りで）表示される。保存はサーバー側で止まり、記事は変わらない。
-// 画面が出てしまう点はアプリ側の Issue で確認中のため、ここでは「保存しても他人の記事が変わらない」ことを確認する。
+// 他人の記事の編集 URL を直接開くと 404 になり、編集フォームが出ないことを確かめる。
+// 自動化した時点（2026-11-30）のステージングでは、他人の記事の内容入りで編集画面が表示されていた（保存はサーバー側で止まっていた）。
+// app#535 で投稿者本人でなければ 404 にするよう直り、2026-12-13 にステージングで確かめた。
 // Issue: https://github.com/Hashimoto-Noriaki/next-article-share-app/issues/527
-// 直ったら「編集画面が表示されない」ことも確認するよう、このテストを直す
+// 保存がサーバー側で止まることは、編集画面が出なくなって外からは試せないため見ていない（外部から叩ける API が無い）
 test('[ART-008] 他人の記事の編集 URL に直接アクセスしても編集できない', async ({ loggedInPage: page, browser, baseURL, cleanupAlso }) => {
   const { article, url } = await createOthersArticle(browser, baseURL, cleanupAlso);
-  const hijackedTitle = `${article.title}-hijacked`;
 
-  await test.step('編集 URL から保存を試みる', async () => {
-    await page.goto(`${url}/edit`);
-    const titleInput = page.getByPlaceholder('タイトルを入力してください');
-    // フォームはクライアント側で描画されるため、一定時間待ってもフォームが出ないときだけ「編集画面が出ない」とみなす
-    const formShown = await titleInput
-      .waitFor({ state: 'visible', timeout: 15_000 })
-      .then(() => true)
-      .catch(() => false);
-    // 編集画面が出ない（エラー・リダイレクト）なら保存は試せないので、ここで終わる（次の step で記事が変わっていないことは確認する）
-    if (!formShown) return;
-    await titleInput.fill(hijackedTitle);
-    // 保存（Server Action の POST）の応答を待ってから確認する。URL のクエリ・ハッシュに左右されないようパスで比較する
-    const editPath = new URL(`${url}/edit`).pathname;
-    const saved = page.waitForResponse(
-      (res) => res.request().method() === 'POST' && new URL(res.url()).pathname === editPath,
-    );
-    await page.locator('button').filter({ hasText: '更新する' }).click();
-    await saved;
-  });
-
-  await test.step('他人の記事は変わらない', async () => {
-    await page.goto(url);
-    await expect(page.getByRole('heading', { name: article.title, exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: hijackedTitle, exact: true })).toHaveCount(0);
-  });
+  const response = await page.goto(`${url}/edit`);
+  // 他の確認で画面が遷移・再描画される前に、レスポンスの本文を取っておく
+  const html = await response!.text();
+  expect(response?.status()).toBe(404);
+  await expect(page.getByText('This page could not be found.')).toBeVisible();
+  await expect(page.getByPlaceholder('タイトルを入力してください')).toHaveCount(0);
+  // 404 の HTML（RSC のペイロードを含む）に他人の記事の内容が入っていないこと。
+  // 本文は改行入りで HTML 内ではエスケープされうるため、実行ごとにユニークなタイトルで照合する。
+  // タイトル（e2e-記事-<id>）には HTML でエスケープされる文字（& < > "）が無いので、そのまま includes で照合できる。
+  // createTestArticle のタイトルにそれらを入れる場合は、照合の仕方を見直すこと
+  expect(html.includes(article.title), 'HTML に他人の記事のタイトルが含まれる').toBe(false);
 });

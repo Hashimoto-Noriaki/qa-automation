@@ -9,6 +9,8 @@ import { saveDraft } from '../../helpers/draft';
 // 下書きが出うる場所を 1 か所ずつ確かめる。どこで見えたかを全部出すため expect.soft にしている。
 // 自動化した時点では /drafts/{id}/edit と /articles/{id} で見えていた（修正済み）
 // Issue: https://github.com/Hashimoto-Noriaki/next-article-share-app/issues/528
+// /articles/{id}/edit も、コード上は下書きの内容が出る作りだった（app#535 で修正。2026-12-13 に追加）
+// Issue: https://github.com/Hashimoto-Noriaki/next-article-share-app/issues/527
 
 test('[DRF-006] 下書きは他のユーザーから見えない', async ({ loggedInPage: page, browser, baseURL, cleanupAlso }) => {
   const draft = createTestArticle();
@@ -41,7 +43,12 @@ test('[DRF-006] 下書きは他のユーザーから見えない', async ({ logg
     await expect.soft(title, '/drafts').toHaveCount(0);
   });
 
-  for (const path of [`/drafts?id=${draftId}`, `/drafts/${draftId}/edit`, `/articles/${draftId}`]) {
+  for (const path of [
+    `/drafts?id=${draftId}`,
+    `/drafts/${draftId}/edit`,
+    `/articles/${draftId}`,
+    `/articles/${draftId}/edit`,
+  ]) {
     await test.step(`${path} を開いても内容が出ない`, async () => {
       await page.goto(path);
       // 画面の描画（クライアント側のフォームを含む）を待ってから判定する
