@@ -13,6 +13,7 @@
   .qd-verdict.qd-v-go { border-left-color: var(--color-ok); }
   .qd-vword { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: calc(var(--cds-font-size-title) * 1.4); line-height: 1.1; }
   .qd-v-nogo .qd-vword { color: var(--color-bad); }
+  .qd-v-wait .qd-vword { color: var(--color-warn, var(--color-fg)); }
   .qd-v-go .qd-vword { color: var(--color-ok); }
   .qd-vnote { margin: 0; color: var(--color-fg-muted); line-height: 1.6; max-width: 72ch; }
   .qd-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
@@ -68,7 +69,7 @@
     <div class="qd-card" id="qd-tile-judge" data-embeddable>
       <span class="qd-label">要判断</span>
       <span class="qd-big"><span data-draw="t_judge" data-source="verdict" data-field="judge" data-row="0">—</span><small> 件</small></span>
-      <span class="qd-note">P2 の NG・R1 なのに P2 以下の NG・未判定の不具合</span>
+      <span class="qd-note">P2 の NG・R1 なのに P3 の NG・未判定の不具合</span>
     </div>
     <div class="qd-card" id="qd-tile-unconf" data-embeddable>
       <span class="qd-label">未確認</span>
@@ -125,13 +126,20 @@
       if (c.result === 'failed') {
         if (c.priority === 'P1') add('blocker', { ...base, rule: 'P1 のケースが NG' });
         else if (c.priority === 'P2') add('judge', { ...base, rule: c.risk === 'R1' ? 'P2 のケースが NG。R1 なので台帳の見直しも挙げる' : 'P2 のケースが NG' });
-        else if (c.risk === 'R1') add('judge', { ...base, rule: 'R1 なのに台帳が P3 のケースが NG。台帳の見直しも挙げる' });
-        else add('note', { ...base, rule: 'P3 のケースが NG。不具合として出す' });
+        else if (c.priority === 'P3') {
+          if (c.risk === 'R1') add('judge', { ...base, rule: 'R1 なのに台帳が P3 のケースが NG。台帳の見直しも挙げる' });
+          else add('note', { ...base, rule: 'P3 のケースが NG。不具合として出す' });
+        } else add('judge', { ...base, rule: '優先度が台帳に無い（または P1〜P3 以外の）ケースが NG。優先度を決めて判断する' });
       } else if (c.result === 'flaky') {
         add('note', { ...base, rule: '流し直して通った。記録に残す' });
       } else if (['not_run', 'skipped', 'manual'].includes(c.result) && c.priority === 'P1') {
         add('unconfirmed', { ...base, rule: c.result === 'manual' ? 'P1 の手動のケース。流して結果を記録する' : 'P1 のケースを流していない' });
+      } else if (!['passed', 'not_run', 'skipped', 'manual'].includes(c.result)) {
+        add('unconfirmed', { ...base, rule: '結果が不明（' + c.result + '）。流し直して確かめる' });
       }
+    }
+    if (!cases.length) {
+      add('unconfirmed', { key: 'empty', ref: '結果', title: 'リグレッションの結果が 0 件', priority: '', risk: '', detail: '結果なし', rule: 'ステージングで全件を流した結果が無いので、NG が無いとは言えない', url: '' });
     }
     const envs = [...new Set(cases.map((c) => c.env).filter(Boolean))];
     if (cases.length && (envs.length !== 1 || envs[0] !== 'stg')) {
@@ -144,7 +152,12 @@
       add('blocker', { key: '#' + i.number, ref: '#' + i.number, title: i.title, priority: i.priority, risk: i.risk, detail: '未解決', rule: 'blocker ラベルの Issue が未解決', url: i.url });
     }
     for (const i of stgIssues) {
-      if (i.state !== 'open' || seen.has(i.number) || i.blocker === true || i.blocker === 'true') continue;
+      if (i.state !== 'open' || seen.has(i.number)) continue;
+      if (i.blocker === true || i.blocker === 'true') {
+        // blockers の JSON に無くても、blocker 判定済みの未解決の Issue は落とさない
+        add('blocker', { key: '#' + i.number, ref: '#' + i.number, title: i.title, priority: i.priority, risk: i.risk, detail: '未解決', rule: 'blocker 判定の Issue が未解決', url: i.url });
+        continue;
+      }
       add('judge', { key: '#' + i.number, ref: '#' + i.number, title: i.title, priority: i.priority, risk: i.risk, detail: '未解決', rule: 'ステージングで見つけた不具合。ブロッカーか判定して記録する', url: i.url });
     }
     const order = { blocker: 0, judge: 1, unconfirmed: 2, note: 3 };
