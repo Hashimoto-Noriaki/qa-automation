@@ -29,7 +29,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 CASE_ID = re.compile(r"\b([A-Z]{2,5}-\d{3})\b")
 TABLE_ROW = re.compile(r"^\|(.+)\|\s*$")
-FIELDS = "number,title,state,stateReason,url,labels,createdAt,closedAt,closedByPullRequestsReferences,body,comments"
+ISSUE_LIMIT = 500
+FIELDS ="number,title,state,stateReason,url,labels,createdAt,closedAt,closedByPullRequestsReferences,body,comments"
 
 
 def cells(line: str) -> list[str]:
@@ -68,7 +69,7 @@ def read_ledger(path: Path | None) -> dict[str, str]:
 
 def gh_issues(repo: str, label: str) -> list[dict]:
     out = subprocess.run(
-        ["gh", "issue", "list", "-R", repo, "--label", label, "--state", "all", "--limit", "500", "--json", FIELDS],
+        ["gh", "issue", "list", "-R", repo, "--label", label, "--state", "all", "--limit", str(ISSUE_LIMIT), "--json", FIELDS],
         capture_output=True, text=True, check=True,
     ).stdout
     return json.loads(out)
@@ -98,6 +99,8 @@ def main() -> int:
     except (OSError, subprocess.CalledProcessError) as e:
         print(f"エラー: gh で Issue を読めなかった: {e}", file=sys.stderr)
         return 1
+    if len(issues) >= ISSUE_LIMIT:
+        print(f"警告: Issue が {ISSUE_LIMIT} 件に達した。古いものが漏れている可能性がある", file=sys.stderr)
 
     now = datetime.now(timezone.utc)
     rows = []

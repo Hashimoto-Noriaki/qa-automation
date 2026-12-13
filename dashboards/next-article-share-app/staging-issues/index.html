@@ -116,7 +116,7 @@
     inputs: ['issues'],
     fn: (issues) => {
       const open = issues.filter((i) => i.state === 'open');
-      const closedHours = issues.filter((i) => i.state === 'closed').map((i) => Number(i.hours_open)).sort((a, b) => a - b);
+      const closedHours = issues.filter((i) => i.state === 'closed' && i.state_reason !== 'not_planned').map((i) => Number(i.hours_open)).sort((a, b) => a - b);
       const n = closedHours.length;
       const median = n ? (n % 2 ? closedHours[(n - 1) / 2] : (closedHours[n / 2 - 1] + closedHours[n / 2]) / 2) : null;
       return [{
