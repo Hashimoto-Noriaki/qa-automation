@@ -42,12 +42,15 @@ GitHub Actions からの自動実行は未着手（[poc-plan.md](../../../poc/ne
 2. 全テストを流す
 
    ```bash
-   ./scripts/run.sh stg --reporter=list
+   ./scripts/run.sh stg
    ```
+
+   `--reporter=list` などを付けると設定の reporter（html・json）が置き換わり、ダッシュボード用の `reports/results.json` が出ない。経過は `npm run report` の HTML で見る
 
 3. 失敗があれば [失敗したとき](#失敗したとき) に沿って切り分ける
 4. [テストケース台帳](https://claude.ai/artifact/MgNuPUxHXpuNYDJKb2Zy83) で stg が `manual` のケースのうち P1・P2 を手で確認し、実施記録を残す
-5. 結果（passed / failed の件数、失敗したケース ID、判断）をリリースの Issue や PR に書く
+5. [Regression Result](https://claude.ai/artifact/9NU8tDbKgK2crcvgjqz9zb) を更新する（手順は [README](../README.md#結果のダッシュボードregression-result)）
+6. 結果（passed / failed の件数、失敗したケース ID、判断）をリリースの Issue や PR に書く。ダッシュボードのリンクも付ける
 
 ## 本番（リリース後）
 

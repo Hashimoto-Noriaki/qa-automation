@@ -17,7 +17,7 @@
 - `poc/` — 計画書と評価記録。セキュリティ系ツールの評価（`poc/docs/`）と、外部 E2E の計画（`poc/next-article-share-app/poc-plan.md`）、エルメの公式 LINE を Maestro で操作する PoC（`poc/line-official-maestro/poc-plan.md`、issue #46。テスト用の公式アカウントと規約の確認が済むまでフローを流さない。普段使いの LINE アカウントと本番の公式アカウントでは試さない。合否の基準を満たしたら `e2e/maestro-line-official/` に移す）。
   - `poc/targets/`, `poc/tools/` は clone した外部コードの置き場で git 管理外。リポジトリに取り込まない。
 
-lint・ビルドのスクリプトは無い。`playwright-next-article-share-app` には型チェックなどの静的チェック `scripts/check.sh` と、環境を指定して実行する `scripts/run.sh` がある。
+lint・ビルドのスクリプトは無い。`playwright-next-article-share-app` には型チェックなどの静的チェック `scripts/check.sh` と、環境を指定して実行する `scripts/run.sh`、結果のダッシュボード（claude.ai の Artifact「Regression Result」、#23）に載せる JSON を作る `scripts/build-regression-result.py` がある（手順は同じプロジェクトの `README.md`）。
 
 ## コマンド
 

@@ -18,7 +18,8 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  /* json はダッシュボード（regression-result）の元データ。scripts/build-regression-result.py で読む */
+  reporter: [['html'], ['json', { outputFile: 'reports/results.json' }]],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* 接続先は BASE_URL で切り替える（ローカル → ステージング → 本番） */

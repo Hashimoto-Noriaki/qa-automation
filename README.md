@@ -53,7 +53,7 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 | 段階 | 詳しい文書 | 未決・未着手 |
 | --- | --- | --- |
 | リスクの評価 | [`risk/docs/impact.md`](risk/docs/impact.md)（影響度）・[`risk/docs/priority.md`](risk/docs/priority.md)（リスク優先度）・[next-article-share-app のリスク優先度の表](risk/next-article-share-app/priority-table.md) | 影響度リストの点数は AI の下書き（確定前） |
-| 開発中の自動テスト | [`e2e/playwright-next-article-share-app`](e2e/playwright-next-article-share-app)・[`exploratory/`](exploratory) | デプロイ後の自動実行（[#58](https://github.com/Hashimoto-Noriaki/qa-automation/issues/58)） |
+| 開発中の自動テスト | [`e2e/playwright-next-article-share-app`](e2e/playwright-next-article-share-app)・[`exploratory/`](exploratory)・[ステージングの結果のダッシュボード（Regression Result）](https://claude.ai/artifact/9NU8tDbKgK2crcvgjqz9zb) | デプロイ後の自動実行（[#58](https://github.com/Hashimoto-Noriaki/qa-automation/issues/58)） |
 | リリース前の確認 | [`uat/docs/guideline.md`](uat/docs/guideline.md)（フリーズと確認の流れ）・[`uat/README.md`](uat/README.md)（next-article-share-app での読み替え）・[テストケース台帳](https://claude.ai/artifact/MgNuPUxHXpuNYDJKb2Zy83)（実施記録） | ブロッカーの定義とフリーズの運用（[#75](https://github.com/Hashimoto-Noriaki/qa-automation/issues/75)） |
 | 本番の確認 | [`e2e/playwright-next-article-share-app`](e2e/playwright-next-article-share-app)（`./scripts/run.sh prod`。本番の URL はリポジトリに置かず、`PROD_URL` で渡す） | 本番の運用の設計（固定テストアカウントなど）。初回の実行（[#59](https://github.com/Hashimoto-Noriaki/qa-automation/issues/59)） |
 
@@ -102,6 +102,16 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 - API への攻撃を自動で行うツールと、LLM の入出力を評価するツールについて、QA に取り込めるかを評価する計画を立てた（[`poc/docs/`](poc/docs)）
 - 対象は自分で用意したローカルの練習用アプリに限定し、既知の脆弱性リストを正解にして検出率と誤検知を採点する
 
+## ダッシュボード
+
+テストの結果と、リリースしてよいかの判断の材料を見る場所（[#23](https://github.com/Hashimoto-Noriaki/qa-automation/issues/23)）。claude.ai の Artifact に置いていて、閲覧には claude.ai へのサインインと共有が必要。
+
+| ダッシュボード | 見るもの | 更新 | 状態 |
+| --- | --- | --- | --- |
+| [Regression Result](https://claude.ai/artifact/9NU8tDbKgK2crcvgjqz9zb) | ステージングでの自動テストの結果を、台帳の優先度（P1〜P3）・リスク優先度（R1〜R4）・機能ごとに見る。P1 の NG の件数 | 手動（全件を流した後。[手順](e2e/playwright-next-article-share-app/README.md#結果のダッシュボードregression-result)） | ✅ |
+| staging-issue-dashboard | ステージングで見つかったアプリの不具合（GitHub Issue）の状態 | — | ⬜ 未着手 |
+| qa-decision | 上の 2 つを合わせた Go / No-Go | — | ⬜ 未着手（No-Go の線は [#75](https://github.com/Hashimoto-Noriaki/qa-automation/issues/75) のブロッカーの定義を待つ） |
+
 ## 進捗（2026-12-06 時点）
 
 | 項目 | 状態 |
@@ -118,7 +128,7 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 
 ## 使っているもの
 
-Playwright（TypeScript） / claude.ai Artifact（テストケース台帳） / Claude Code（たたき台の作成・実装の補助）
+Playwright（TypeScript） / claude.ai Artifact（テストケース台帳・ダッシュボード） / Claude Code（たたき台の作成・実装の補助）
 
 ## 関連する記事
 
