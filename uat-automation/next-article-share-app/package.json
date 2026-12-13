@@ -1,0 +1,22 @@
+{
+  "name": "uat-next-article-share-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UAT kit (recorded actor, verdict marks, evidence) for next-article-share-app",
+  "scripts": {
+    "selftest": "playwright test --project=selftest",
+    "uat": "node scripts/run.mjs",
+    "login": "node scripts/run.mjs login",
+    "summary": "node scripts/summary.mjs",
+    "typecheck": "tsc -p ."
+  },
+  "engines": {
+    "node": ">=20.1"
+  },
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@types/node": "^26.6.5",
+    "typescript": "7.0.2"
+  }
+}
