@@ -95,6 +95,7 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 ### 5. テスト以外で見つけた品質課題の提起
 
 - ステージング環境が誰でもアクセスできる状態（検索エンジンへの登録、第三者の利用）になっていることに気づき、対応案をつけて Issue を起票した（[next-article-share-app#526](https://github.com/Hashimoto-Noriaki/next-article-share-app/issues/526)）
+- バグとまでは言えない気づき（UX・アクセシビリティ・文言）や、テスト運用のふりかえりは [`FEEDBACK.md`](FEEDBACK.md) に集めている
 
 ### 6. セキュリティテストへの取り組み（計画段階）
 
@@ -136,4 +137,5 @@ Playwright（TypeScript） / claude.ai Artifact（テストケース台帳） / 
 | [`risk/`](risk) | リスクベースドテスト。影響度と起きやすさからリスク優先度（R1〜R4）を決める。アプリごとの影響度リストとリスク優先度の表 |
 | [`exploratory/`](exploratory) | 探索的テスト（ルールで巡回する層と、チャーターに沿って探索するセッションの層） |
 | [`uat/`](uat) | UAT（受け入れテスト）の進め方。依頼票ごとに期待結果どおりかを確かめ、リリースしてよいか判断する |
+| [`FEEDBACK.md`](FEEDBACK.md) | 品質改善と UX の向上の材料。アプリへのバグ未満の気づき・使ってみた感想、導入したものの効果、テスト運用のふりかえり、AI への指摘 |
 | [`poc/`](poc) | 外部 E2E の計画書、セキュリティ系ツールの評価計画、エルメの公式 LINE を Maestro で試す PoC の計画 |
