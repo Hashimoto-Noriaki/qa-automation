@@ -13,7 +13,7 @@
 | --- | --- | --- | --- | --- |
 | [Regression Result](https://claude.ai/artifact/9NU8tDbKgK2crcvgjqz9zb) | ステージングでの自動テストの結果を、台帳の優先度（P1〜P3）・リスク優先度（R1〜R4）・機能ごとに見る。P1 の NG の件数 | Playwright の json の結果・台帳の CSV・registry・リスク優先度の表 | 手動（[手順](#regression-result-の更新)） | ✅ |
 | [Staging Issues](https://claude.ai/artifact/NKigxnkTKcac5GRmw5ukDB) | ステージングで見つかったアプリの不具合の件数・未解決の P1・見つけてから閉じるまでの時間 | アプリの GitHub Issue（`found-in-stg` ラベル）・registry・リスク優先度の表・台帳の CSV | 手動（[手順](#staging-issues-の更新)） | ✅ |
-| qa-decision | 上の 2 つを合わせた Go / No-Go | 上の 2 つ | — | ⬜ 未着手（No-Go の線は [#75](https://github.com/Hashimoto-Noriaki/qa-automation/issues/75) のブロッカーの定義を待つ） |
+| [QA Decision](https://claude.ai/artifact/CdLdmgKMX2qAs5bUeBhw7k) | リリースの判定の案（No-Go / 判断待ち / Go）と、止める理由・判断が要るものの一覧 | 上の 2 つと同じ JSON・アプリの GitHub Issue（`blocker` ラベル） | 手動（[手順](#qa-decision-の更新)） | ✅ |
 
 ## regression-result の更新
 
@@ -52,7 +52,32 @@
 
 - 優先度・リスクは、Issue に結びついたケースのうちいちばん高いもの
 - 「直した PR」は GitHub が Issue に結びつけた PR だけ。アプリの PR の本文に `Closes #<番号>` が無いと出ない（FEEDBACK.md の RET-002）
-- ブロッカー（リリースを止める不具合）の基準は [uat/docs/guideline.md](../uat/docs/guideline.md) 2 章、判定したときの `blocker` ラベルの付け方は [uat/README.md](../uat/README.md)。スクリプトは `blocker` ラベルがあれば `blocker: true` を出す（ページにはまだ出していない。qa-decision で使う）
+- ブロッカー（リリースを止める不具合）の基準は [uat/docs/guideline.md](../uat/docs/guideline.md) 2 章、判定したときの `blocker` ラベルの付け方は [uat/README.md](../uat/README.md)。スクリプトは `blocker` ラベルがあれば `blocker: true` を出す（Staging Issues のページには出していない。QA Decision で使う）
+
+## qa-decision の更新
+
+リリース前の確認で、上の 2 つを作り直したら続けて行う。判定はページの中で、[uat/docs/guideline.md](../uat/docs/guideline.md) 2 章「ブロッカー」の基準で計算する（基準を変えたら、このページの計算も同じ PR で直す）。
+
+1. regression-result と staging-issues の JSON を、上の手順で作る（`dashboards/out/` の同じファイルを使う）
+2. `blocker` ラベルの Issue の JSON を作る（staging-issues と同じスクリプトでラベルだけ変える）
+
+   ```bash
+   python3 dashboards/scripts/build-staging-issues.py --label blocker --ledger ~/Downloads/regression-test-cases-YYYYMMDD.csv \
+     > dashboards/out/blocker-issues.json
+   ```
+
+3. Claude Code に「QA Decision を `dashboards/out/` の 3 つの JSON で更新して」と頼む
+
+| 区分 | 当たるもの | 判定への効き方 |
+| --- | --- | --- |
+| ブロッカー | P1 のケースが NG（failed）・未解決の `blocker` の Issue | 1 件でもあれば No-Go |
+| 要判断 | P2 のケースが NG・R1 なのに P3 のケースが NG・`found-in-stg` の未解決で `blocker` の判定がまだの Issue | ブロッカーが 0 件でも「判断待ち」 |
+| 未確認 | 流していない P1 のケース（未実行・スキップ・手動）・ステージング以外の結果 | 同上 |
+| 参考 | P3 の NG・流し直して通ったもの（flaky） | 効かない（記録に残す） |
+
+- 出すのは判定の案だけ。確定するのはリリースしてよいかを判断する人で、確定した判断はリリースごとの記録に書く
+- SV0 の事象（権限のすり抜けなど）はケースが無くてもブロッカーだが、ページが数えるのは Issue に `blocker` ラベルを付けてから
+- ガイドラインでは 2 回続けて落ちたものだけを NG にする。手元で流すと Playwright の retries が 0（CI だけ 2）なので、1 回落ちただけでも failed になる。failed が出たらそのテストを流し直し、また落ちたときだけブロッカー・要判断として扱う。retries で通ったものは flaky になり、参考に入る
 
 ## 構成
 
@@ -65,5 +90,6 @@ dashboards/
   next-article-share-app/
     regression-result/index.html # Artifact のページの控え
     staging-issues/index.html
+    qa-decision/index.html
   out/                           # スクリプトの出力（git 管理外）
 ```
