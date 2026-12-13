@@ -110,7 +110,7 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 | --- | --- | --- |
 | [Regression Result](https://claude.ai/artifact/9NU8tDbKgK2crcvgjqz9zb) | ステージングでの自動テストの結果を、台帳の優先度（P1〜P3）・リスク優先度（R1〜R4）・機能ごとに見る。P1 の NG の件数 | ✅ |
 | [Staging Issues](https://claude.ai/artifact/NKigxnkTKcac5GRmw5ukDB) | ステージングで見つかったアプリの不具合（GitHub Issue の `found-in-stg` ラベル）の件数・未解決の P1・閉じるまでの時間 | ✅ |
-| qa-decision | 上の 2 つを合わせた Go / No-Go | ⬜ 未着手（No-Go の線は [#75](https://github.com/Hashimoto-Noriaki/qa-automation/issues/75) のブロッカーの定義を待つ） |
+| [QA Decision](https://claude.ai/artifact/CdLdmgKMX2qAs5bUeBhw7k) | 上の 2 つと `blocker` の Issue を合わせた、リリースの判定の案（No-Go / 判断待ち / Go） | ✅ |
 
 ## 進捗（2026-12-06 時点）
 

@@ -1,0 +1,258 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .qd { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .qd-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .qd-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .qd-lede { margin: 0; color: var(--color-fg-muted); max-width: 72ch; line-height: 1.6; }
+  .qd-lede b { color: var(--color-fg); font-variant-numeric: tabular-nums; }
+  .qd-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+  .qd-verdict { border-left-width: 6px; gap: var(--cds-gap-sm); }
+  .qd-verdict.qd-v-nogo { border-left-color: var(--color-bad); }
+  .qd-verdict.qd-v-wait { border-left-color: var(--color-warn, var(--color-fg-muted)); }
+  .qd-verdict.qd-v-go { border-left-color: var(--color-ok); }
+  .qd-vword { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: calc(var(--cds-font-size-title) * 1.4); line-height: 1.1; }
+  .qd-v-nogo .qd-vword { color: var(--color-bad); }
+  .qd-v-wait .qd-vword { color: var(--color-warn, var(--color-fg)); }
+  .qd-v-go .qd-vword { color: var(--color-ok); }
+  .qd-vnote { margin: 0; color: var(--color-fg-muted); line-height: 1.6; max-width: 72ch; }
+  .qd-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+  .qd-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
+  .qd-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .qd-big small { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); color: var(--color-fg-muted); }
+  .qd-big.qd-bad { color: var(--color-bad); }
+  .qd-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .qd-section { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+  .qd-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .qd-sub { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .qd-scroll { overflow-x: auto; min-width: 0; }
+  .qd-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-body); }
+  .qd-table th { text-align: left; font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .qd-table td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .qd-table td.nowrap { white-space: nowrap; }
+  .qd-table a { color: inherit; font-weight: var(--cds-font-weight-medium); }
+  .qd-chip { display: inline-block; font-size: var(--cds-font-size-caption); padding: 1px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid currentColor; }
+  .qd-chip[data-k="blocker"] { color: var(--color-bad); }
+  .qd-chip[data-k="judge"], .qd-chip[data-k="unconfirmed"] { color: var(--color-fg); }
+  .qd-chip[data-k="note"] { color: var(--color-fg-muted); }
+  .qd-empty { color: var(--color-fg-muted); padding: 12px 8px; }
+  .qd-basis { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .qd-basis b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+  .qd-defs { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.7; }
+  .qd-defs summary { cursor: pointer; }
+  .qd-defs ul { margin: 4px 0; padding-left: 1.2em; }
+</style>
+
+<div class="qd" lang="ja">
+  <header class="qd-head" id="qd-head">
+    <h1 class="qd-title">QA Decision</h1>
+    <p class="qd-lede" data-read lang="ja">
+      ステージングの確認から見た、リリースの判定の案。ブロッカーは
+      <b data-draw="l_blocker" data-source="verdict" data-field="blocker" data-row="0">—</b> 件、要判断は
+      <b data-draw="l_judge" data-source="verdict" data-field="judge" data-row="0">—</b> 件、未確認は
+      <b data-draw="l_unconf" data-source="verdict" data-field="unconfirmed" data-row="0">—</b> 件。
+    </p>
+  </header>
+
+  <section class="qd-card qd-verdict" id="qd-verdict" data-embeddable aria-live="polite">
+    <span class="qd-label">判定の案</span>
+    <span class="qd-vword" data-draw="vword" data-source="verdict" data-field="verdict" data-row="0">—</span>
+    <p class="qd-vnote" data-draw="vnote">—</p>
+  </section>
+
+  <section class="qd-tiles" id="qd-summary" aria-label="件数">
+    <div class="qd-card" id="qd-tile-blocker" data-embeddable>
+      <span class="qd-label">ブロッカー</span>
+      <span class="qd-big" id="qd-big-blocker"><span data-draw="t_blocker" data-source="verdict" data-field="blocker" data-row="0">—</span><small> 件</small></span>
+      <span class="qd-note">P1 の NG・未解決の blocker の Issue</span>
+    </div>
+    <div class="qd-card" id="qd-tile-judge" data-embeddable>
+      <span class="qd-label">要判断</span>
+      <span class="qd-big"><span data-draw="t_judge" data-source="verdict" data-field="judge" data-row="0">—</span><small> 件</small></span>
+      <span class="qd-note">P2 の NG・R1 なのに P3 の NG・未判定の不具合</span>
+    </div>
+    <div class="qd-card" id="qd-tile-unconf" data-embeddable>
+      <span class="qd-label">未確認</span>
+      <span class="qd-big"><span data-draw="t_unconf" data-source="verdict" data-field="unconfirmed" data-row="0">—</span><small> 件</small></span>
+      <span class="qd-note">流していない P1 のケース</span>
+    </div>
+    <div class="qd-card" id="qd-tile-passed" data-embeddable>
+      <span class="qd-label">自動テストの OK</span>
+      <span class="qd-big"><span data-draw="t_passed" data-source="verdict" data-field="auto_passed" data-row="0">—</span><small> / <span data-draw="t_auto" data-source="verdict" data-field="auto_total" data-row="0">—</span> 件</small></span>
+      <span class="qd-note">台帳のケースのうち自動のもの</span>
+    </div>
+  </section>
+
+  <section class="qd-section" id="qd-findings">
+    <h2 class="qd-h2">止める理由・判断が要るもの</h2>
+    <p class="qd-sub">ブロッカー → 要判断 → 未確認 → 参考 の順。参考は判定に効かないが、記録に残すもの。</p>
+    <div class="qd-scroll">
+      <table class="qd-table" data-source="findings" data-row-key="key">
+        <thead><tr>
+          <th data-field="kind_label">区分</th><th data-field="ref">対象</th><th data-field="title">タイトル</th><th data-field="priority">優先度</th><th data-field="risk">リスク</th><th data-field="detail">状態</th><th data-field="rule">理由</th>
+        </tr></thead>
+        <tbody data-draw="findings"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="qd-section qd-card" id="qd-basis">
+    <h2 class="qd-h2">判定のもとにしたもの</h2>
+    <ul class="qd-basis" data-draw="basis"></ul>
+    <details class="qd-defs">
+      <summary>判定の基準</summary>
+      <p>基準は qa-automation の uat/docs/guideline.md 2 章「ブロッカー」。</p>
+      <ul>
+        <li>ブロッカー: 台帳の P1 のケースが NG（failed）、または blocker ラベルの Issue が未解決。1 件でもあれば No-Go</li>
+        <li>要判断: 台帳の P2 のケースが NG、R1 なのに台帳が P3 のケースが NG、found-in-stg の未解決の Issue で blocker の判定がまだのもの。止めるかを人が決めて記録する</li>
+        <li>未確認: P1 のケースを流していない（未実行・スキップ・手動で結果が無い）、またはステージング以外の結果。P1 を流すまで「NG が無い」と言わない</li>
+        <li>参考: P3 の NG、流し直して通ったもの（flaky）</li>
+        <li>ブロッカーが 0 件でも、要判断か未確認があれば「判断待ち」。どれも無ければ「Go（案）」</li>
+      </ul>
+      <p>影響度の SV0 に当たる事象はケースが無くてもブロッカーだが、ここでは Issue に blocker ラベルが付いて初めて数える。確定するのはリリースしてよいかを判断する人で、この画面は案を出すだけ。元のデータは Regression Result・Staging Issues と同じ JSON と、blocker ラベルの Issue（dashboards/scripts の 2 つのスクリプトで作る）。</p>
+    </details>
+  </section>
+</div>
+
+<script>
+  // 判定の基準（uat/docs/guideline.md 2 章）。calc から呼ぶので window に置く
+  window.qdFindings = function (cases, stgIssues, blockers) {
+    const out = [];
+    const add = (kind, o) => out.push({ kind, ...o });
+    const label = { blocker: 'ブロッカー', judge: '要判断', unconfirmed: '未確認', note: '参考' };
+    const resultLabel = { failed: 'NG', flaky: '流し直して OK', not_run: '未実行', skipped: 'スキップ', manual: '手動（結果なし）' };
+    for (const c of cases) {
+      const base = { key: c.id, ref: c.id, title: c.title, priority: c.priority, risk: c.risk, detail: resultLabel[c.result] || c.result, url: '' };
+      if (c.result === 'failed') {
+        if (c.priority === 'P1') add('blocker', { ...base, rule: 'P1 のケースが NG' });
+        else if (c.priority === 'P2') add('judge', { ...base, rule: c.risk === 'R1' ? 'P2 のケースが NG。R1 なので台帳の見直しも挙げる' : 'P2 のケースが NG' });
+        else if (c.priority === 'P3') {
+          if (c.risk === 'R1') add('judge', { ...base, rule: 'R1 なのに台帳が P3 のケースが NG。台帳の見直しも挙げる' });
+          else add('note', { ...base, rule: 'P3 のケースが NG。不具合として出す' });
+        } else add('judge', { ...base, rule: '優先度が台帳に無い（または P1〜P3 以外の）ケースが NG。優先度を決めて判断する' });
+      } else if (c.result === 'flaky') {
+        add('note', { ...base, rule: '流し直して通った。記録に残す' });
+      } else if (['not_run', 'skipped', 'manual'].includes(c.result) && c.priority === 'P1') {
+        add('unconfirmed', { ...base, rule: c.result === 'manual' ? 'P1 の手動のケース。流して結果を記録する' : 'P1 のケースを流していない' });
+      } else if (!['passed', 'not_run', 'skipped', 'manual'].includes(c.result)) {
+        add('unconfirmed', { ...base, rule: '結果が不明（' + c.result + '）。流し直して確かめる' });
+      }
+    }
+    if (!cases.length) {
+      add('unconfirmed', { key: 'empty', ref: '結果', title: 'リグレッションの結果が 0 件', priority: '', risk: '', detail: '結果なし', rule: 'ステージングで全件を流した結果が無いので、NG が無いとは言えない', url: '' });
+    }
+    const envs = [...new Set(cases.map((c) => c.env).filter(Boolean))];
+    if (cases.length && (envs.length !== 1 || envs[0] !== 'stg')) {
+      add('unconfirmed', { key: 'env', ref: '結果の環境', title: 'ステージング以外の結果が入っている', priority: '', risk: '', detail: envs.join(' ') || '不明', rule: 'ステージングで全件を流した結果で判定する', url: '' });
+    }
+    const seen = new Set();
+    for (const i of blockers) {
+      if (i.state !== 'open') continue;
+      seen.add(i.number);
+      add('blocker', { key: '#' + i.number, ref: '#' + i.number, title: i.title, priority: i.priority, risk: i.risk, detail: '未解決', rule: 'blocker ラベルの Issue が未解決', url: i.url });
+    }
+    for (const i of stgIssues) {
+      if (i.state !== 'open' || seen.has(i.number)) continue;
+      if (i.blocker === true || i.blocker === 'true') {
+        // blockers の JSON に無くても、blocker 判定済みの未解決の Issue は落とさない
+        add('blocker', { key: '#' + i.number, ref: '#' + i.number, title: i.title, priority: i.priority, risk: i.risk, detail: '未解決', rule: 'blocker 判定の Issue が未解決', url: i.url });
+        continue;
+      }
+      add('judge', { key: '#' + i.number, ref: '#' + i.number, title: i.title, priority: i.priority, risk: i.risk, detail: '未解決', rule: 'ステージングで見つけた不具合。ブロッカーか判定して記録する', url: i.url });
+    }
+    const order = { blocker: 0, judge: 1, unconfirmed: 2, note: 3 };
+    return out.sort((a, b) => order[a.kind] - order[b.kind] || String(a.ref).localeCompare(String(b.ref)))
+      .map((f) => ({ ...f, kind_label: label[f.kind] }));
+  };
+
+  dash.calc('findings', {
+    title: '止める理由・判断が要るもの',
+    description: 'ケースの結果と Issue を、ガイドライン 2 章の基準で区分したもの。',
+    inputs: ['cases', 'stg_issues', 'blockers'],
+    fn: (cases, stgIssues, blockers) => window.qdFindings(cases, stgIssues, blockers),
+  });
+
+  dash.calc('verdict', {
+    title: '判定の案',
+    description: 'ブロッカーがあれば No-Go、要判断か未確認があれば判断待ち、どれも無ければ Go（案）。',
+    inputs: ['cases', 'stg_issues', 'blockers'],
+    fn: (cases, stgIssues, blockers) => {
+      const f = window.qdFindings(cases, stgIssues, blockers);
+      const n = (k) => f.filter((x) => x.kind === k).length;
+      const blocker = n('blocker'), judge = n('judge'), unconfirmed = n('unconfirmed');
+      const auto = cases.filter((c) => !['manual'].includes(c.result));
+      return [{
+        verdict: blocker > 0 ? 'No-Go' : judge + unconfirmed > 0 ? '判断待ち' : 'Go（案）',
+        blocker, judge, unconfirmed, note: n('note'),
+        auto_total: auto.length,
+        auto_passed: auto.filter((c) => c.result === 'passed').length,
+      }];
+    },
+  });
+
+  function vField(field) {
+    return (el) => {
+      const s = dash.data('verdict');
+      el.textContent = s.status === 'ok' && s.data && s.data[0] ? String(s.data[0][field]) : '—';
+    };
+  }
+  for (const [id, field] of [['l_blocker', 'blocker'], ['l_judge', 'judge'], ['l_unconf', 'unconfirmed'], ['t_blocker', 'blocker'], ['t_judge', 'judge'], ['t_unconf', 'unconfirmed'], ['t_passed', 'auto_passed'], ['t_auto', 'auto_total'], ['vword', 'verdict']]) {
+    dash.draw(id, vField(field));
+  }
+
+  dash.draw('vnote', (el) => {
+    const s = dash.data('verdict');
+    const r = s.status === 'ok' && s.data ? s.data[0] : null;
+    if (!r) { el.textContent = s.status === 'error' ? 'データを読み込めませんでした' : '—'; return; }
+    el.textContent = r.blocker > 0
+      ? 'ブロッカーが残っているので、直るまでリリースしない。'
+      : r.judge + r.unconfirmed > 0
+        ? 'ブロッカーは無いが、人が判断して記録するもの、まだ確かめていないものが残っている。下の一覧を片付けてから決める。'
+        : 'ブロッカー・要判断・未確認のどれも無い。確定するのはリリースしてよいかを判断する人で、リリースは確認した commit を指定する。';
+  });
+
+  // 判定に合わせて枠の色を変える（class だけを切り替える）
+  dash.onData(() => {
+    const s = dash.data('verdict');
+    const r = s.status === 'ok' && s.data ? s.data[0] : null;
+    const v = !r ? '' : r.blocker > 0 ? 'nogo' : r.judge + r.unconfirmed > 0 ? 'wait' : 'go';
+    document.querySelectorAll('#qd-verdict').forEach((el) => {
+      for (const k of ['nogo', 'wait', 'go']) el.classList.toggle('qd-v-' + k, v === k);
+    });
+    document.querySelectorAll('#qd-big-blocker').forEach((el) => el.classList.toggle('qd-bad', !!r && r.blocker > 0));
+  });
+
+  dash.draw('findings', (tbody) => {
+    const d = dash.data('findings');
+    tbody.replaceChildren();
+    const msg = (text) => { const tr = tbody.insertRow(); const td = tr.insertCell(); td.colSpan = 7; td.className = 'qd-empty'; td.textContent = text; };
+    if (d.status !== 'ok') { msg(d.status === 'error' ? 'データを読み込めませんでした' : '—'); return; }
+    if (!d.data || !d.data.length) { msg('止める理由・判断が要るものはありません'); return; }
+    for (const f of d.data) {
+      const tr = tbody.insertRow();
+      tr.setAttribute('data-key', String(f.key));
+      const add = (v, cls) => { const td = tr.insertCell(); td.textContent = v == null || v === '' ? '—' : String(v); if (cls) td.className = cls; return td; };
+      const tdK = tr.insertCell(); const chip = document.createElement('span'); chip.className = 'qd-chip'; chip.setAttribute('data-k', f.kind); chip.textContent = f.kind_label; tdK.append(chip);
+      const tdR = tr.insertCell(); tdR.className = 'nowrap';
+      if (typeof f.url === 'string' && /^https?:\/\//.test(f.url)) {
+        const a = document.createElement('a'); a.href = f.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = f.ref; tdR.append(a);
+      } else { tdR.textContent = f.ref; }
+      add(f.title); add(f.priority); add(f.risk); add(f.detail, 'nowrap'); add(f.rule);
+    }
+  });
+
+  dash.draw('basis', (ul) => {
+    ul.replaceChildren();
+    const c = dash.data('cases'), s = dash.data('stg_issues'), b = dash.data('blockers');
+    const fmt = d3.timeFormat('%Y-%m-%d %H:%M');
+    const item = (label, value) => { const li = document.createElement('li'); li.append(label + ': '); const v = document.createElement('b'); v.textContent = value; li.append(v); ul.append(li); };
+    if (c.status === 'ok') {
+      const runs = c.data.map((r) => r.run_at).filter(Boolean).sort();
+      item('リグレッションの実行', runs.length ? fmt(new Date(runs[runs.length - 1])) : '—');
+      item('環境', [...new Set(c.data.map((r) => r.env).filter(Boolean))].join(' ') || '—');
+      item('台帳のケース', `${c.data.length} 件`);
+    } else item('リグレッションの結果', c.status === 'error' ? '読み込めませんでした' : '—');
+    if (s.status === 'ok') item('ステージングの未解決の不具合', `${s.data.filter((i) => i.state === 'open').length} 件 / ${s.data.length} 件`);
+    if (b.status === 'ok') item('未解決の blocker の Issue', `${b.data.filter((i) => i.state === 'open').length} 件`);
+  });
+</script>
