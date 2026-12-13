@@ -49,6 +49,26 @@ BASE_URL=https://example.com/ npm test
 
 書き込み系テスト（fixture の `testUser` を使うテスト）は、`fixtures/index.ts` の `WRITABLE_HOSTS`（`environments.json` の local・stg のホストと `127.0.0.1`）に無いホストではスキップされる。本番で `npm test` を流しても書き込みは起きない（`@smoke` の付け忘れ対策）。
 
+## 結果のダッシュボード（regression-result）
+
+ステージングでの結果を、台帳の優先度（P1〜P3）・リスク優先度（R1〜R4）・機能ごとに見るダッシュボードを claude.ai の Artifact に置いている（[Regression Result](https://claude.ai/artifact/9NU8tDbKgK2crcvgjqz9zb)、issue #23）。自動では更新されないので、ステージングで全件を流したら次の手順で作り直す。
+
+1. `./scripts/run.sh stg` で全件を流す。`reports/results.json`（git 管理外）に JSON の結果が出る
+2. 台帳の Artifact の「CSV で書き出す」で CSV を出す（`~/Downloads/regression-test-cases-YYYYMMDD.csv`）
+3. JSON を作る
+
+   ```bash
+   APP=$(gh run list -R Hashimoto-Noriaki/next-article-share-app -w "Deploy Staging" -s success -L 1 --json headSha -q '.[0].headSha[:7]')
+   python3 scripts/build-regression-result.py --ledger ~/Downloads/regression-test-cases-YYYYMMDD.csv \
+     --env stg --app-commit "$APP" > reports/regression-result.json
+   ```
+
+4. Claude Code に「regression-result を `reports/regression-result.json` で更新して」と頼む（Artifact の Sources から差し替えてもよい）
+
+- 行は台帳のケース 1 件につき 1 行。結果は passed / failed / flaky / skipped / 未実行（registry では自動だが流れていない）/ 手動（registry で対象外）。1 つのケースに複数のテストがあれば、いちばん悪い結果をとる
+- リスク優先度は `risk/next-article-share-app/priority-table.md` の 4 章、自動化の状況は registry から読む。ダッシュボード側では直さない
+- `--app-commit` は直近で成功した Deploy Staging の commit。テストを流した時点のステージングと同じとは限らないので、デプロイの最中には流さない
+
 ## fixtures と helpers
 
 役割の違い:
@@ -152,6 +172,8 @@ playwright-next-article-share-app/
     run.sh               # 環境を指定してテストを実行
     check.sh             # 静的チェック（型・.only・smoke の書き込み・ケース ID）
     lib/inspect-tests.js # check.sh の 3・4 の判定
+    build-regression-result.py # ダッシュボード（regression-result）用の JSON を作る
+  reports/               # JSON の結果（git 管理外）
   fixtures/              # テストデータの用意と後片付け（testUser・loggedInPage）
   helpers/               # 画面操作の関数（認証・記事・下書き・コメント）
   test-management/       # テストケースの運用ルールと、機能ごとの TEST_CASE_ID_REGISTRY.md

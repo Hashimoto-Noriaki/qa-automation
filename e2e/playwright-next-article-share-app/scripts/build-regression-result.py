@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Playwright の結果を台帳・registry・リスク優先度と突き合わせ、ダッシュボード
+（regression-result）に載せる JSON を作る。
+
+使い方（このプロジェクトのディレクトリで実行）:
+
+    python3 scripts/build-regression-result.py \
+        --results reports/results.json \
+        --ledger ~/Downloads/regression-test-cases-YYYYMMDD.csv \
+        --env stg [--app-commit <アプリの commit>] \
+        > reports/regression-result.json
+
+- 行は台帳のケース 1 件につき 1 行。台帳に無いケース ID のテストも行にする（台帳の列は空）。
+- result: passed / failed / flaky / skipped / not_run（自動だが今回流れていない）/ manual（registry で対象外）
+- 1 つのケースに複数のテストがあれば、いちばん悪い結果をケースの結果にする。
+- リスク優先度は risk/<アプリ>/priority-table.md の 4 章、registry の状態は
+  test-management/*/TEST_CASE_ID_REGISTRY.md から読む。どちらも手で直さず、元を直す。
+- 標準ライブラリだけを使う。
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+PROJECT = HERE.parent
+REPO = PROJECT.parent.parent
+CASE_IN_TITLE = re.compile(r"\[([A-Z]+-\d{3})\]")
+TABLE_ROW = re.compile(r"^\|(.+)\|\s*$")
+# 悪いほうが先
+ORDER = ["failed", "flaky", "skipped", "passed"]
+
+
+def cells(line: str) -> list[str]:
+    m = TABLE_ROW.match(line)
+    return [c.strip() for c in m.group(1).split("|")] if m else []
+
+
+def read_registry(root: Path) -> dict[str, dict]:
+    out = {}
+    for path in sorted(root.glob("*/TEST_CASE_ID_REGISTRY.md")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            c = cells(line)
+            if len(c) >= 4 and re.fullmatch(r"[A-Z]+-\d{3}", c[1]):
+                out[c[1]] = {"status": c[2], "file": c[3].strip("`") if c[3] != "-" else ""}
+    return out
+
+
+def read_risk(path: Path) -> dict[str, str]:
+    out, in_section = {}, False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            in_section = line.startswith("## 4.")
+            continue
+        c = cells(line)
+        if in_section and len(c) >= 2 and re.fullmatch(r"[A-Z]+-\d{3}", c[0]):
+            out[c[0]] = c[1]
+    return out
+
+
+def read_ledger(path: Path) -> list[dict]:
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        return [r for r in csv.DictReader(f) if re.fullmatch(r"[A-Z]+-\d{3}", r.get("id", ""))]
+
+
+def walk(suite: dict, file: str = ""):
+    file = suite.get("file", file)
+    for spec in suite.get("specs", []):
+        yield spec, spec.get("file", file)
+    for child in suite.get("suites", []):
+        yield from walk(child, file)
+
+
+def test_outcome(test: dict) -> str:
+    status = test.get("status")  # expected / unexpected / flaky / skipped
+    if status == "skipped":
+        return "skipped"
+    if status == "flaky":
+        return "flaky"
+    if status == "unexpected":
+        return "failed"
+    return "passed"
+
+
+def read_results(path: Path) -> tuple[dict[str, dict], dict]:
+    report = json.loads(path.read_text(encoding="utf-8"))
+    cases: dict[str, dict] = {}
+    for top in report.get("suites", []):
+        for spec, file in walk(top):
+            m = CASE_IN_TITLE.search(spec["title"])
+            if not m:
+                continue
+            for test in spec.get("tests", []):
+                outcome = test_outcome(test)
+                duration = sum(r.get("duration", 0) for r in test.get("results", []))
+                c = cases.setdefault(m.group(1), {"result": outcome, "duration_ms": 0, "tests": 0, "spec": file})
+                if ORDER.index(outcome) < ORDER.index(c["result"]):
+                    c["result"] = outcome
+                c["duration_ms"] += duration
+                c["tests"] += 1
+    return cases, report.get("stats", {})
+
+
+def git_commit() -> str:
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO,
+                              capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--results", type=Path, default=PROJECT / "reports/results.json")
+    ap.add_argument("--ledger", type=Path, required=True)
+    ap.add_argument("--registry", type=Path, default=PROJECT / "test-management")
+    ap.add_argument("--risk", type=Path, default=REPO / "risk/next-article-share-app/priority-table.md")
+    ap.add_argument("--env", required=True, choices=["local", "stg", "prod"])
+    ap.add_argument("--app-commit", default="")
+    a = ap.parse_args()
+
+    results, stats = read_results(a.results)
+    registry = read_registry(a.registry)
+    risk = read_risk(a.risk)
+    ledger = read_ledger(a.ledger)
+
+    run_at = stats.get("startTime", "")
+    rows = []
+    seen = set()
+    for r in ledger:
+        cid = r["id"]
+        seen.add(cid)
+        reg = registry.get(cid, {})
+        res = results.get(cid)
+        if res:
+            result = res["result"]
+        elif reg.get("status") == "対象外":
+            result = "manual"
+        else:
+            result = "not_run"
+        rows.append({
+            "id": cid, "area": r.get("area", ""), "title": r.get("title", ""),
+            "priority": r.get("priority", ""), "risk": risk.get(cid, ""),
+            "stg": r.get("stg", ""), "registry": reg.get("status", "未登録"),
+            "result": result,
+            "duration_s": round(res["duration_ms"] / 1000, 1) if res else None,
+            "spec": (res or {}).get("spec") or reg.get("file", ""),
+            "env": a.env, "run_at": run_at,
+        })
+    for cid, res in sorted(results.items()):
+        if cid in seen:
+            continue
+        reg = registry.get(cid, {})
+        rows.append({
+            "id": cid, "area": "", "title": "（台帳に無い）", "priority": "", "risk": risk.get(cid, ""),
+            "stg": "", "registry": reg.get("status", "未登録"), "result": res["result"],
+            "duration_s": round(res["duration_ms"] / 1000, 1), "spec": res["spec"],
+            "env": a.env, "run_at": run_at,
+        })
+
+    meta = [
+        {"label": "環境", "value": a.env},
+        {"label": "実行開始", "value": run_at},
+        {"label": "所要時間（秒）", "value": round(stats.get("duration", 0) / 1000, 1)},
+        {"label": "Playwright の集計", "value": json.dumps({k: stats.get(k) for k in ("expected", "unexpected", "flaky", "skipped")})},
+        {"label": "アプリの commit", "value": a.app_commit or "不明"},
+        {"label": "qa-automation の commit", "value": git_commit()},
+        {"label": "台帳の CSV", "value": a.ledger.name},
+        {"label": "build-regression-result.py", "value": Path(__file__).read_text(encoding="utf-8"),
+         "type": "code", "lang": "python"},
+    ]
+    json.dump({"rows": rows, "meta": meta}, sys.stdout, ensure_ascii=False, indent=1)
+    sys.stdout.write("\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
