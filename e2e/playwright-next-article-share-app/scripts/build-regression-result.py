@@ -25,6 +25,7 @@ import json
 import re
 import subprocess
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -129,7 +130,21 @@ def main() -> int:
     risk = read_risk(a.risk)
     ledger = read_ledger(a.ledger)
 
+    # 列名や表の形が変わると黙って 0 件になるので、読めなかったら止める
+    if not ledger:
+        print("エラー: 台帳の CSV からケースを 1 件も読めなかった（列 id が無い？）: " + str(a.ledger), file=sys.stderr)
+        return 1
+    if not registry:
+        print("エラー: registry からケース ID を 1 件も読めなかった（表の列が変わった？）: " + str(a.registry), file=sys.stderr)
+        return 1
+
     run_at = stats.get("startTime", "")
+    try:
+        started = datetime.fromisoformat(run_at.replace("Z", "+00:00"))
+        if datetime.now(timezone.utc) - started > timedelta(hours=24):
+            print(f"警告: 結果が 24 時間より古い（実行開始 {run_at}）。古い reports/results.json ではないか確認する", file=sys.stderr)
+    except ValueError:
+        print("警告: 結果に実行開始の日時が無い", file=sys.stderr)
     rows = []
     seen = set()
     for r in ledger:
@@ -162,6 +177,11 @@ def main() -> int:
             "duration_s": round(res["duration_ms"] / 1000, 1), "spec": res["spec"],
             "env": a.env, "run_at": run_at,
         })
+
+    not_run = sum(1 for r in rows if r["result"] == "not_run")
+    if not_run:
+        print(f"警告: not_run が {not_run} 件。全件を流した結果でないと、流していない自動のケースも not_run になる"
+              "（@smoke だけ・-g で絞った実行の結果を渡していないか確認する）", file=sys.stderr)
 
     meta = [
         {"label": "環境", "value": a.env},

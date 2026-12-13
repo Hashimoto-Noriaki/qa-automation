@@ -63,6 +63,8 @@ BASE_URL=https://example.com/ npm test
      --env stg --app-commit "$APP" > reports/regression-result.json
    ```
 
+   渡す結果は全件を流したものだけにする（`@smoke` や `-g` で絞った結果だと、流していない自動のケースが `not_run` になる。`prod` は `@smoke` のみなので使わない）。`not_run` があるときや結果が 24 時間より古いときは、stderr に警告が出る。
+
 4. Claude Code に「regression-result を `reports/regression-result.json` で更新して」と頼む（Artifact の Sources から差し替えてもよい）
 
 - 行は台帳のケース 1 件につき 1 行。結果は passed / failed / flaky / skipped / 未実行（registry では自動だが流れていない）/ 手動（registry で対象外）。1 つのケースに複数のテストがあれば、いちばん悪い結果をとる
