@@ -104,13 +104,13 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 
 ## ダッシュボード
 
-テストの結果と、リリースしてよいかの判断の材料を見る場所（[#23](https://github.com/Hashimoto-Noriaki/qa-automation/issues/23)）。claude.ai の Artifact に置いていて、閲覧には claude.ai へのサインインと共有が必要。
+テストの結果と、リリースしてよいかの判断の材料を見る場所（[#23](https://github.com/Hashimoto-Noriaki/qa-automation/issues/23)）。claude.ai の Artifact に置いていて、閲覧には claude.ai へのサインインと共有が必要。一覧・更新の手順・データを作るスクリプトは [`dashboards/`](dashboards/README.md)。
 
-| ダッシュボード | 見るもの | 更新 | 状態 |
-| --- | --- | --- | --- |
-| [Regression Result](https://claude.ai/artifact/9NU8tDbKgK2crcvgjqz9zb) | ステージングでの自動テストの結果を、台帳の優先度（P1〜P3）・リスク優先度（R1〜R4）・機能ごとに見る。P1 の NG の件数 | 手動（全件を流した後。[手順](e2e/playwright-next-article-share-app/README.md#結果のダッシュボードregression-result)） | ✅ |
-| staging-issue-dashboard | ステージングで見つかったアプリの不具合（GitHub Issue）の状態 | — | ⬜ 未着手 |
-| qa-decision | 上の 2 つを合わせた Go / No-Go | — | ⬜ 未着手（No-Go の線は [#75](https://github.com/Hashimoto-Noriaki/qa-automation/issues/75) のブロッカーの定義を待つ） |
+| ダッシュボード | 見るもの | 状態 |
+| --- | --- | --- |
+| [Regression Result](https://claude.ai/artifact/9NU8tDbKgK2crcvgjqz9zb) | ステージングでの自動テストの結果を、台帳の優先度（P1〜P3）・リスク優先度（R1〜R4）・機能ごとに見る。P1 の NG の件数 | ✅ |
+| staging-issue-dashboard | ステージングで見つかったアプリの不具合（GitHub Issue）の状態 | ⬜ 未着手 |
+| qa-decision | 上の 2 つを合わせた Go / No-Go | ⬜ 未着手（No-Go の線は [#75](https://github.com/Hashimoto-Noriaki/qa-automation/issues/75) のブロッカーの定義を待つ） |
 
 ## 進捗（2026-12-06 時点）
 
@@ -146,6 +146,7 @@ Playwright（TypeScript） / claude.ai Artifact（テストケース台帳・ダ
 | [`e2e/playwright-next-article-share-app`](e2e/playwright-next-article-share-app) | next-article-share-app の外部 E2E（Playwright）。テストケースの運用ルールと registry は `test-management/` |
 | [`risk/`](risk) | リスクベースドテスト。影響度と起きやすさからリスク優先度（R1〜R4）を決める。アプリごとの影響度リストとリスク優先度の表 |
 | [`exploratory/`](exploratory) | 探索的テスト（ルールで巡回する層と、チャーターに沿って探索するセッションの層） |
+| [`dashboards/`](dashboards) | テストの結果とリリースの判断の材料を見るダッシュボード（本体は claude.ai の Artifact）。データを作るスクリプトとページの控え |
 | [`uat/`](uat) | UAT（受け入れテスト）の進め方。依頼票ごとに期待結果どおりかを確かめ、リリースしてよいか判断する |
 | [`FEEDBACK.md`](FEEDBACK.md) | 品質改善と UX の向上の材料。アプリへのバグ未満の気づき・使ってみた感想、導入したものの効果、テスト運用のふりかえり、AI への指摘 |
 | [`poc/`](poc) | 外部 E2E の計画書、セキュリティ系ツールの評価計画、エルメの公式 LINE を Maestro で試す PoC の計画 |

@@ -2,13 +2,15 @@
 """Playwright の結果を台帳・registry・リスク優先度と突き合わせ、ダッシュボード
 （regression-result）に載せる JSON を作る。
 
-使い方（このプロジェクトのディレクトリで実行）:
+使い方（リポジトリのルートで実行。手順は dashboards/README.md）:
 
-    python3 scripts/build-regression-result.py \
-        --results reports/results.json \
+    python3 dashboards/scripts/build-regression-result.py \
         --ledger ~/Downloads/regression-test-cases-YYYYMMDD.csv \
         --env stg [--app-commit <アプリの commit>] \
-        > reports/regression-result.json
+        > dashboards/out/regression-result.json
+
+- 既定では e2e/playwright-next-article-share-app の reports/results.json（Playwright の json reporter の出力）と
+  test-management/ を読む。別のプロジェクトは --results・--registry・--risk で渡す。
 
 - 行は台帳のケース 1 件につき 1 行。台帳に無いケース ID のテストも行にする（台帳の列は空）。
 - result: passed / failed / flaky / skipped / not_run（自動だが今回流れていない）/ manual（registry で対象外）
@@ -29,8 +31,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PROJECT = HERE.parent
-REPO = PROJECT.parent.parent
+REPO = HERE.parent.parent
+PROJECT = REPO / "e2e/playwright-next-article-share-app"
 CASE_IN_TITLE = re.compile(r"\[([A-Z]+-\d{3})\]")
 TABLE_ROW = re.compile(r"^\|(.+)\|\s*$")
 # 悪いほうが先
@@ -142,7 +144,7 @@ def main() -> int:
     try:
         started = datetime.fromisoformat(run_at.replace("Z", "+00:00"))
         if datetime.now(timezone.utc) - started > timedelta(hours=24):
-            print(f"警告: 結果が 24 時間より古い（実行開始 {run_at}）。古い reports/results.json ではないか確認する", file=sys.stderr)
+            print(f"警告: 結果が 24 時間より古い（実行開始 {run_at}）。古い results.json ではないか確認する", file=sys.stderr)
     except ValueError:
         print("警告: 結果に実行開始の日時が無い", file=sys.stderr)
     rows = []
