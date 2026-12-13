@@ -52,7 +52,7 @@
 
 - 優先度・リスクは、Issue に結びついたケースのうちいちばん高いもの
 - 「直した PR」は GitHub が Issue に結びつけた PR だけ。アプリの PR の本文に `Closes #<番号>` が無いと出ない（FEEDBACK.md の RET-002）
-- ブロッカー（リリースを止める不具合）の基準と `blocker` ラベルは [#75](https://github.com/Hashimoto-Noriaki/qa-automation/issues/75) で決める。スクリプトは `blocker` ラベルがあれば `blocker: true` を出す（ページにはまだ出していない）
+- ブロッカー（リリースを止める不具合）の基準は [uat/docs/guideline.md](../uat/docs/guideline.md) 2 章、判定したときの `blocker` ラベルの付け方は [uat/README.md](../uat/README.md)。スクリプトは `blocker` ラベルがあれば `blocker: true` を出す（ページにはまだ出していない。qa-decision で使う）
 
 ## 構成
 
