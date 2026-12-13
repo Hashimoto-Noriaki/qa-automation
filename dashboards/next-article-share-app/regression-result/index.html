@@ -1,0 +1,358 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .rr { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .rr-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .rr-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .rr-lede { margin: 0; color: var(--color-fg-muted); max-width: 70ch; line-height: 1.6; }
+  .rr-lede b { color: var(--color-fg); font-variant-numeric: tabular-nums; }
+  .rr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+  .rr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+  .rr-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
+  .rr-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .rr-big small { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); color: var(--color-fg-muted); }
+  .rr-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .rr-verdict { align-self: flex-start; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); padding: 2px 10px; border-radius: 999px; border: 1px solid currentColor; }
+  .rr-verdict[data-tone="ok"] { color: var(--color-ok); }
+  .rr-verdict[data-tone="bad"] { color: var(--color-bad); }
+  .rr-section { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+  .rr-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .rr-sub { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .rr-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-lg); }
+  .rr-scroll { overflow-x: auto; min-width: 0; }
+  .rr-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-body); }
+  .rr-table th { text-align: left; font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .rr-table td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .rr-table td.num, .rr-table th.num { text-align: right; }
+  .rr-table td.id { white-space: nowrap; font-weight: var(--cds-font-weight-medium); }
+  .rr-table td.spec { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); word-break: break-all; }
+  .rr-bar { display: flex; height: 10px; min-width: 90px; border-radius: 3px; overflow: hidden; background: var(--cds-chart-grid); }
+  .rr-bar span { display: block; height: 100%; }
+  .rr-chip { display: inline-block; font-size: var(--cds-font-size-caption); padding: 1px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid currentColor; }
+  .rr-chip[data-r="passed"] { color: var(--color-ok); }
+  .rr-chip[data-r="failed"] { color: var(--color-bad); }
+  .rr-chip[data-r="flaky"], .rr-chip[data-r="not_run"] { color: var(--color-warn); }
+  .rr-chip[data-r="skipped"], .rr-chip[data-r="manual"] { color: var(--color-fg-muted); }
+  .rr-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; padding: 0; list-style: none; }
+  .rr-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .rr-sw-passed { background: var(--color-ok); }
+  .rr-sw-failed { background: var(--color-bad); }
+  .rr-sw-warn { background: var(--color-warn); }
+  .rr-sw-manual { background: var(--cds-chart-muted); }
+  .rr-tools { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+  .rr-empty { color: var(--color-fg-muted); padding: 12px 8px; }
+  .rr-defs { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.7; }
+  .rr-defs summary { cursor: pointer; }
+</style>
+
+<div class="rr" lang="ja">
+  <header class="rr-head" id="rr-head">
+    <h1 class="rr-title">Regression Result</h1>
+    <p class="rr-lede" data-read lang="ja">
+      <span data-draw="env" data-source="summary" data-field="env" data-row="0">—</span> の
+      <span data-draw="run_at" data-source="summary" data-field="run_at" data-row="0">—</span> の実行で、自動のケース
+      <b data-draw="auto_total" data-source="summary" data-field="auto_total" data-row="0">—</b> 件のうち passed は
+      <b data-draw="passed" data-source="summary" data-field="passed" data-row="0">—</b> 件、P1 の NG は
+      <b data-draw="p1_ng" data-source="summary" data-field="p1_ng" data-row="0">—</b> 件。
+    </p>
+  </header>
+
+  <section class="rr-tiles" id="rr-summary" aria-label="サマリー">
+    <div class="rr-card" id="rr-tile-pass" data-embeddable>
+      <span class="rr-label">自動のケースの passed</span>
+      <span class="rr-big"><span data-draw="passed2" data-source="summary" data-field="passed" data-row="0">—</span><small> / <span data-draw="auto_total2" data-source="summary" data-field="auto_total" data-row="0">—</span> 件</small></span>
+      <span class="rr-note">failed・flaky・未実行を除いた数</span>
+    </div>
+    <div class="rr-card" id="rr-tile-p1" data-embeddable>
+      <span class="rr-label">P1 の NG</span>
+      <span class="rr-big"><span data-draw="p1_ng2" data-source="summary" data-field="p1_ng" data-row="0">—</span><small> / P1 <span data-draw="p1_total" data-source="summary" data-field="p1_total" data-row="0">—</span> 件</small></span>
+      <span class="rr-verdict" data-draw="verdict" data-tone="">—</span>
+    </div>
+    <div class="rr-card" id="rr-tile-warn" data-embeddable>
+      <span class="rr-label">flaky・未実行</span>
+      <span class="rr-big"><span data-draw="warn" data-source="summary" data-field="warn" data-row="0">—</span><small> 件</small></span>
+      <span class="rr-note">リトライで通った・自動なのに今回流れていない</span>
+    </div>
+    <div class="rr-card" id="rr-tile-manual" data-embeddable>
+      <span class="rr-label">手動（registry で対象外）</span>
+      <span class="rr-big"><span data-draw="manual" data-source="summary" data-field="manual" data-row="0">—</span><small> 件</small></span>
+      <span class="rr-note">リリース前の確認で人が見る</span>
+    </div>
+  </section>
+
+  <div class="rr-two">
+    <section class="rr-section rr-card" id="rr-priority" data-embeddable>
+      <h2 class="rr-h2">優先度ごとの結果</h2>
+      <p class="rr-sub">台帳の優先度（P1〜P3）。リリースの判断はこの優先度で行う。</p>
+      <ul class="rr-legend">
+        <li><i class="rr-sw-passed"></i>passed</li>
+        <li><i class="rr-sw-failed"></i>failed</li>
+        <li><i class="rr-sw-warn"></i>flaky・未実行</li>
+        <li><i class="rr-sw-manual"></i>手動</li>
+      </ul>
+      <div class="rr-scroll">
+        <table class="rr-table" data-source="by_priority" data-row-key="group">
+          <thead><tr>
+            <th data-field="group">優先度</th><th class="num" data-field="total">件数</th><th class="num" data-field="passed">passed</th><th class="num" data-field="ng">NG</th><th class="num" data-field="manual">手動</th><th>内訳</th>
+          </tr></thead>
+          <tbody data-draw="by_priority"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="rr-section rr-card" id="rr-risk" data-embeddable>
+      <h2 class="rr-h2">リスク優先度ごとの結果</h2>
+      <p class="rr-sub">影響度リストから計算した R1〜R4。「—」は当たる行が無いケース。</p>
+      <ul class="rr-legend">
+        <li><i class="rr-sw-passed"></i>passed</li>
+        <li><i class="rr-sw-failed"></i>failed</li>
+        <li><i class="rr-sw-warn"></i>flaky・未実行</li>
+        <li><i class="rr-sw-manual"></i>手動</li>
+      </ul>
+      <div class="rr-scroll">
+        <table class="rr-table" data-source="by_risk" data-row-key="group">
+          <thead><tr>
+            <th data-field="group">リスク</th><th class="num" data-field="total">件数</th><th class="num" data-field="passed">passed</th><th class="num" data-field="ng">NG</th><th class="num" data-field="manual">手動</th><th>内訳</th>
+          </tr></thead>
+          <tbody data-draw="by_risk"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="rr-section rr-card" id="rr-area" data-embeddable>
+    <h2 class="rr-h2">機能ごとの結果</h2>
+    <div class="rr-scroll">
+      <table class="rr-table" data-source="by_area" data-row-key="group">
+        <thead><tr>
+          <th data-field="group">機能</th><th class="num" data-field="total">件数</th><th class="num" data-field="passed">passed</th><th class="num" data-field="ng">NG</th><th class="num" data-field="manual">手動</th><th>内訳</th>
+        </tr></thead>
+        <tbody data-draw="by_area"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="rr-section" id="rr-cases">
+    <h2 class="rr-h2">ケースの一覧</h2>
+    <div class="rr-tools">
+      <label class="rr-label" for="rr-filter">絞り込み</label>
+      <select class="dash-select" id="rr-filter" aria-label="絞り込み">
+        <option value="all">すべて</option>
+        <option value="ng">NG（failed・flaky・未実行）</option>
+        <option value="P1">P1</option>
+        <option value="P2">P2</option>
+        <option value="P3">P3</option>
+        <option value="manual">手動</option>
+      </select>
+    </div>
+    <div class="rr-scroll">
+      <table class="rr-table" data-source="cases" data-row-key="id">
+        <thead><tr>
+          <th data-field="id">ケース ID</th><th data-field="area">機能</th><th data-field="title">タイトル</th><th data-field="priority">優先度</th><th data-field="risk">リスク</th><th data-field="result">結果</th><th class="num" data-field="duration_s">秒</th><th data-field="spec">テストのファイル</th>
+        </tr></thead>
+        <tbody data-draw="cases"></tbody>
+      </table>
+    </div>
+    <details class="rr-defs">
+      <summary>結果の意味と、数字の元</summary>
+      <p>passed: 通った。failed: 落ちた。flaky: 一度落ちてリトライで通った。未実行: registry では自動だが今回の実行に入っていない。手動: registry で対象外（人が見る）。NG は failed・flaky・未実行。1 つのケースに複数のテストがあるときは、いちばん悪い結果をケースの結果にしている。</p>
+      <p>元は Playwright の JSON の結果を、台帳の CSV・registry・リスク優先度の表（priority-table.md の 4 章）とケース ID で突き合わせたもの（qa-automation の scripts/build-regression-result.py）。台帳に無いケース ID のテストは「（台帳に無い）」として出す。</p>
+    </details>
+  </section>
+</div>
+
+<script>
+  const NG = ['failed', 'flaky', 'not_run'];
+  const LABEL = { passed: 'passed', failed: 'failed', flaky: 'flaky', skipped: 'skipped', not_run: '未実行', manual: '手動' };
+
+  dash.calc('summary', {
+    title: '実行のサマリー',
+    description: 'ケースの結果を数えたもの。NG は failed・flaky・未実行。',
+    inputs: ['cases'],
+    fn: (cases) => {
+      const ng = ['failed', 'flaky', 'not_run'];
+      const auto = cases.filter((c) => c.result !== 'manual');
+      const p1 = cases.filter((c) => c.priority === 'P1');
+      const first = cases[0] || {};
+      return [{
+        env: first.env || '',
+        run_at: first.run_at || '',
+        auto_total: auto.length,
+        passed: auto.filter((c) => c.result === 'passed').length,
+        warn: auto.filter((c) => c.result === 'flaky' || c.result === 'not_run').length,
+        failed: auto.filter((c) => c.result === 'failed').length,
+        manual: cases.filter((c) => c.result === 'manual').length,
+        p1_total: p1.length,
+        p1_ng: p1.filter((c) => ng.includes(c.result)).length,
+      }];
+    },
+  });
+
+  dash.calc('by_priority', {
+    title: '台帳の優先度ごとの結果', description: 'P1〜P3 ごとにケースの結果を数えたもの。',
+    inputs: ['cases'],
+    fn: (cases) => {
+      const ng = ['failed', 'flaky', 'not_run'];
+      const order = ['P1', 'P2', 'P3', '—'];
+      const m = new Map();
+      for (const c of cases) {
+        const g = c.priority || '—';
+        if (!m.has(g)) m.set(g, { group: g, total: 0, passed: 0, failed: 0, warn: 0, ng: 0, manual: 0 });
+        const r = m.get(g);
+        r.total += 1;
+        if (c.result === 'passed') r.passed += 1;
+        if (c.result === 'failed') r.failed += 1;
+        if (c.result === 'flaky' || c.result === 'not_run') r.warn += 1;
+        if (ng.includes(c.result)) r.ng += 1;
+        if (c.result === 'manual') r.manual += 1;
+      }
+      return [...m.values()].sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
+    },
+  });
+
+  dash.calc('by_risk', {
+    title: 'リスク優先度ごとの結果', description: 'R1〜R4 ごとにケースの結果を数えたもの。リスク優先度が無いケースは「—」。',
+    inputs: ['cases'],
+    fn: (cases) => {
+      const ng = ['failed', 'flaky', 'not_run'];
+      const order = ['R1', 'R2', 'R3', 'R4', '—'];
+      const m = new Map();
+      for (const c of cases) {
+        const g = c.risk || '—';
+        if (!m.has(g)) m.set(g, { group: g, total: 0, passed: 0, failed: 0, warn: 0, ng: 0, manual: 0 });
+        const r = m.get(g);
+        r.total += 1;
+        if (c.result === 'passed') r.passed += 1;
+        if (c.result === 'failed') r.failed += 1;
+        if (c.result === 'flaky' || c.result === 'not_run') r.warn += 1;
+        if (ng.includes(c.result)) r.ng += 1;
+        if (c.result === 'manual') r.manual += 1;
+      }
+      return [...m.values()].sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
+    },
+  });
+
+  dash.calc('by_area', {
+    title: '機能ごとの結果', description: '台帳の機能（area）ごとにケースの結果を数えたもの。NG の多い順。',
+    inputs: ['cases'],
+    fn: (cases) => {
+      const ng = ['failed', 'flaky', 'not_run'];
+      const m = new Map();
+      for (const c of cases) {
+        const g = c.area || '—';
+        if (!m.has(g)) m.set(g, { group: g, total: 0, passed: 0, failed: 0, warn: 0, ng: 0, manual: 0 });
+        const r = m.get(g);
+        r.total += 1;
+        if (c.result === 'passed') r.passed += 1;
+        if (c.result === 'failed') r.failed += 1;
+        if (c.result === 'flaky' || c.result === 'not_run') r.warn += 1;
+        if (ng.includes(c.result)) r.ng += 1;
+        if (c.result === 'manual') r.manual += 1;
+      }
+      return [...m.values()].sort((a, b) => b.ng - a.ng || b.total - a.total || a.group.localeCompare(b.group, 'ja'));
+    },
+  });
+
+  // 見出しの数字
+  const fmtTime = d3.timeFormat('%Y-%m-%d %H:%M');
+  function summaryField(field, fmt) {
+    return (el) => {
+      const s = dash.data('summary');
+      el.classList.remove('dash-skeleton');
+      if (s.status !== 'ok' || !s.data || !s.data[0]) { el.textContent = '—'; return; }
+      const v = s.data[0][field];
+      el.textContent = fmt ? fmt(v) : String(v);
+    };
+  }
+  const ENV = { stg: 'ステージング', local: 'ローカル', prod: '本番' };
+  dash.draw('env', summaryField('env', (v) => ENV[v] || v || '—'));
+  dash.draw('run_at', summaryField('run_at', (v) => { const d = v ? new Date(v) : null; return d && !isNaN(d) ? fmtTime(d) : '—'; }));
+  dash.draw('auto_total', summaryField('auto_total'));
+  dash.draw('auto_total2', summaryField('auto_total'));
+  dash.draw('passed', summaryField('passed'));
+  dash.draw('passed2', summaryField('passed'));
+  dash.draw('p1_ng', summaryField('p1_ng'));
+  dash.draw('p1_ng2', summaryField('p1_ng'));
+  dash.draw('p1_total', summaryField('p1_total'));
+  dash.draw('warn', summaryField('warn'));
+  dash.draw('manual', summaryField('manual'));
+  dash.draw('verdict', (el) => {
+    const s = dash.data('summary');
+    if (s.status !== 'ok' || !s.data || !s.data[0]) { el.textContent = '—'; el.setAttribute('data-tone', ''); return; }
+    const bad = s.data[0].p1_ng > 0;
+    el.textContent = bad ? 'P1 に NG あり' : 'P1 はすべて passed';
+    el.setAttribute('data-tone', bad ? 'bad' : 'ok');
+  });
+
+  // 内訳のバー付きの集計表
+  function groupTable(id) {
+    return (tbody) => {
+      const g = dash.data(id);
+      tbody.replaceChildren();
+      if (g.status !== 'ok') {
+        const tr = tbody.insertRow(); const td = tr.insertCell(); td.colSpan = 6; td.className = 'rr-empty';
+        td.textContent = g.status === 'error' ? '集計を読み込めませんでした' : '—';
+        return;
+      }
+      for (const r of g.data) {
+        const tr = tbody.insertRow();
+        tr.setAttribute('data-key', encodeURIComponent(r.group));
+        const add = (v, cls) => { const td = tr.insertCell(); td.textContent = String(v); if (cls) td.className = cls; return td; };
+        add(r.group, 'id'); add(r.total, 'num'); add(r.passed, 'num'); add(r.ng, 'num'); add(r.manual, 'num');
+        const bar = document.createElement('div'); bar.className = 'rr-bar';
+        bar.setAttribute('role', 'img');
+        bar.setAttribute('aria-label', `${r.group}: passed ${r.passed}、failed ${r.failed}、flaky・未実行 ${r.warn}、手動 ${r.manual}（全 ${r.total} 件）`);
+        for (const [n, color] of [[r.passed, 'var(--color-ok)'], [r.failed, 'var(--color-bad)'], [r.warn, 'var(--color-warn)'], [r.manual, 'var(--cds-chart-muted)']]) {
+          if (!n) continue;
+          const s = document.createElement('span'); s.style.width = `${(n / r.total) * 100}%`; s.style.background = color; bar.append(s);
+        }
+        tr.insertCell().append(bar);
+      }
+    };
+  }
+  dash.draw('by_priority', groupTable('by_priority'));
+  dash.draw('by_risk', groupTable('by_risk'));
+  dash.draw('by_area', groupTable('by_area'));
+
+  // ケースの一覧
+  dash.draw('cases', {
+    mount: () => {
+      const sel = document.getElementById('rr-filter');
+      const onChange = () => dash.draw('cases');
+      if (sel) sel.addEventListener('change', onChange);
+      return { sel, onChange };
+    },
+    update: (tbody, made) => {
+      const d = dash.data('cases');
+      tbody.replaceChildren();
+      if (d.status !== 'ok') {
+        const tr = tbody.insertRow(); const td = tr.insertCell(); td.colSpan = 8; td.className = 'rr-empty';
+        td.textContent = d.status === 'error' ? '結果のファイルを読み込めませんでした' : '—';
+        return;
+      }
+      const f = made.sel ? made.sel.value : 'all';
+      const ng = ['failed', 'flaky', 'not_run'];
+      const rank = { failed: 0, flaky: 1, not_run: 2, skipped: 3, passed: 4, manual: 5 };
+      const rows = d.data
+        .filter((c) => f === 'all' || (f === 'ng' && ng.includes(c.result)) || (f === 'manual' && c.result === 'manual') || c.priority === f)
+        .slice()
+        .sort((a, b) => rank[a.result] - rank[b.result] || String(a.priority).localeCompare(String(b.priority)) || a.id.localeCompare(b.id));
+      if (!rows.length) {
+        const tr = tbody.insertRow(); const td = tr.insertCell(); td.colSpan = 8; td.className = 'rr-empty';
+        td.textContent = f === 'ng' ? 'NG のケースはありません' : '当てはまるケースはありません';
+        return;
+      }
+      for (const c of rows) {
+        const tr = tbody.insertRow();
+        tr.setAttribute('data-key', encodeURIComponent(c.id));
+        const add = (v, cls) => { const td = tr.insertCell(); td.textContent = v == null || v === '' ? '—' : String(v); if (cls) td.className = cls; return td; };
+        add(c.id, 'id'); add(c.area); add(c.title); add(c.priority); add(c.risk);
+        const td = tr.insertCell(); const chip = document.createElement('span'); chip.className = 'rr-chip';
+        chip.setAttribute('data-r', c.result); chip.textContent = LABEL[c.result] || c.result; td.append(chip);
+        add(c.duration_s == null ? '' : d3.format('.1f')(c.duration_s), 'num');
+        add(c.spec, 'spec');
+      }
+    },
+    unmount: (el, made) => { if (made && made.sel) made.sel.removeEventListener('change', made.onChange); },
+  });
+</script>

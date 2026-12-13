@@ -1,0 +1,238 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .si { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .si-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .si-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .si-lede { margin: 0; color: var(--color-fg-muted); max-width: 72ch; line-height: 1.6; }
+  .si-lede b { color: var(--color-fg); font-variant-numeric: tabular-nums; }
+  .si-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--cds-gap-md); }
+  .si-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+  .si-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
+  .si-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .si-big small { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); color: var(--color-fg-muted); }
+  .si-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .si-big.si-bad { color: var(--color-bad); }
+  .si-section { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+  .si-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .si-sub { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .si-chart { position: relative; min-height: 120px; }
+  .si-chart svg { display: block; width: 100%; }
+  .si-chart .tick text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+  .si-chart .domain, .si-chart .tick line { stroke: var(--cds-chart-axis); }
+  .si-chart .grid line { stroke: var(--cds-chart-grid); }
+  .si-chart .grid .domain { display: none; }
+  .si-chart .lbl { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .si-chart .today { stroke: var(--cds-chart-reference); stroke-dasharray: 3 3; }
+  .si-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 10px; font-size: var(--cds-font-size-caption); max-width: 260px; line-height: 1.5; }
+  .si-tip span { color: var(--cds-text-secondary); }
+  .si-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; padding: 0; list-style: none; }
+  .si-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .si-sw-open { background: var(--color-bad); }
+  .si-sw-closed { background: var(--color-ok); }
+  .si-scroll { overflow-x: auto; min-width: 0; }
+  .si-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-body); }
+  .si-table th { text-align: left; font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .si-table td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .si-table td.nowrap { white-space: nowrap; }
+  .si-table td.num { text-align: right; white-space: nowrap; }
+  .si-table a { color: inherit; font-weight: var(--cds-font-weight-medium); }
+  .si-chip { display: inline-block; font-size: var(--cds-font-size-caption); padding: 1px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid currentColor; }
+  .si-chip[data-s="open"] { color: var(--color-bad); }
+  .si-chip[data-s="closed"] { color: var(--color-ok); }
+  .si-chip[data-s="not_planned"] { color: var(--color-fg-muted); }
+  .si-empty { color: var(--color-fg-muted); padding: 12px 8px; }
+  .si-defs { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.7; }
+  .si-defs summary { cursor: pointer; }
+</style>
+
+<div class="si" lang="ja">
+  <header class="si-head" id="si-head">
+    <h1 class="si-title">Staging Issues</h1>
+    <p class="si-lede" data-read lang="ja">
+      ステージングで見つかった不具合は
+      <b data-draw="total" data-source="summary" data-field="total" data-row="0">—</b> 件。未解決は
+      <b data-draw="open" data-source="summary" data-field="open" data-row="0">—</b> 件で、そのうち P1 は
+      <b data-draw="open_p1" data-source="summary" data-field="open_p1" data-row="0">—</b> 件。見つけてから閉じるまでの中央値は
+      <b data-draw="median" data-source="summary" data-field="median_days" data-row="0">—</b> 日。
+    </p>
+  </header>
+
+  <section class="si-tiles" id="si-summary" aria-label="サマリー">
+    <div class="si-card" id="si-tile-open" data-embeddable>
+      <span class="si-label">未解決</span>
+      <span class="si-big" id="si-big-open"><span data-draw="open2" data-source="summary" data-field="open" data-row="0">—</span><small> 件</small></span>
+      <span class="si-note">開いている Issue</span>
+    </div>
+    <div class="si-card" id="si-tile-p1" data-embeddable>
+      <span class="si-label">未解決の P1</span>
+      <span class="si-big" id="si-big-p1"><span data-draw="open_p12" data-source="summary" data-field="open_p1" data-row="0">—</span><small> 件</small></span>
+      <span class="si-note">関係するケースの台帳の優先度が P1</span>
+    </div>
+    <div class="si-card" id="si-tile-closed" data-embeddable>
+      <span class="si-label">解決済み</span>
+      <span class="si-big"><span data-draw="closed" data-source="summary" data-field="closed" data-row="0">—</span><small> 件</small></span>
+      <span class="si-note">閉じた Issue（見送りを含む）</span>
+    </div>
+    <div class="si-card" id="si-tile-median" data-embeddable>
+      <span class="si-label">閉じるまでの中央値</span>
+      <span class="si-big"><span data-draw="median2" data-source="summary" data-field="median_days" data-row="0">—</span><small> 日</small></span>
+      <span class="si-note">閉じた Issue の、作成から閉じるまで</span>
+    </div>
+  </section>
+
+  <section class="si-section si-card" id="si-timeline" data-embeddable>
+    <h2 class="si-h2">見つけてから閉じるまで</h2>
+    <p class="si-sub">Issue ごとに、作成した日から閉じた日（開いているものは今日）までを線で引いている。</p>
+    <ul class="si-legend">
+      <li><i class="si-sw-open"></i>未解決</li>
+      <li><i class="si-sw-closed"></i>解決済み</li>
+    </ul>
+    <div class="si-chart" data-draw="timeline" data-source="issues"></div>
+  </section>
+
+  <section class="si-section" id="si-list">
+    <h2 class="si-h2">Issue の一覧</h2>
+    <div class="si-scroll">
+      <table class="si-table" data-source="issues" data-row-key="number">
+        <thead><tr>
+          <th>Issue</th><th data-field="title">タイトル</th><th data-field="state">状態</th><th data-field="cases">ケース</th><th data-field="priority">優先度</th><th data-field="risk">リスク</th><th data-field="created_at">見つけた日</th><th data-field="closed_at">閉じた日</th><th class="num">かかった時間</th><th data-field="fix_prs">直した PR</th>
+        </tr></thead>
+        <tbody data-draw="issues"></tbody>
+      </table>
+    </div>
+    <details class="si-defs">
+      <summary>対象と、数字の元</summary>
+      <p>対象は next-article-share-app の Issue のうち、found-in-stg ラベルが付いたもの（ステージングで見つかった不具合）。ケースは本文とコメントに出てくるケース ID のうち registry にあるもの。優先度とリスクは、関係するケースのうちいちばん高いもの（台帳の優先度、priority-table.md の 4 章）。直した PR は GitHub が Issue に結びつけた PR だけで、PR の本文に Closes が無いと出ない。</p>
+      <p>元は qa-automation の dashboards/scripts/build-staging-issues.py が gh で読んだ Issue。リリースを止める不具合（ブロッカー）の基準は qa-automation の #75 で決める。</p>
+    </details>
+  </section>
+</div>
+
+<script>
+  dash.calc('summary', {
+    title: 'Issue のサマリー',
+    description: 'Issue の件数と、閉じるまでの時間の中央値。',
+    inputs: ['issues'],
+    fn: (issues) => {
+      const open = issues.filter((i) => i.state === 'open');
+      const closedHours = issues.filter((i) => i.state === 'closed' && i.state_reason !== 'not_planned').map((i) => Number(i.hours_open)).sort((a, b) => a - b);
+      const n = closedHours.length;
+      const median = n ? (n % 2 ? closedHours[(n - 1) / 2] : (closedHours[n / 2 - 1] + closedHours[n / 2]) / 2) : null;
+      return [{
+        total: issues.length,
+        open: open.length,
+        open_p1: open.filter((i) => i.priority === 'P1').length,
+        closed: issues.length - open.length,
+        median_days: median == null ? null : Math.round((median / 24) * 10) / 10,
+      }];
+    },
+  });
+
+  function fmtHours(h) {
+    if (h == null || isNaN(h)) return '—';
+    if (h < 24) return `${Math.max(1, Math.round(h))} 時間`;
+    return `${d3.format('.1f')(h / 24)} 日`;
+  }
+  const fmtDate = d3.timeFormat('%Y-%m-%d');
+
+  function summaryField(field, fmt) {
+    return (el) => {
+      const s = dash.data('summary');
+      if (s.status !== 'ok' || !s.data || !s.data[0]) { el.textContent = '—'; return; }
+      const v = s.data[0][field];
+      el.textContent = fmt ? fmt(v) : String(v);
+    };
+  }
+  dash.draw('total', summaryField('total'));
+  dash.draw('open', summaryField('open'));
+  dash.draw('open2', summaryField('open'));
+  dash.draw('open_p1', summaryField('open_p1'));
+  dash.draw('open_p12', summaryField('open_p1'));
+  dash.draw('closed', summaryField('closed'));
+  dash.draw('median', summaryField('median_days', (v) => (v == null ? '—' : d3.format('.1f')(v))));
+  dash.draw('median2', summaryField('median_days', (v) => (v == null ? '—' : d3.format('.1f')(v))));
+
+  // 未解決が 1 件でもあれば数字を赤くする（class だけを切り替える）
+  dash.onData(() => {
+    const s = dash.data('summary');
+    const row = s.status === 'ok' && s.data ? s.data[0] : null;
+    for (const [id, field] of [['si-big-open', 'open'], ['si-big-p1', 'open_p1']]) {
+      document.querySelectorAll('#' + id).forEach((el) => el.classList.toggle('si-bad', !!row && row[field] > 0));
+    }
+  });
+
+  dash.draw('timeline', (el) => {
+    const d = dash.data('issues');
+    el.replaceChildren();
+    if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Issue のファイルを読み込めませんでした' : '—'; return; }
+    if (!d.data.length) { el.textContent = '対象の Issue はありません'; return; }
+    const now = new Date();
+    const rows = d.data.map((i) => ({ ...i, start: new Date(i.created_at), end: i.closed_at ? new Date(i.closed_at) : now }))
+      .sort((a, b) => a.start - b.start);
+    const width = el.clientWidth || 600;
+    const rowH = 28;
+    const m = { top: 8, right: 16, bottom: 28, left: 56 };
+    const height = m.top + m.bottom + rows.length * rowH;
+    const x0 = d3.min(rows, (r) => r.start);
+    const x = d3.scaleTime().domain([d3.timeDay.offset(x0, -1), d3.timeDay.offset(now, 1)]).range([m.left, width - m.right]);
+    const y = d3.scaleBand().domain(rows.map((r) => r.number)).range([m.top, height - m.bottom]).padding(0.35);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${width} ${height}`).attr('height', height)
+      .attr('role', 'img').attr('aria-label', `ステージングで見つかった不具合 ${rows.length} 件の、作成から閉じるまでの期間`);
+    const ticks = Math.max(2, Math.floor((width - m.left - m.right) / 90));
+    svg.append('g').attr('class', 'grid').attr('transform', `translate(0,${height - m.bottom})`)
+      .call(d3.axisBottom(x).ticks(ticks).tickSize(-(height - m.top - m.bottom)).tickFormat(''));
+    svg.append('g').attr('transform', `translate(0,${height - m.bottom})`).call(d3.axisBottom(x).ticks(ticks).tickFormat(d3.timeFormat('%m/%d')));
+    svg.append('line').attr('class', 'today').attr('x1', x(now)).attr('x2', x(now)).attr('y1', m.top).attr('y2', height - m.bottom);
+    svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'lbl')
+      .attr('x', m.left - 8).attr('y', (r) => y(r.number) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end')
+      .text((r) => `#${r.number}`);
+    const tip = document.createElement('div'); tip.className = 'si-tip'; tip.hidden = true; el.append(tip);
+    const color = (r) => (r.state === 'open' ? 'var(--color-bad)' : 'var(--color-ok)');
+    const g = svg.append('g').selectAll('g').data(rows).join('g');
+    g.append('rect').attr('x', (r) => x(r.start)).attr('y', (r) => y(r.number))
+      .attr('width', (r) => Math.max(4, x(r.end) - x(r.start))).attr('height', y.bandwidth()).attr('rx', 3)
+      .style('fill', color);
+    g.append('rect').attr('x', m.left).attr('y', (r) => y(r.number) - 4).attr('width', width - m.left - m.right).attr('height', y.bandwidth() + 8)
+      .style('fill', 'transparent')
+      .on('pointerenter pointermove', (ev, r) => {
+        tip.replaceChildren();
+        const t = document.createElement('div'); t.textContent = `#${r.number} ${r.title}`; tip.append(t);
+        const s = document.createElement('span');
+        s.textContent = `${fmtDate(r.start)} → ${r.closed_at ? fmtDate(r.end) : '未解決'}（${fmtHours(Number(r.hours_open))}）${r.cases ? '・' + r.cases : ''}`;
+        tip.append(s);
+        tip.hidden = false;
+        const [px, py] = d3.pointer(ev, el);
+        const left = Math.min(px + 12, el.clientWidth - tip.offsetWidth - 4);
+        tip.style.left = `${Math.max(0, left)}px`; tip.style.top = `${py + 12}px`;
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  });
+
+  dash.draw('issues', (tbody) => {
+    const d = dash.data('issues');
+    tbody.replaceChildren();
+    const msg = (text) => { const tr = tbody.insertRow(); const td = tr.insertCell(); td.colSpan = 10; td.className = 'si-empty'; td.textContent = text; };
+    if (d.status !== 'ok') { msg(d.status === 'error' ? 'Issue のファイルを読み込めませんでした' : '—'); return; }
+    if (!d.data.length) { msg('対象の Issue はありません'); return; }
+    const rows = d.data.slice().sort((a, b) => (a.state === b.state ? b.number - a.number : a.state === 'open' ? -1 : 1));
+    for (const i of rows) {
+      const tr = tbody.insertRow();
+      tr.setAttribute('data-key', String(i.number));
+      const add = (v, cls) => { const td = tr.insertCell(); td.textContent = v == null || v === '' ? '—' : String(v); if (cls) td.className = cls; return td; };
+      const tdNum = tr.insertCell(); tdNum.className = 'nowrap';
+      if (typeof i.url === 'string' && /^https?:\/\//.test(i.url)) {
+        const a = document.createElement('a'); a.href = i.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `#${i.number}`; tdNum.append(a);
+      } else { tdNum.textContent = `#${i.number}`; }
+      add(i.title);
+      const tdS = tr.insertCell(); const chip = document.createElement('span'); chip.className = 'si-chip';
+      const s = i.state === 'open' ? 'open' : i.state_reason === 'not_planned' ? 'not_planned' : 'closed';
+      chip.setAttribute('data-s', s); chip.textContent = s === 'open' ? '未解決' : s === 'not_planned' ? '見送り' : '解決済み'; tdS.append(chip);
+      add(i.cases, 'nowrap'); add(i.priority); add(i.risk);
+      add(i.created_at ? fmtDate(new Date(i.created_at)) : '', 'nowrap');
+      add(i.closed_at ? fmtDate(new Date(i.closed_at)) : '', 'nowrap');
+      add(fmtHours(Number(i.hours_open)), 'num');
+      add(i.fix_prs, 'nowrap');
+    }
+  });
+</script>
