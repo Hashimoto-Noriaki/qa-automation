@@ -102,6 +102,16 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 - API への攻撃を自動で行うツールと、LLM の入出力を評価するツールについて、QA に取り込めるかを評価する計画を立てた（[`poc/docs/`](poc/docs)）
 - 対象は自分で用意したローカルの練習用アプリに限定し、既知の脆弱性リストを正解にして検出率と誤検知を採点する
 
+## ダッシュボード
+
+テストの結果と、リリースしてよいかの判断の材料を見る場所（[#23](https://github.com/Hashimoto-Noriaki/qa-automation/issues/23)）。claude.ai の Artifact に置いていて、閲覧には claude.ai へのサインインと共有が必要。
+
+| ダッシュボード | 見るもの | 更新 | 状態 |
+| --- | --- | --- | --- |
+| [Regression Result](https://claude.ai/artifact/9NU8tDbKgK2crcvgjqz9zb) | ステージングでの自動テストの結果を、台帳の優先度（P1〜P3）・リスク優先度（R1〜R4）・機能ごとに見る。P1 の NG の件数 | 手動（全件を流した後。[手順](e2e/playwright-next-article-share-app/README.md#結果のダッシュボードregression-result)） | ✅ |
+| staging-issue-dashboard | ステージングで見つかったアプリの不具合（GitHub Issue）の状態 | — | ⬜ 未着手 |
+| qa-decision | 上の 2 つを合わせた Go / No-Go | — | ⬜ 未着手（No-Go の線は [#75](https://github.com/Hashimoto-Noriaki/qa-automation/issues/75) のブロッカーの定義を待つ） |
+
 ## 進捗（2026-12-06 時点）
 
 | 項目 | 状態 |
@@ -118,7 +128,7 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 
 ## 使っているもの
 
-Playwright（TypeScript） / claude.ai Artifact（テストケース台帳） / Claude Code（たたき台の作成・実装の補助）
+Playwright（TypeScript） / claude.ai Artifact（テストケース台帳・ダッシュボード） / Claude Code（たたき台の作成・実装の補助）
 
 ## 関連する記事
 
