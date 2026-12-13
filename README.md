@@ -53,7 +53,7 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 | 段階 | 詳しい文書 | 未決・未着手 |
 | --- | --- | --- |
 | リスクの評価 | [`risk/docs/impact.md`](risk/docs/impact.md)（影響度）・[`risk/docs/priority.md`](risk/docs/priority.md)（リスク優先度）・[next-article-share-app のリスク優先度の表](risk/next-article-share-app/priority-table.md) | 影響度リストの点数は AI の下書き（確定前） |
-| 開発中の自動テスト | [`e2e/playwright-next-article-share-app`](e2e/playwright-next-article-share-app)・[`exploratory/`](exploratory) | デプロイ後の自動実行（[#58](https://github.com/Hashimoto-Noriaki/qa-automation/issues/58)） |
+| 開発中の自動テスト | [`e2e/playwright-next-article-share-app`](e2e/playwright-next-article-share-app)・[`exploratory/`](exploratory)・[ステージングの結果のダッシュボード（Regression Result）](https://claude.ai/artifact/9NU8tDbKgK2crcvgjqz9zb) | デプロイ後の自動実行（[#58](https://github.com/Hashimoto-Noriaki/qa-automation/issues/58)） |
 | リリース前の確認 | [`uat/docs/guideline.md`](uat/docs/guideline.md)（フリーズと確認の流れ）・[`uat/README.md`](uat/README.md)（next-article-share-app での読み替え）・[テストケース台帳](https://claude.ai/artifact/MgNuPUxHXpuNYDJKb2Zy83)（実施記録） | ブロッカーの定義とフリーズの運用（[#75](https://github.com/Hashimoto-Noriaki/qa-automation/issues/75)） |
 | 本番の確認 | [`e2e/playwright-next-article-share-app`](e2e/playwright-next-article-share-app)（`./scripts/run.sh prod`。本番の URL はリポジトリに置かず、`PROD_URL` で渡す） | 本番の運用の設計（固定テストアカウントなど）。初回の実行（[#59](https://github.com/Hashimoto-Noriaki/qa-automation/issues/59)） |
 
