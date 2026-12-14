@@ -54,6 +54,8 @@ GitHub Actions からの自動実行は未着手（[poc-plan.md](../../../poc/ne
 
 ## 本番（リリース後）
 
+本番の運用の決めごと（固定アカウント・自動実行・落ちたときの戻し方など）は [production.md](./production.md)（下書き）。本番はまだ無く、以下は最初のリリースの後に使う。
+
 1. アプリ側の Actions で Deploy Production が成功していることを確認する
 2. `@smoke` だけを流す
 
