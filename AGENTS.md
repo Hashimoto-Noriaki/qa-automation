@@ -17,6 +17,7 @@
 - `dashboards/` — テストの結果とリリースの判断の材料を見るダッシュボード（#23）。本体は claude.ai の Artifact で、ここにはデータを作るスクリプト（`scripts/`）とページの HTML の控えを置く。一覧・更新の手順は `README.md`。数字の正本は元のデータ（registry・台帳・`risk/`）のままで、ダッシュボード側で直さない。
 - `FEEDBACK.md` — 品質改善と UX の向上の材料を集める場所。アプリへのバグ未満の気づき・使ってみた感想、導入したものの効果、テスト運用のふりかえり、AI への指摘を 1 行 1 件で書く（列と値は冒頭の表）。バグはアプリの GitHub Issue に立て、ここには書かない。作業の前に「4. AI への指摘」を読み、作業中に気づいたことは同じ PR で足す。
 - `poc/` — 計画書と評価記録。セキュリティ系ツールの評価（`poc/docs/`）と、外部 E2E の計画（`poc/next-article-share-app/poc-plan.md`）、エルメの公式 LINE を Maestro で操作する PoC（`poc/line-official-maestro/poc-plan.md`、issue #46。テスト用の公式アカウントと規約の確認が済むまでフローを流さない。普段使いの LINE アカウントと本番の公式アカウントでは試さない。合否の基準を満たしたら `e2e/maestro-line-official/` に移す）。
+  - `poc/mobile-e2e-dev/poc-plan.md` — [e2e](https://e2e.com/) で Android / iOS のアプリを試す PoC。題材は同じ公式 LINE で、着手の条件と安全のルールは Maestro の PoC を引き継ぐ。AI で操作すると画面がモデルの提供元に送られるので、テスト用の端末・アカウントに限る。
   - `poc/targets/`, `poc/tools/` は clone した外部コードの置き場で git 管理外。リポジトリに取り込まない。
 
 lint・ビルドのスクリプトは無い。`playwright-next-article-share-app` には型チェックなどの静的チェック `scripts/check.sh` と、環境を指定して実行する `scripts/run.sh` がある。
