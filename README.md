@@ -123,7 +123,7 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 | リグレッションテストの実施 | 自動テストをステージングに向けて手動で起動できる（GitHub Actions の `workflow_dispatch`）。リリース前の確認としての初回は未実施 |
 | 本番 | 未リリース。`@smoke` 4 件（書き込みなし。ログインの POST だけは例外）。本番の固定テストアカウントが無く、`@smoke` にしたいケースの一部はステージングのみで流している |
 | GitHub Actions でのデプロイ後の自動実行 | ⬜ 未着手（[#58](https://github.com/Hashimoto-Noriaki/qa-automation/issues/58)） |
-| UAT（受け入れ） | 進め方を決定（[`uat/`](uat)）。ブロッカーとフリーズの運用は未決（[#75](https://github.com/Hashimoto-Noriaki/qa-automation/issues/75)） |
+| UAT（受け入れ） | 進め方を決定（[`uat/`](uat)）。ブロッカーの基準は決定、フリーズの運用は未決（[#75](https://github.com/Hashimoto-Noriaki/qa-automation/issues/75)）。自動化の仕組みは設計のみ（[`uat-automation/`](uat-automation)） |
 | セキュリティツールの評価 | 計画済・実行は未着手 |
 
 ## 使っているもの
@@ -148,5 +148,6 @@ Playwright（TypeScript） / claude.ai Artifact（テストケース台帳・ダ
 | [`exploratory/`](exploratory) | 探索的テスト（ルールで巡回する層と、チャーターに沿って探索するセッションの層） |
 | [`dashboards/`](dashboards) | テストの結果とリリースの判断の材料を見るダッシュボード（本体は claude.ai の Artifact）。データを作るスクリプトとページの控え |
 | [`uat/`](uat) | UAT（受け入れテスト）の進め方。依頼票ごとに期待結果どおりかを確かめ、リリースしてよいか判断する |
+| [`uat-automation/`](uat-automation) | UAT を自動化する仕組み（録画つきの操作者・判定の印・証跡の振り分けを持つキットと、夜間の自動実行）の設計 |
 | [`FEEDBACK.md`](FEEDBACK.md) | 品質改善と UX の向上の材料。アプリへのバグ未満の気づき・使ってみた感想、導入したものの効果、テスト運用のふりかえり、AI への指摘 |
 | [`poc/`](poc) | 外部 E2E の計画書、セキュリティ系ツールの評価計画、エルメの公式 LINE を Maestro で試す PoC の計画 |
