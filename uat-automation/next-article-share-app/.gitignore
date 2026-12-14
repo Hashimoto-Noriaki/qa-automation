@@ -1,7 +1,0 @@
-/node_modules/
-/test-results/
-/playwright-report/
-# ログイン状態（Cookie）
-/.auth/
-# 証跡は git に入れない（動画にアカウントが映る。design.md 6 章）
-evidence/
