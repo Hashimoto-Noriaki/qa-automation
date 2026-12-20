@@ -5,6 +5,8 @@
 
 UAT は単独の工程にせず、ステージングでの「リリース前の確認」の中で、リグレッション（`e2e/`・`exploratory/`）の後に行う（ガイドライン 2 章）。
 
+次にどんな UAT が来るかを過去の履歴から予測し、準備に使う（#13）。考え方は [docs/forecast.md](docs/forecast.md)、next-article-share-app の予測は [next-article-share-app/forecast.md](next-article-share-app/forecast.md)。予測は候補で、判定には使わない。
+
 ## next-article-share-app での読み替え
 
 | ガイドラインの前提 | このアプリでは |
