@@ -4,16 +4,18 @@
 
 ## アプリが使っている技術
 
-2026-12-20 にアプリの `package.json` で確かめた。勧告や既知の不具合を見るときは、このバージョンと突き合わせる。変わっていたら表を直す。
+2026-12-21 に、アプリの `package-lock.json`（`2d77cb8`。いまのステージングと同じ commit）で確かめた。勧告や既知の不具合は、この表の lock のバージョンと突き合わせる（`package.json` の `^` の範囲では、入っているバージョンが分からないため）。アプリの lock が変わったら、表と commit を直す。
 
-| 技術 | バージョン | 用途 |
+| 技術 | バージョン（lock） | 用途 |
 | --- | --- | --- |
 | Next.js | 15.5.29 | フレームワーク（App Router・Server Actions） |
-| React | 19.1.0 | UI |
-| NextAuth（Auth.js） | ^5.0.0-beta.31 | 認証。Better Auth への移行を検討中（app#523） |
-| Prisma | 7.1.0 | ORM（`@prisma/adapter-pg`） |
-| Zod | ^4.1.12 | 入力チェック |
-| Cloudinary | ^2.9.0 | 画像のアップロード（外部 E2E の対象外） |
+| React・React DOM | 19.1.0 | UI |
+| NextAuth（Auth.js、`next-auth`） | 5.0.0-beta.31 | 認証。Better Auth への移行を検討中（app#523） |
+| `@auth/core` | 0.41.1 | `next-auth` の依存。Auth.js の勧告はこちらにも出る |
+| `@auth/prisma-adapter` | 2.11.1 | Auth.js と Prisma をつなぐ |
+| Prisma（`prisma`・`@prisma/client`） | 7.1.0 | ORM（`@prisma/adapter-pg`） |
+| Zod | 4.1.13 | 入力チェック |
+| Cloudinary | 2.9.0 | 画像のアップロード（外部 E2E の対象外） |
 | Vercel | - | ホスティング（ステージングと本番は別プロジェクト）。Cloud Run への移行も検討中 |
 | Neon | - | DB（PostgreSQL。ステージングと本番はブランチで分ける） |
 | Jest・Testing Library・Storybook・Playwright | - | アプリ側のテスト |
