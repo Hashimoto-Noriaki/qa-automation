@@ -60,7 +60,20 @@ insights/
 
 ### next-article-share-app/YYYY/YYYY-MM.md
 
-その月の材料ごとに、件数・目立った変化・次の行動を書く（材料と書式は最初に集めるときに決める）。
+最初に「今月のまとめ」を 3 行ほどで書き、そのあと材料ごとに節を分ける。材料ごとに、元のデータへのリンク・数字（表）・目立った変化・次の行動を書く。材料が無かったときも節を残して「材料なし」と理由を書く（測れていないことが分かるように）。
+
+| 材料 | 元のデータ | 集め方 |
+| --- | --- | --- |
+| ステージングで見つかった不具合 | アプリの Issue（`found-in-stg`）・ダッシュボード Staging Issues | 自動（`gh`・`dashboards/scripts/build-staging-issues.py`） |
+| ステージングのリグレッションの結果・flaky | ダッシュボード Regression Result・`dashboards/out/regression-result.json` | 自動（全件を流した結果から。#58 のあとは毎回の結果） |
+| アプリの CI・デプロイ | アプリの GitHub Actions（`CI`・`Deploy Staging`・`Deploy Production`）・マージされた PR | 自動（`gh run list`・`gh pr list`） |
+| 本番の `@smoke` | 本番での実行結果（#59 のあと） | 自動 |
+| FEEDBACK.md | `FEEDBACK.md` の節ごとの行数と状態 | 自動（行を数える）。中身の読み取りは手で |
+| 探索的テスト | `exploratory/<アプリ>/results/`・`sessions/` | 自動（最後に流した日）。気づきの読み取りは手で |
+| テストケース台帳 | 台帳のレビューの状態・未解決の修正依頼と質問 | 自動（台帳の DB） |
+
+- 集める先は月ごとのまとめ（このファイル）にする。数字を見るのはダッシュボード（`dashboards/`）で、ここではその月の変化と次の行動を書く
+- 数字を数えるところは自動でできる。どの数字が目立つか・次に何をするかは手で（AI の下書きを人が見て）決める
 
 ## 集め方
 
