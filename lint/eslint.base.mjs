@@ -7,8 +7,9 @@
 //   import tseslint from 'typescript-eslint';
 //   import playwright from 'eslint-plugin-playwright';
 //   import prettier from 'eslint-config-prettier';
+//   import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 //   import base from '../../lint/eslint.base.mjs';
-//   export default base({ js, tseslint, playwright, prettier, tsconfigRootDir: import.meta.dirname });
+//   export default base({ js, tseslint, playwright, prettier, comments, tsconfigRootDir: import.meta.dirname });
 //
 // exploratory（自動の探索的テスト）は crawler: true を渡す。クローラーは画面ごとのテストではなく、
 // リンクを集める $$eval・どの画面でも使える待ち方・巡回の条件分岐・expect の無いテスト（結果はレポートに出す）が作りどおりなので、
@@ -58,10 +59,21 @@ const CRAWLER_OFF = {
   'playwright/expect-expect': 'off',
 };
 
-export default function base({ js, tseslint, playwright, prettier, tsconfigRootDir, crawler = false }) {
+export default function base({ js, tseslint, playwright, prettier, comments, tsconfigRootDir, crawler = false }) {
   return tseslint.config(
     { ignores: ['node_modules/', 'test-results/', 'playwright-report/', 'blob-report/', 'reports/', 'results/'] },
     { linterOptions: { reportUnusedDisableDirectives: 'error' } },
+
+    // 無効化のコメント（eslint-disable）の決まり。ルールを外すときは必ず理由を書く（-- の後ろ）。
+    // AI が書いたテストが、理由も書かずにルールを外して通るのを防ぐ（#109）。
+    // ルール名の無い無効化（ファイル全体を丸ごと外すなど）も禁止する
+    comments.recommended,
+    {
+      rules: {
+        '@eslint-community/eslint-comments/require-description': ['error', { ignore: [] }],
+        '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
+      },
+    },
 
     js.configs.recommended,
     ...tseslint.configs.recommendedTypeChecked,
