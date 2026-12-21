@@ -9,9 +9,10 @@
 # 4. .only の残り（Playwright の --forbid-only で判定）
 # 5. @smoke のテストが書き込み系の fixture を使っていないか（本番で流すため）
 # 6. テスト名が [ケースID] で始まっているか（ID 未採番のテストがあるため、今は警告のみ）
+# -e は付けない（1 つのチェックが落ちても最後まで流して件数を出すため）。その分、cd の失敗はここで止める
 set -uo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 
 errors=0
 warnings=0
