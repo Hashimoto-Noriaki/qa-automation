@@ -6,7 +6,7 @@
 
 | ツール | バージョンの目安 | 用途 |
 | --- | --- | --- |
-| Node.js | 20 以上（アプリ側の `.nvmrc` は 20.19.0） | Playwright の実行 |
+| Node.js | 20.19 以上（ESLint 10 の要件。アプリ側の `.nvmrc` は 20.19.0） | Playwright の実行 |
 | npm | Node.js に同梱 | 依存のインストール |
 | Docker | Docker Desktop など | ローカルでアプリを動かすときの DB（ローカル実行のときだけ） |
 
