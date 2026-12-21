@@ -13,7 +13,7 @@
 
 ### Better Auth のメールとパスワードの認証は scrypt でハッシュし、hash・verify を差し替えられる
 
-- 出典: https://www.better-auth.com/docs/authentication/email-password （Better Auth のドキュメント。ページに日付の記載なし）
+- 出典: <https://www.better-auth.com/docs/authentication/email-password> （Better Auth のドキュメント。ページに日付の記載なし）
 - 取った日: 2026-12-21
 - 分類: ドキュメント
 - 要点: 既定のハッシュは scrypt。`emailAndPassword.password` に `hash` と `verify` を渡すと差し替えられる（例は Argon2id）。パスワードリセット（`sendResetPassword`・`requestPasswordReset`・`resetPassword`）が組み込みである。パスワードの長さの既定は 8〜128 文字
@@ -22,7 +22,7 @@
 
 ### Better Auth の公式の移行ガイド（Auth.js から）
 
-- 出典: https://www.better-auth.com/docs/guides/next-auth-migration-guide （Better Auth のドキュメント。ページに日付の記載なし）
+- 出典: <https://www.better-auth.com/docs/guides/next-auth-migration-guide> （Better Auth のドキュメント。ページに日付の記載なし）
 - 取った日: 2026-12-21
 - 分類: 移行
 - 要点: 「いまの構成で困っていなければ、急いで移る必要はない」と冒頭にある。Better Auth も JWT（ステートレス）と DB のセッションの両方に対応している。ルートハンドラは `/api/auth/[...nextauth]` から `/api/auth/[...all]` に変わる。DB のモデルは列の名前と型が変わる（User の `emailVerified` が日時から真偽値に、Account の `provider` → `providerId` など、VerificationToken → `verification`）。**パスワードは Account のテーブルに `providerId: "credential"` で持つ必要があり、無いとパスワードでログインできない**。リソースの保護は middleware（Proxy）ではなく、各ページ・ルートで確かめる方針を勧めている。OAuth のコールバック URL の変更と、Cookie のキャッシュについては書かれていない
@@ -35,7 +35,7 @@
 
 ### Auth.js は Better Auth のチームに移り、セキュリティの修正だけが続く
 
-- 出典: https://www.better-auth.com/blog/authjs-joins-better-auth （Better Auth のブログ、Bereket Engida、2025-09-22）、https://github.com/nextauthjs/next-auth/discussions/13252 （Auth.js の GitHub Discussions、2025-09-26）
+- 出典: <https://www.better-auth.com/blog/authjs-joins-better-auth> （Better Auth のブログ、Bereket Engida、2025-09-22）、<https://github.com/nextauthjs/next-auth/discussions/13252> （Auth.js の GitHub Discussions、2025-09-26）
 - 取った日: 2026-12-21
 - 分類: 移行
 - 要点: Auth.js は Better Auth のチームが保守する。既存の利用者はそのまま使い続けられ、セキュリティの修正と緊急の問題は対応が続く。新しいプロジェクトには Better Auth を強く勧めている（例外は DB なしのステートレスなセッションで、これも Better Auth に入った）。Discussion で v5 の安定版について聞かれたメンテナーは、2025-09-27 に「v5 にすぐの計画は無いが、両方のバージョンを保守する」、2025-10-28 に「近いうちに知らせる」と答えている（読めた範囲では、その後の確定した回答は無かった）
@@ -44,7 +44,7 @@
 
 ### Better Auth の勧告の数（移るときに見ておくこと）
 
-- 出典: https://github.com/advisories?query=better-auth （GitHub Advisory Database。`gh api "/advisories?ecosystem=npm&affects=better-auth@<バージョン>"` で数えた）
+- 出典: <https://github.com/advisories?query=better-auth> （GitHub Advisory Database。`gh api "/advisories?ecosystem=npm&affects=better-auth@<バージョン>"` で数えた）
 - 取った日: 2026-12-21
 - 分類: 勧告
 - 影響するバージョン: 最新の 1.7.31 に当たる勧告は 0 件。古いバージョンには多く、1.0.0 に 19 件・1.3.0 に 15 件・1.4.0 に 16 件・1.6.0 に 13 件が当たる

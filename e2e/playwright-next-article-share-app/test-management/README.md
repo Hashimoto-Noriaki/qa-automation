@@ -7,7 +7,7 @@
 
 | 情報 | 正本 |
 | --- | --- |
-| ケースの中身（ID・タイトル・手順・期待結果・優先度・stg / prod）、レビュー、リグレッション・UAT の実施記録 | **テストケース台帳（claude.ai の Artifact）**: https://claude.ai/artifact/MgNuPUxHXpuNYDJKb2Zy83 （いずれスプレッドシートに移す） |
+| ケースの中身（ID・タイトル・手順・期待結果・優先度・stg / prod）、レビュー、リグレッション・UAT の実施記録 | **テストケース台帳（claude.ai の Artifact）**: <https://claude.ai/artifact/MgNuPUxHXpuNYDJKb2Zy83> （いずれスプレッドシートに移す） |
 | 自動テストの対応（どのケースをどのファイルで自動化したか・状態） | このディレクトリの `<機能>/TEST_CASE_ID_REGISTRY.md`（[下記](#registry)） |
 
 関連:
