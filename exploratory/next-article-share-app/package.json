@@ -9,7 +9,9 @@
     "report": "playwright show-report",
     "approve": "./scripts/approve-baseline.sh",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "node node_modules/typescript7/bin/tsc --noEmit -p ."
   },
   "engines": {
     "node": ">=20.1"

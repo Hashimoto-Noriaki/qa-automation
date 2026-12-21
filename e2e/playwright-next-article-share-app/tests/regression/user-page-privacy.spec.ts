@@ -17,6 +17,7 @@ test('[USR-007] 他の利用者のユーザーページにメールアドレス�
   cleanupAlso,
 }) => {
   const owner = createTestUser();
+
   const userPagePath = await test.step('A を登録し、自分のユーザーページの URL を取る', async () => {
     // 登録を送る前に後片付けの対象にする（途中で失敗しても残さない）
     cleanupAlso(owner);

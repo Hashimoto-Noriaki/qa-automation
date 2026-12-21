@@ -31,6 +31,7 @@ test('[USR-001] ユーザーページに投稿記事が表示される', async (
           .filter({ has: otherPage.getByRole('heading', { name: article.title, exact: true }) });
         const articlePath = await card.getAttribute('href');
         // null のまま後の a[href="null"] で探して原因が分かりにくくならないよう、ここで確かめる
+        // eslint-disable-next-line playwright/prefer-web-first-assertions -- 後で使うリンク先の値を確かめている（要素の状態の検証ではない）
         expect(articlePath).toBeTruthy();
         await otherPage.getByRole('banner').getByRole('button', { name: /▼$/ }).click();
         await otherPage.getByRole('banner').getByRole('link', { name: 'プロフィール', exact: true }).click();

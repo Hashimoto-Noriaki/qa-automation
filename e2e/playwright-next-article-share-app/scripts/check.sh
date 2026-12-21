@@ -3,10 +3,12 @@
 #
 #   ./scripts/check.sh
 #
-# 1. 型チェック（tsc --noEmit）
-# 2. .only の残り（Playwright の --forbid-only で判定）
-# 3. @smoke のテストが書き込み系の fixture を使っていないか（本番で流すため）
-# 4. テスト名が [ケースID] で始まっているか（ID 未採番のテストがあるため、今は警告のみ）
+# 1. 型チェック（TypeScript 7 の tsc --noEmit。npm run typecheck）
+# 2. ESLint（await の付け忘れ・固定待ち・利用者にできない操作など。npm run lint。ルールは lint/eslint.base.mjs）
+# 3. 書き方（Prettier。npm run format:check。直すのは npm run format）
+# 4. .only の残り（Playwright の --forbid-only で判定）
+# 5. @smoke のテストが書き込み系の fixture を使っていないか（本番で流すため）
+# 6. テスト名が [ケースID] で始まっているか（ID 未採番のテストがあるため、今は警告のみ）
 set -uo pipefail
 
 cd "$(dirname "$0")/.."
@@ -22,15 +24,32 @@ indent() { grep -v '^npm warn' | sed 's/^/       /'; }
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-echo "[1/4] 型チェック"
-if npx tsc --noEmit -p . >"$tmp/tsc.txt" 2>&1; then
+echo "[1/6] 型チェック"
+# npx tsc は使わない。typescript は ESLint 用に TypeScript 6 の互換パッケージを指しているため（package.json の typescript7 が本体）
+if npm run -s typecheck >"$tmp/tsc.txt" 2>&1; then
   ok "型エラーなし"
 else
   indent <"$tmp/tsc.txt"
   ng "型エラーがあります"
 fi
 
-echo "[2/4] .only の残り"
+echo "[2/6] ESLint"
+if npm run -s lint >"$tmp/lint.txt" 2>&1; then
+  ok "指摘なし"
+else
+  indent <"$tmp/lint.txt"
+  ng "ESLint の指摘があります（わざとのものは、行ごとに理由を書いて無効にします）"
+fi
+
+echo "[3/6] 書き方（Prettier）"
+if npm run -s format:check >"$tmp/format.txt" 2>&1; then
+  ok "整形済み"
+else
+  indent <"$tmp/format.txt"
+  ng "整形されていないファイルがあります（npm run format で直します）"
+fi
+
+echo "[4/6] .only の残り"
 if npx playwright test --list --forbid-only >"$tmp/only.txt" 2>&1; then
   ok ".only なし"
 else
@@ -38,7 +57,7 @@ else
   ng ".only が残っているか、テスト一覧を取得できませんでした（上の出力を確認してください）"
 fi
 
-# 3 と 4 はテスト一覧（JSON）を使う
+# 5 と 6 はテスト一覧（JSON）を使う
 list_ok=true
 if ! npx playwright test --list --reporter=json >"$tmp/list.json" 2>"$tmp/list.err"; then
   list_ok=false
@@ -46,7 +65,7 @@ elif ! node scripts/lib/inspect-tests.js "$tmp/list.json" >"$tmp/inspect.txt" 2>
   list_ok=false
 fi
 
-echo "[3/4] @smoke のテストが書き込み系の fixture を使っていないか"
+echo "[5/6] @smoke のテストが書き込み系の fixture を使っていないか"
 if ! $list_ok; then
   indent <"$tmp/list.err"
   ng "テスト一覧を調べられませんでした（上の出力を確認してください）"
@@ -57,9 +76,9 @@ else
   ok "書き込み系の fixture の使用なし"
 fi
 
-echo "[4/4] テスト名が [ケースID] で始まっているか"
+echo "[6/6] テスト名が [ケースID] で始まっているか"
 if ! $list_ok; then
-  ng "テスト一覧を調べられませんでした（3 の出力を確認してください）"
+  ng "テスト一覧を調べられませんでした（5 の出力を確認してください）"
 elif grep -q '^NO_ID ' "$tmp/inspect.txt"; then
   grep '^NO_ID ' "$tmp/inspect.txt" | sed 's/^NO_ID //' | indent
   warn "ケース ID の無いテストがあります（台帳で ID を振ってテスト名を [ID] タイトル にしてください）"

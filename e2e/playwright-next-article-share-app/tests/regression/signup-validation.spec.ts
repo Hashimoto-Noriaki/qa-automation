@@ -36,6 +36,7 @@ test('[AUTH-005] 新規登録の入力チェックでエラーが表示される
 test('[AUTH-005] 新規登録の入力チェックでエラーが表示される（メール形式）', async ({ page, baseURL, testUser }) => {
   const origin = new URL(baseURL ?? 'http://localhost:3000').origin;
   const blockedPosts: string[] = [];
+  // eslint-disable-next-line no-restricted-syntax -- 応答の差し替えではなく、書き込みを止める安全装置（上の説明）
   await page.route(
     (url) => url.origin === origin,
     (route) => {
@@ -52,6 +53,7 @@ test('[AUTH-005] 新規登録の入力チェックでエラーが表示される
   // typeMismatch はフォームに noValidate が付いても true のままなので、
   // ブラウザのチェックが効いている（noValidate でない）ことも合わせて確かめる
   await submitSignup(page, { ...testUser, email: 'e2e-not-an-email' });
+  // eslint-disable-next-line no-restricted-syntax -- ブラウザのチェックの状態を読むだけ。メッセージはブラウザの言語で変わり、画面の文言で確かめられない
   const state = await page.getByPlaceholder('メールアドレス').evaluate((el: HTMLInputElement) => ({
     typeMismatch: el.validity.typeMismatch,
     noValidate: el.form?.noValidate,

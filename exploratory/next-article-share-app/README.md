@@ -8,10 +8,15 @@
 ```bash
 npm install && npx playwright install chromium
 
+npm run typecheck && npm run lint && npm run format:check    # 静的チェック（アプリには接続しない）。selftest の前に流す
 npm run selftest                                              # 安全装置の自己テストだけ（実環境にはアクセスしない）
 BASE_URL=https://article-share-stg.vercel.app npm run explore # ステージングを巡回（先に自己テストが自動で流れる）
 npm run approve -- stg                                        # 直近の結果をベースラインにする（人が確かめてから）
 ```
+
+ESLint と Prettier の設定は `e2e/playwright-next-article-share-app` と共通（ルートの `lint/eslint.base.mjs` と `.prettierrc.json`）。
+クローラーは画面ごとのテストではないので、`eslint.config.mjs` で `crawler: true` を渡し、作りに合わないルール（`$$eval`・固定待ち・条件分岐など）を外している。
+型チェックは `npx tsc` ではなく `npm run typecheck`（理由は e2e の README の「check.sh のチェック内容」）。
 
 結果は `results/<環境>/latest/<ロール>.md` と `permissions.md`（git 管理外）。
 `npm run approve` は `results/<環境>/latest/*.baseline.json` をすべて `baseline/<環境>/` にコピーする

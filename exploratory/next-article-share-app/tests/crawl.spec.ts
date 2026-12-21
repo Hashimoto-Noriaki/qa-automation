@@ -78,7 +78,7 @@ async function permissionTable(
     const markdown = renderPermissions(table, changes, env);
     savePermissions(env, runId, table, markdown);
     await test.info().attach('permissions.md', { body: markdown, contentType: 'text/markdown' });
-    expect.soft(table.candidates.length, `権限漏れの候補があります（results/${env}/latest/permissions.md）`).toBe(0);
+    expect.soft(table.candidates, `権限漏れの候補があります（results/${env}/latest/permissions.md）`).toHaveLength(0);
   } finally {
     await anonContext.close();
   }
@@ -131,7 +131,8 @@ test('ログインして巡回し、権限の表を作る', async ({ browser, ba
         const message = `使い捨てユーザーの退会に失敗しました。ステージングに残っている可能性があります（${account.email}）: ${e instanceof Error ? e.message : String(e)}`;
         // 本体がもう失敗しているなら、元のエラーを隠さないようにログだけ出す。本体が通っていれば失敗にする
         if (failed) console.error(message);
-        else throw new Error(message);
+        // eslint-disable-next-line no-unsafe-finally -- 本体が通ったときだけ投げるので、元のエラーは隠れない（上の説明）
+        else throw new Error(message, { cause: e });
       }
     }
   }

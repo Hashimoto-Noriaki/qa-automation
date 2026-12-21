@@ -56,6 +56,7 @@ test('[LIKE-001] 他人の記事にいいねできる', async ({ loggedInPage: p
 // 「いいねが外れる」は数が 1→0 になり、再読み込みしても 0 のままであることで確かめる
 test('[LIKE-002] いいねを取り消せる', async ({ loggedInPage: page, browser, baseURL, cleanupAlso }) => {
   const url = await test.step('他人役が記事を作る', () => createOthersArticle(browser, baseURL, cleanupAlso));
+
   await page.goto(url);
   const button = likeButton(page);
 

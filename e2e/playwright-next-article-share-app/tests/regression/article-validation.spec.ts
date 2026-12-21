@@ -25,6 +25,7 @@ test('[ART-004] タイトル未入力で投稿するとエラーが表示され�
     await createArticle(page, control);
     await page.goto('/articles');
     await expect(page.getByText(control.title).first()).toBeVisible();
+    // eslint-disable-next-line no-restricted-syntax -- 見出しが空のカードを数えるだけ（DOM を書き換えない）。名前が空の見出しはロールで絞れない
     const emptyTitleCards = await page
       .getByRole('article')
       .evaluateAll((cards) => cards.filter((card) => card.querySelector('h2')?.textContent?.trim() === '').length);
