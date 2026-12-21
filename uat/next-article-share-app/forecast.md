@@ -38,7 +38,7 @@
 
 | 依頼票 | 確度 | 根拠 | 触る機能（ケース ID・リスク） | 準備・先に見ること |
 |---|---|---|---|---|
-| [app#539](https://github.com/Hashimoto-Noriaki/next-article-share-app/issues/539) next-auth を 5.0.0-beta.32 以上・zod を 4.6.6 以上に上げる | 高 | 勧告 5 件（重大 2）。app#523 の本文で「本番デプロイ前に対応する」と書かれている | 認証の全体（AUTH-001〜013）、記事・下書きのタグの入力チェック（ART-005 など）。R1 が多い | OAuth（GitHub・Google）は外部 E2E の対象外なので、手動の確認が要る。テスト用の OAuth のアカウントを用意する |
+| [app#539](https://github.com/Hashimoto-Noriaki/next-article-share-app/issues/539) next-auth を 5.0.0-beta.32 以上・zod を 4.6.6 以上に上げる | 高 | 勧告 5 件（重大 2）。app#523 の本文で「本番デプロイ前に対応する」と書かれている | 認証の全体（AUTH-001〜013）、記事・下書きのタグの入力チェック（台帳に対応するケースは未登録。足すかを相談する）。R1 が多い | OAuth（GitHub・Google）は外部 E2E の対象外なので、手動の確認が要る。テスト用の OAuth のアカウントを用意する |
 | [app#538](https://github.com/Hashimoto-Noriaki/next-article-share-app/issues/538) いいねの状態をスクリーンリーダーに伝える | 中 | 2026-12-20 に立てたばかりで小さい。直す時期の流れに合う | LIKE-001〜003 | スクリーンリーダー（VoiceOver）で確かめる手順を用意する。直ったら外部 E2E を `getByRole('button', { pressed: true })` に変えられる |
 | [app#526](https://github.com/Hashimoto-Noriaki/next-article-share-app/issues/526) ステージングのアクセスの制限 | 中 | noindex は app#537 で入った。アクセスの制限は検討中のまま開いている | 外部 E2E・探索的テストが**ステージングに入れなくなる**おそれ | 制限の方式（Basic 認証・Vercel の保護・IP など）が決まったら、外部 E2E と探索的テストの接続（認証情報・バイパスのヘッダー）と、安全装置（`guard.ts`）の許可を先に直す |
 | [app#523](https://github.com/Hashimoto-Noriaki/next-article-share-app/issues/523) Better Auth への移行 | 低（次のリリースには入らない見込み） | 本文で「着手は stg の QA と本番デプロイの完了後」と書かれている | 認証の全体、DB（パスワードの持ち方）、middleware のリダイレクト（AUTH-001・009） | 移行の資料は [insights の auth.md](../../insights/next-article-share-app/auth.md)。来たら UAT は大きくなる |
@@ -68,7 +68,7 @@
 | 依頼票 | 大きさ（仮） | 手動の確認 | 根拠 |
 |---|---|---|---|
 | app#539 | L | あり（OAuth の GitHub・Google、パスワードリセットのメール） | 認証の全体に触る。OAuth とメールは外部 E2E の対象外 |
-| app#538 | S | あり（スクリーンリーダー） | 変更は小さいが、読み上げは人が聞いて確かめる |
+| app#538 | M | あり（スクリーンリーダー） | 変更は小さいが、読み上げは人が聞いて確かめる |
 | app#526 | M | あり（制限の外からと中からの両方） | 外部 E2E の接続の直しを含む |
 
 ## 4. リリース後の問い合わせ・不具合
@@ -81,7 +81,7 @@
 | 名前が 10 文字に収まらないという声 | FB-005 | リリース後に見る |
 | 記事を投稿したあと、書いた記事を探しにくいという声 | FB-002（投稿のあと一覧に移る） | リリース後に見る |
 | GitHub と Google の両方でログインしたら、別のアカウントになった・同じアカウントになって驚いた、という問い合わせ | `allowDangerousEmailAccountLinking: true`（insights の security.md・auth.md） | app#539 の UAT で、つなぎ方の挙動を確かめる観点の候補 |
-| パスワードを忘れたときのメールが届かない | パスワードリセットはメールの受信が要り、外部 E2E の対象外（AUTH-012） | 本番の最初のリリースの後に、手動で 1 回確かめる |
+| パスワードを忘れたときのメールが届かない | パスワードリセットはメールの受信が要り、外部 E2E の対象外（AUTH-012） | ステージングで手動で確かめる。本番ではリセットの要求（トークンの保存・メールの送信）が書き込みになるので行わない（[uat/README.md](../README.md) の「本番での書き込み: しない」） |
 
 ## 予測と実際（リリースの後に書く）
 
