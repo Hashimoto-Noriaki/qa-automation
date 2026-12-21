@@ -72,7 +72,7 @@ next-article-share-app の本番に向けて、外部 E2E をどう流し、ど�
 - [ ] `@smoke` の 6 件だけが選ばれる（`--reporter=list` の件数）
 - [ ] 書き込み系テストが選ばれない（`tests/regression/` が 1 件も出ない）
 - [ ] 本番に `e2e-` で始まるデータができていない（記事一覧を目で見る）
-- [ ] コールドスタートでもタイムアウトしない（Deploy Production の直後の 1 回目で見る）
+- [ ] コールドスタートでもタイムアウトしない（Deploy Production の直後の 1 回目で見る。CI で流すとタイムアウトは 3 回までリトライされるので、passed だけでなく flaky が 0 件かも見る）
 - [ ] 結果を記録する（日時・Release のタグ・commit・passed / failed）
 
 ### 3.4 本番の @smoke が落ちたとき

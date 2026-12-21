@@ -77,6 +77,7 @@ PROD_URL=<本番の URL> ./scripts/run.sh prod tests/smoke/auth.spec.ts:9 --repo
 ```
 
 - **2 回目で通る**: コールドスタートや一時的な遅延の可能性が高い。初回のエラーが `Timeout` / `net::ERR_*` なら様子見でよい。何度も起きるなら flaky として Issue にする
+  - CI（`CI` が立っているとき）は Playwright がこのエラーだけ 3 回まで自動でリトライする（それ以外は 1 回。`playwright.config.ts` の `retries`）。リトライで通ったものはレポートで flaky になるので、passed だけでなく flaky の件数も見る
 - **毎回落ちる**: 次へ
 
 ### 2. 何が起きたかを見る
