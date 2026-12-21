@@ -33,7 +33,7 @@ RedAmon は**実際に攻撃を行い、修正 PR も自動生成する**ツー�
 
 ## ツール
 
-- RedAmon（本家: https://github.com/samugit83/redamon 、MIT）。フォークではなく本家を使い、**動かす前に中身を確認**する。
+- RedAmon（本家: <https://github.com/samugit83/redamon> 、MIT）。フォークではなく本家を使い、**動かす前に中身を確認**する。
 - clone 先は `poc/tools/redamon`（**git 管理外** = `.gitignore` 済み）。練習用の的アプリ `poc/targets/` と同様、外部コードは自リポジトリに取り込まない。
 - 構成・起動方法・対応 LLM・必要スペックは**リポジトリの README で確認**してから着手（Docker Compose で複数のセキュリティツール＋ AI エージェントを立てる構成。詳細は README を正とする）。
 

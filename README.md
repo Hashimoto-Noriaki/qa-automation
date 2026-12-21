@@ -24,9 +24,9 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 
 | 環境 | URL | 流すテスト |
 | --- | --- | --- |
-| ステージング | https://article-share-stg.vercel.app | 全テスト（書き込みあり） |
+| ステージング | <https://article-share-stg.vercel.app> | 全テスト（書き込みあり） |
 | 本番 | 未リリース | `@smoke` のみ（書き込みなし。ログインの POST だけは例外） |
-| ローカル | http://localhost:3000 | 全テスト |
+| ローカル | <http://localhost:3000> | 全テスト |
 
 テストの実行コマンドは [`e2e/playwright-next-article-share-app`](e2e/playwright-next-article-share-app) を参照（例: `./scripts/run.sh stg`）。URL を変えるときは `environments.json` も直す（`run.sh` と書き込み許可リストはそちらを読む）。
 
@@ -34,7 +34,7 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 
 どの段階で何を使うか。細かい決まりは各リンク先にある。
 
-```
+```text
 リスクの評価（risk/）    影響度 × 起きやすさ → リスク優先度 R1〜R4 → 台帳の優先度 P1〜P3
   ↓
 開発中                  アプリの master に push → ステージング

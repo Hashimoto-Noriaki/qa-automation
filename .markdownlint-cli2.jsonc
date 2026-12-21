@@ -1,0 +1,19 @@
+// Markdown の書式のチェック（#109）。ルートに package.json を置かないので、
+// ローカルでは npx markdownlint-cli2、PR では .github/workflows/lint.yml で流す。
+// 対象は git 管理下の *.md すべて（.gitignore のもの・node_modules・clone した外部コードは見ない）。
+{
+  "config": {
+    "default": true,
+    // 行の長さ: 日本語の文書は 1 文が長く、折り返すと差分が読みにくいので見ない
+    "MD013": false,
+    // HTML: 表の中の <br> や、PR テンプレートの <!-- --> などで使う
+    "MD033": false,
+    // 同じ見出し: 「概要」「確認したこと」などを節ごとに使うので、兄弟の見出しだけを見る
+    "MD024": { "siblings_only": true },
+    // 表の列の書き方（|---| と | --- | の混在など）: 日本語の全角の文字があると列をそろえられず、直しても差分が大きくなるだけなので見ない
+    "MD060": false
+  },
+  "globs": ["**/*.md"],
+  "gitignore": true,
+  "ignores": ["**/node_modules/**", "poc/targets/**", "poc/tools/**"]
+}

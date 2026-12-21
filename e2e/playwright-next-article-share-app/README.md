@@ -147,7 +147,7 @@ test('記事を作成できる', async ({ loggedInPage: page }) => {
 
 ESLint と Prettier の設定はリポジトリのルートに置き、exploratory と共通にしている（ルールは `lint/eslint.base.mjs`、書き方は `.prettierrc.json`）。
 わざと利用者にできない操作を使うとき（画面の状態を読むだけ、書き込みを止める安全装置など）は、
-`// eslint-disable-next-line <ルール> -- 理由` で行ごとに無効にする。要らなくなった無効化はエラーになる（理由が書いてあるかは機械では見ていないので、レビューで見る）。
+`// eslint-disable-next-line <ルール> -- 理由` で行ごとに無効にする。要らなくなった無効化はエラーになる。理由（`--` の後ろ）の無い無効化と、ルール名の無い無効化（`/* eslint-disable */` など）もエラーになる。
 
 `typescript` は TypeScript 6 の互換パッケージ（`@typescript/typescript6`）を指している。typescript-eslint がまだ TypeScript 7 に対応していないため。
 型チェックの本体は `typescript7`（TypeScript 7）なので、`npx tsc` ではなく `npm run typecheck` を使う。

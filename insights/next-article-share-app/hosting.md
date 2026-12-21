@@ -13,7 +13,7 @@
 
 ### Vercel の sin1（シンガポール）で、2026-12-16 に約 1 時間、遅延とエラーが増えた
 
-- 出典: https://www.vercel-status.com/history.atom （Vercel Status の障害の履歴、2026-12-16）
+- 出典: <https://www.vercel-status.com/history.atom> （Vercel Status の障害の履歴、2026-12-16）
 - 取った日: 2026-12-21
 - 分類: 既知の不具合（障害）
 - 要点: 2026-12-16 の 10:12〜11:09 UTC（日本時間 19:12〜20:09）に、sin1 のリージョンへの通信で遅延とエラーの割合が上がった。12:07 UTC に解決。12 月はほかに、通知・MFA の設定の障害（12-15、約 2.2 時間）と、ドメインの購入の障害（12-01）があったが、アプリの動作には関係しない
@@ -22,7 +22,7 @@
 
 ### Neon の Free プランは 5 分使わないと止まり、プロジェクトごとの月 100 CU 時間を使い切ると止まる
 
-- 出典: https://neon.com/docs/introduction/scale-to-zero （Neon のドキュメント、2026-12-19 更新）、https://neon.com/docs/introduction/free-plan （同、2026-12-19 更新）
+- 出典: <https://neon.com/docs/introduction/scale-to-zero> （Neon のドキュメント、2026-12-19 更新）、<https://neon.com/docs/introduction/free-plan> （同、2026-12-19 更新）
 - 取った日: 2026-12-21
 - 分類: ドキュメント
 - 要点: 使われない状態が 5 分続くと、コンピュートが自動で止まる（scale to zero）。次のクエリで「数百ミリ秒で」動き出す。Free プランではこの設定を変えられない。Free プランのコンピュートは**プロジェクトごとに**月 100 CU 時間で、使い切るとそのプロジェクトのコンピュートが次の請求期間まで止まり、接続が `SQLSTATE 53000` で失敗する。ストレージはプロジェクトごとに 1 GB
@@ -33,7 +33,7 @@
 
 ### Vercel の Hobby プランの関数は最大 300 秒・メモリ 2 GB
 
-- 出典: https://vercel.com/docs/functions/limitations （Vercel のドキュメント、2026-12-11 更新）
+- 出典: <https://vercel.com/docs/functions/limitations> （Vercel のドキュメント、2026-12-11 更新）
 - 取った日: 2026-12-21
 - 分類: ドキュメント
 - 要点: Hobby プランの関数の実行時間は既定も最大も 300 秒。メモリは最大 2 GB（既定 2 GB・1 vCPU）。新しいプロジェクトでは Fluid compute が既定で有効。コールドスタートについての節は無い
@@ -42,7 +42,7 @@
 
 ### Cloud Run のコールドスタートの対策は、最小インスタンス数と起動時の CPU ブースト
 
-- 出典: https://docs.cloud.google.com/run/docs/configuring/cpu （Google Cloud のドキュメント。検索結果の要約のみで本文は未読）、https://cloud.google.com/blog/products/serverless/cloud-run-adds-min-instances-feature-for-latency-sensitive-apps （Google Cloud のブログ。同じく未読）
+- 出典: <https://docs.cloud.google.com/run/docs/configuring/cpu> （Google Cloud のドキュメント。検索結果の要約のみで本文は未読）、<https://cloud.google.com/blog/products/serverless/cloud-run-adds-min-instances-feature-for-latency-sensitive-apps> （Google Cloud のブログ。同じく未読）
 - 取った日: 2026-12-21
 - 分類: ドキュメント
 - 要点: 最小インスタンス数を 1 以上にすると、インスタンスを待機させておけるので、0 から 1 への起動（コールドスタート）が無くなる（待機の分の費用がかかる）。起動時の CPU ブーストは、起動中と起動後 10 秒の間だけ CPU を増やし、起動を速くする

@@ -11,7 +11,7 @@ Next.js のアプリのテストの書き方・事例の資料。書式は [insi
 
 ### Next.js: async の Server Components は単体テストのツールが対応しきれていないので、E2E で確かめる
 
-- 出典: https://nextjs.org/docs/app/guides/testing （Next.js のドキュメント、2026-02-03 更新）、https://nextjs.org/docs/app/guides/testing/jest （同、2026-08-25 更新）
+- 出典: <https://nextjs.org/docs/app/guides/testing> （Next.js のドキュメント、2026-02-03 更新）、<https://nextjs.org/docs/app/guides/testing/jest> （同、2026-08-25 更新）
 - 取った日: 2026-12-21
 - 分類: ドキュメント
 - 要点: テストの種類として単体・コンポーネント・結合・E2E・スナップショットを挙げ、ツールは Cypress・Playwright（E2E）、Vitest・Jest（単体）を紹介している。async の Server Components は React で新しく、Jest は対応していない。同期の Server・Client Components は単体テストできるが、async のものは E2E で確かめるよう勧めている
@@ -20,7 +20,7 @@ Next.js のアプリのテストの書き方・事例の資料。書式は [insi
 
 ### Next.js: Playwright は本番ビルドに向けて流すのを勧めている
 
-- 出典: https://nextjs.org/docs/app/guides/testing/playwright （Next.js のドキュメント、2026-12-02 更新）
+- 出典: <https://nextjs.org/docs/app/guides/testing/playwright> （Next.js のドキュメント、2026-12-02 更新）
 - 取った日: 2026-12-21
 - 分類: ドキュメント
 - 要点: 実際の動きに近づけるため、`npm run build` と `npm run start` の本番ビルドに向けてテストを流すよう勧めている（`webServer` で開発サーバーを立てる方法も書いてある）。実験的な機能として、画面の移動をテストする `@next/playwright` の `instant()` と、本番ビルドでテスト用の API を出す `experimental.exposeTestingApiInProductionBuild` がある。後者は専用のテストサーバーでだけ有効にし、利用者が使う本番のデプロイでは無効のままにするよう注意書きがある
@@ -29,7 +29,7 @@ Next.js のアプリのテストの書き方・事例の資料。書式は [insi
 
 ### Playwright: サーバー側の状態を変えるテストは、ワーカーごとに別のアカウントを使う
 
-- 出典: https://playwright.dev/docs/auth （Playwright のドキュメント。ページに日付の記載なし）
+- 出典: <https://playwright.dev/docs/auth> （Playwright のドキュメント。ページに日付の記載なし）
 - 取った日: 2026-12-21
 - 分類: ドキュメント
 - 要点: ログインの状態を `storageState` に保存し、setup のプロジェクトで 1 回だけログインして使い回すのが基本。ただし、サーバー側の状態を変えるテストでは、テストどうしがぶつからないよう、並列のワーカーごとに別のアカウントを使う（`testInfo.parallelIndex` で分ける）。状態のファイルには Cookie などが入るので、`.gitignore` に入れる
@@ -38,7 +38,7 @@ Next.js のアプリのテストの書き方・事例の資料。書式は [insi
 
 ### Next.js: Playwright の実験的なテストモードで、サーバー側の fetch をモックできる
 
-- 出典: https://github.com/vercel/next.js/tree/canary/packages/next/src/experimental/testmode/playwright （Next.js のリポジトリの README。日付の記載なし）
+- 出典: <https://github.com/vercel/next.js/tree/canary/packages/next/src/experimental/testmode/playwright> （Next.js のリポジトリの README。日付の記載なし）
 - 取った日: 2026-12-21
 - 分類: ドキュメント
 - 要点: `next.config` に `experimental: { testProxy: true }` を入れ、`next/experimental/testmode/playwright` の `defineConfig` を使うと、テストの中で `next.onFetch()` を使って、サーバー側とクライアント側の外部への `fetch` をモックできる（MSW とも組み合わせられる）。名前のとおり実験的な機能

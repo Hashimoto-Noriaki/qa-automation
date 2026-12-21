@@ -23,7 +23,7 @@
 
 ### Auth.js: OAuth の state・nonce・PKCE の Cookie がプロバイダーに結び付いていない（GHSA-x445-f3h2-j279）
 
-- 出典: https://github.com/advisories/GHSA-x445-f3h2-j279 （GitHub Advisory Database、CVE-2026-73419、2026-07-23）
+- 出典: <https://github.com/advisories/GHSA-x445-f3h2-j279> （GitHub Advisory Database、CVE-2026-73419、2026-07-23）
 - 取った日: 2026-12-21
 - 分類: 勧告
 - 重大度: 中
@@ -34,7 +34,7 @@
 
 ### Auth.js: 設定のエラーで auth オブジェクトがエラーで埋まり、存在だけを見る認可が素通りになる（GHSA-8fpg-xm3f-6cx3）
 
-- 出典: https://github.com/advisories/GHSA-8fpg-xm3f-6cx3 （GitHub Advisory Database、CVE-2026-73421、2026-07-23）
+- 出典: <https://github.com/advisories/GHSA-8fpg-xm3f-6cx3> （GitHub Advisory Database、CVE-2026-73421、2026-07-23）
 - 取った日: 2026-12-21
 - 分類: 勧告
 - 重大度: 重大
@@ -45,7 +45,7 @@
 
 ### Auth.js: メールの正規化が Unicode の正規化の前に確かめるため、似た文字の @ で別の宛先に送られる（GHSA-7rqj-j65f-68wh）
 
-- 出典: https://github.com/advisories/GHSA-7rqj-j65f-68wh （GitHub Advisory Database、CVE-2026-73420、2026-07-23）
+- 出典: <https://github.com/advisories/GHSA-7rqj-j65f-68wh> （GitHub Advisory Database、CVE-2026-73420、2026-07-23）
 - 取った日: 2026-12-21
 - 分類: 勧告
 - 重大度: 重大
@@ -56,7 +56,7 @@
 
 ### Auth.js: 壊れた Bearer の Authorization ヘッダーで getToken() が例外を投げる（GHSA-xmf8-cvqr-rfgj）
 
-- 出典: https://github.com/advisories/GHSA-xmf8-cvqr-rfgj （GitHub Advisory Database、CVE-2026-73418、2026-07-23）
+- 出典: <https://github.com/advisories/GHSA-xmf8-cvqr-rfgj> （GitHub Advisory Database、CVE-2026-73418、2026-07-23）
 - 取った日: 2026-12-21
 - 分類: 勧告
 - 重大度: 高
@@ -67,7 +67,7 @@
 
 ### Zod: 大きな配列を検証するとメモリを使い切る（GHSA-mrhx-c7xc-m3w5）
 
-- 出典: https://github.com/advisories/GHSA-mrhx-c7xc-m3w5 （GitHub Advisory Database、CVE-2023-54404、2026-10-01）
+- 出典: <https://github.com/advisories/GHSA-mrhx-c7xc-m3w5> （GitHub Advisory Database、CVE-2023-54404、2026-10-01）
 - 取った日: 2026-12-21
 - 分類: 勧告
 - 重大度: 高
