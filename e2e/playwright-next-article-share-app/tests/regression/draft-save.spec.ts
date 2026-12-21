@@ -18,7 +18,11 @@ test('[DRF-001] 下書きを保存できる', async ({ loggedInPage: page }) => 
   await test.step('開くと保存した内容が入っている', async () => {
     await openDraftFromList(page, draft.title);
     await expect(page.getByPlaceholder('タイトルを入力してください')).toHaveValue(draft.title);
-    await expect(page.getByPlaceholder('タグを入力してください。スペース区切りで5つまで入力できます。')).toHaveValue(draft.tags);
-    await expect(page.getByPlaceholder('エンジニアに関わる知識をMarkdown記法で書いて共有しよう')).toHaveValue(draft.body);
+    await expect(page.getByPlaceholder('タグを入力してください。スペース区切りで5つまで入力できます。')).toHaveValue(
+      draft.tags,
+    );
+    await expect(page.getByPlaceholder('エンジニアに関わる知識をMarkdown記法で書いて共有しよう')).toHaveValue(
+      draft.body,
+    );
   });
 });

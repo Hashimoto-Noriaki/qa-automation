@@ -8,12 +8,8 @@ import { TestArticle } from './article';
 export async function saveDraft(page: Page, draft: TestArticle): Promise<string> {
   await page.goto('/articles/new');
   await page.getByPlaceholder('タイトルを入力してください').fill(draft.title);
-  await page
-    .getByPlaceholder('タグを入力してください。スペース区切りで5つまで入力できます。')
-    .fill(draft.tags);
-  await page
-    .getByPlaceholder('エンジニアに関わる知識をMarkdown記法で書いて共有しよう')
-    .fill(draft.body);
+  await page.getByPlaceholder('タグを入力してください。スペース区切りで5つまで入力できます。').fill(draft.tags);
+  await page.getByPlaceholder('エンジニアに関わる知識をMarkdown記法で書いて共有しよう').fill(draft.body);
   await page.locator('button').filter({ hasText: '下書き保存' }).click();
   await page.waitForURL(/\/drafts$/);
 
@@ -40,6 +36,8 @@ export function draftCard(page: Page, title: string) {
 /** 下書き一覧から、タイトルの下書きの「編集する」で編集画面へ移動する */
 export async function openDraftFromList(page: Page, title: string) {
   await page.goto('/drafts');
-  await draftCard(page, title).getByRole('button', { name: /編集する/ }).click();
+  await draftCard(page, title)
+    .getByRole('button', { name: /編集する/ })
+    .click();
   await page.waitForURL(/\/drafts\/[^/]+\/edit$/);
 }

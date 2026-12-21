@@ -3,7 +3,13 @@ import { config, envName, WRITABLE_HOSTS } from '../explore.config';
 import { Account, createAccount, login, signup, withdraw } from '../src/auth';
 import { crawl, CrawlResult } from '../src/crawler';
 import { Guard } from '../src/guard';
-import { buildPermissionTable, comparePermissions, loadPermissionBaseline, renderPermissions, savePermissions } from '../src/permissions';
+import {
+  buildPermissionTable,
+  comparePermissions,
+  loadPermissionBaseline,
+  renderPermissions,
+  savePermissions,
+} from '../src/permissions';
 import { compare, highCount, loadBaseline, loadResult, renderMarkdown, saveResult, toBaseline } from '../src/report';
 
 /**
@@ -19,11 +25,22 @@ const runId = process.env.EXPLORE_RUN_ID!;
 
 function newGuard(baseURL: string) {
   const host = new URL(baseURL).hostname;
-  return new Guard({ allowedHosts: [host, ...config.extraAllowedHosts], dangerousGetPaths: config.dangerousGetPaths, throttle: config.throttle });
+  return new Guard({
+    allowedHosts: [host, ...config.extraAllowedHosts],
+    dangerousGetPaths: config.dangerousGetPaths,
+    throttle: config.throttle,
+  });
 }
 
 /** ログイン（account があれば）→ 巡回 → 保存・前回比較。高の件数を返す */
-async function crawlRole(context: BrowserContext, guard: Guard, baseURL: string, role: string, startPaths: string[], account: Account | null) {
+async function crawlRole(
+  context: BrowserContext,
+  guard: Guard,
+  baseURL: string,
+  role: string,
+  startPaths: string[],
+  account: Account | null,
+) {
   if (account) {
     const page = await context.newPage();
     await guard.withWrites(() => login(page, account));
@@ -40,7 +57,11 @@ async function crawlRole(context: BrowserContext, guard: Guard, baseURL: string,
   return result;
 }
 
-async function permissionTable(browser: Browser, baseURL: string, user: { context: BrowserContext; guard: Guard; crawl: CrawlResult }) {
+async function permissionTable(
+  browser: Browser,
+  baseURL: string,
+  user: { context: BrowserContext; guard: Guard; crawl: CrawlResult },
+) {
   const env = envName(baseURL);
   const anonGuard = newGuard(baseURL);
   const anonContext = await anonGuard.newContext(browser, { baseURL });
@@ -57,7 +78,7 @@ async function permissionTable(browser: Browser, baseURL: string, user: { contex
     const markdown = renderPermissions(table, changes, env);
     savePermissions(env, runId, table, markdown);
     await test.info().attach('permissions.md', { body: markdown, contentType: 'text/markdown' });
-    expect.soft(table.candidates.length, `権限漏れの候補があります（results/${env}/latest/permissions.md）`).toBe(0);
+    expect.soft(table.candidates, `権限漏れの候補があります（results/${env}/latest/permissions.md）`).toHaveLength(0);
   } finally {
     await anonContext.close();
   }
@@ -80,9 +101,14 @@ test('ログインして巡回し、権限の表を作る', async ({ browser, ba
   // 使い捨てユーザーは書き込み許可ホストでだけ作る。本番などでは渡された既存のアカウントでログインだけする
   const temporary = WRITABLE_HOSTS.includes(host);
   if (!temporary) {
-    test.skip(!process.env.EXPLORE_EMAIL || !process.env.EXPLORE_PASSWORD, `${host} は書き込み許可ホストではないため、EXPLORE_EMAIL / EXPLORE_PASSWORD が必要`);
+    test.skip(
+      !process.env.EXPLORE_EMAIL || !process.env.EXPLORE_PASSWORD,
+      `${host} は書き込み許可ホストではないため、EXPLORE_EMAIL / EXPLORE_PASSWORD が必要`,
+    );
   }
-  const account: Account = temporary ? createAccount() : { email: process.env.EXPLORE_EMAIL!, password: process.env.EXPLORE_PASSWORD! };
+  const account: Account = temporary
+    ? createAccount()
+    : { email: process.env.EXPLORE_EMAIL!, password: process.env.EXPLORE_PASSWORD! };
 
   // 登録も try の中に入れる。登録は届いたのに画面の遷移を待ちきれなかった場合も、finally で退会させる
   let failed = true;
@@ -105,7 +131,8 @@ test('ログインして巡回し、権限の表を作る', async ({ browser, ba
         const message = `使い捨てユーザーの退会に失敗しました。ステージングに残っている可能性があります（${account.email}）: ${e instanceof Error ? e.message : String(e)}`;
         // 本体がもう失敗しているなら、元のエラーを隠さないようにログだけ出す。本体が通っていれば失敗にする
         if (failed) console.error(message);
-        else throw new Error(message);
+        // eslint-disable-next-line no-unsafe-finally -- 本体が通ったときだけ投げるので、元のエラーは隠れない（上の説明）
+        else throw new Error(message, { cause: e });
       }
     }
   }

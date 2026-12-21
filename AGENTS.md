@@ -21,7 +21,7 @@
   - `poc/mobile-e2e-dev/poc-plan.md` — [e2e](https://e2e.com/) で Android / iOS のアプリを試す PoC。題材は同じ公式 LINE で、着手の条件と安全のルールは Maestro の PoC を引き継ぐ。AI で操作すると画面がモデルの提供元に送られるので、テスト用の端末・アカウントに限る。
   - `poc/targets/`, `poc/tools/` は clone した外部コードの置き場で git 管理外。リポジトリに取り込まない。
 
-lint・ビルドのスクリプトは無い。`playwright-next-article-share-app` には型チェックなどの静的チェック `scripts/check.sh` と、環境を指定して実行する `scripts/run.sh` がある。
+ビルドのスクリプトは無い。Playwright の 2 つのプロジェクト（`e2e/playwright-next-article-share-app`・`exploratory/next-article-share-app`）には ESLint（`npm run lint`）・Prettier（`npm run format` / `format:check`）・型チェック（`npm run typecheck`）がある。設定はルートの `lint/eslint.base.mjs`（ESLint のルール）と `.prettierrc.json` に共通で置き、プロジェクトごとに書き写さない。Markdown は Prettier で整形しない。わざと利用者にできない操作（`evaluate`・`route` など）を使うときは `// eslint-disable-next-line <ルール> -- 理由` で行ごとに無効にする。`typescript` は typescript-eslint のために TypeScript 6 の互換パッケージを指しているので、型チェックに `npx tsc` を使わない。`playwright-next-article-share-app` には、型チェック・ESLint・Prettier などをまとめた静的チェック `scripts/check.sh` と、環境を指定して実行する `scripts/run.sh` がある。
 
 ## コマンド
 
@@ -35,6 +35,9 @@ npm run test:ui                                  # UI モード
 npm run report                                   # 直近の HTML レポート
 npm run test:smoke                               # @smoke のみ（next-article-share-app のみ）
 ./scripts/check.sh                               # 静的チェック（next-article-share-app のみ）
+npm run lint                                     # ESLint（Playwright の 2 つのプロジェクト）
+npm run format                                   # Prettier で整形（format:check は確かめるだけ）
+npm run typecheck                                # 型チェック（npx tsc は使わない）
 ./scripts/run.sh <local|stg|prod>                # 環境を指定して実行（next-article-share-app のみ。prod は @smoke のみ）
 
 npx playwright test tests/smoke/auth.spec.ts     # ファイル指定

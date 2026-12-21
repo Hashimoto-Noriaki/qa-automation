@@ -121,6 +121,8 @@ test('記事を作成できる', async ({ loggedInPage: page }) => {
 | --- | --- |
 | `./scripts/run.sh <local\|stg\|prod>` | 環境を指定して実行（[環境ごとの実行](#環境ごとの実行)） |
 | `./scripts/check.sh`（`npm run check`） | テストを流す前の静的チェック（下記） |
+| `npm run lint` / `npm run typecheck` | ESLint / 型チェックだけ（どちらも check.sh に入っている） |
+| `npm run format` / `npm run format:check` | Prettier で整形する / 整形済みかを確かめる |
 | `npm test` | 全テストをヘッドレスで実行 |
 | `npm run test:smoke` | `@smoke` タグのテストだけ実行（本番向け） |
 | `npm run test:ui` | UI モードで起動（テストの選択・デバッグ） |
@@ -136,10 +138,20 @@ test('記事を作成できる', async ({ loggedInPage: page }) => {
 
 | # | チェック | 結果 |
 | --- | --- | --- |
-| 1 | 型チェック（`tsc --noEmit`） | 型エラーがあればエラー |
-| 2 | `.only` の残り（`test.describe.serial.only` なども含む。Playwright の `--forbid-only` で判定） | 残っていればエラー |
-| 3 | `@smoke` のテストが書き込み系の fixture を使っていないか。`tests/smoke/` のファイルと `@smoke` タグの付いたテストのファイルから相対 import（`require`・helper 経由も含む）をたどり、`fixtures/` か `.extend` にたどり着いたらエラー | 使っていればエラー（smoke は本番で流すため） |
-| 4 | テスト名が `[ケースID]` で始まっているか | ID が無ければ警告（ID 未採番のテストがあるため、今はエラーにしない） |
+| 1 | 型チェック（TypeScript 7 の `tsc --noEmit`。`npm run typecheck`） | 型エラーがあればエラー |
+| 2 | ESLint（`npm run lint`）。`await` の付け忘れ・浮いた Promise・固定待ち・`skip` の残り（条件つきの skip はよい）・`networkidle`、利用者にできない操作（`force: true`・`evaluate`・`dispatchEvent`・`addInitScript`・`route`） | 指摘があればエラー（警告も 0 件にする） |
+| 3 | 書き方（Prettier。`npm run format:check`） | 整形されていなければエラー（`npm run format` で直す） |
+| 4 | `.only` の残り（`test.describe.serial.only` なども含む。Playwright の `--forbid-only` で判定） | 残っていればエラー |
+| 5 | `@smoke` のテストが書き込み系の fixture を使っていないか。`tests/smoke/` のファイルと `@smoke` タグの付いたテストのファイルから相対 import（`require`・helper 経由も含む）をたどり、`fixtures/` か `.extend` にたどり着いたらエラー | 使っていればエラー（smoke は本番で流すため） |
+| 6 | テスト名が `[ケースID]` で始まっているか | ID が無ければ警告（ID 未採番のテストがあるため、今はエラーにしない） |
+
+ESLint と Prettier の設定はリポジトリのルートに置き、exploratory と共通にしている（ルールは `lint/eslint.base.mjs`、書き方は `.prettierrc.json`）。
+わざと利用者にできない操作を使うとき（画面の状態を読むだけ、書き込みを止める安全装置など）は、
+`// eslint-disable-next-line <ルール> -- 理由` で行ごとに無効にする。要らなくなった無効化はエラーになる（理由が書いてあるかは機械では見ていないので、レビューで見る）。
+
+`typescript` は TypeScript 6 の互換パッケージ（`@typescript/typescript6`）を指している。typescript-eslint がまだ TypeScript 7 に対応していないため。
+型チェックの本体は `typescript7`（TypeScript 7）なので、`npx tsc` ではなく `npm run typecheck` を使う。
+typescript-eslint が TypeScript 7 に対応したら、`typescript` を 7 に戻して `typescript7` を消す。
 
 エラーが 1 件でもあれば終了コード 1 で終わる。テスト一覧が取れない（構文エラーなど）ときは、Playwright のエラーを表示してエラーにする。
 
@@ -150,12 +162,13 @@ playwright-next-article-share-app/
   playwright.config.ts   # baseURL・タイムアウト・ブラウザ・レポーター設定
   environments.json      # local / stg の URL（本番は書かない）
   tsconfig.json          # 型チェック（check.sh）用の設定
+  eslint.config.mjs      # ESLint（ルールはルートの lint/eslint.base.mjs）
   .env.example           # 環境変数のサンプル（playwright は自動で読み込まない。scripts/run.sh は読み込む）
   docs/                  # setup.md・runbook.md
   scripts/
     run.sh               # 環境を指定してテストを実行
-    check.sh             # 静的チェック（型・.only・smoke の書き込み・ケース ID）
-    lib/inspect-tests.js # check.sh の 3・4 の判定
+    check.sh             # 静的チェック（型・ESLint・Prettier・.only・smoke の書き込み・ケース ID）
+    lib/inspect-tests.js # check.sh の 5・6 の判定
   reports/               # json の結果（git 管理外。dashboards/ のスクリプトが読む）
   fixtures/              # テストデータの用意と後片付け（testUser・loggedInPage）
   helpers/               # 画面操作の関数（認証・記事・下書き・コメント）

@@ -17,7 +17,10 @@ function password(): string {
 }
 
 export function createAccount(): Account {
-  return { email: `e2e-explore-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`, password: password() };
+  return {
+    email: `e2e-explore-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`,
+    password: password(),
+  };
 }
 
 export async function login(page: Page, account: Account) {
@@ -59,7 +62,10 @@ export async function withdraw(browser: Browser, baseURL: string, account: Accou
     await page.locator('button[type="submit"]').filter({ hasText: 'ログイン' }).click();
     const result = await Promise.race([
       page.waitForURL((url) => url.pathname !== '/login', { timeout: 30_000 }).then(() => 'loggedIn' as const),
-      page.getByText('メールアドレスまたはパスワードが間違っています').waitFor({ timeout: 30_000 }).then(() => 'rejected' as const),
+      page
+        .getByText('メールアドレスまたはパスワードが間違っています')
+        .waitFor({ timeout: 30_000 })
+        .then(() => 'rejected' as const),
     ]).catch(() => 'unknown' as const);
     if (result === 'rejected') return false;
     if (result === 'unknown') throw new Error(`退会のためのログインの結果を判定できませんでした（${account.email}）`);

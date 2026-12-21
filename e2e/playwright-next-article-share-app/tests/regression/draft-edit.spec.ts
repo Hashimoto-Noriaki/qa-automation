@@ -28,6 +28,8 @@ test('[DRF-003] 下書きを編集して保存できる', async ({ loggedInPage:
   await test.step('開くと変更後の内容が入っている', async () => {
     await openDraftFromList(page, editedTitle);
     await expect(page.getByPlaceholder('タイトルを入力してください')).toHaveValue(editedTitle);
-    await expect(page.getByPlaceholder('エンジニアに関わる知識をMarkdown記法で書いて共有しよう')).toHaveValue(editedBody);
+    await expect(page.getByPlaceholder('エンジニアに関わる知識をMarkdown記法で書いて共有しよう')).toHaveValue(
+      editedBody,
+    );
   });
 });

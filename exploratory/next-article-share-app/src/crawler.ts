@@ -40,7 +40,8 @@ export interface Edge {
 export interface ButtonRecord {
   template: string;
   label: string;
-  result: 'navigated' | 'no-navigation' | 'dialog' | 'skipped-danger' | 'skipped-submit' | 'skipped-unlabeled' | 'error';
+  result:
+    'navigated' | 'no-navigation' | 'dialog' | 'skipped-danger' | 'skipped-submit' | 'skipped-unlabeled' | 'error';
 }
 
 export interface CrawlResult {
@@ -78,7 +79,10 @@ export function templateOf(rawUrl: string | URL): string {
     /^\d+$/.test(s) ||
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s) ||
     (/^[A-Za-z0-9_-]{20,}$/.test(s) && /\d/.test(s));
-  const path = url.pathname.split('/').map((s) => (isId(s) ? ':id' : s)).join('/');
+  const path = url.pathname
+    .split('/')
+    .map((s) => (isId(s) ? ':id' : s))
+    .join('/');
   return path === '' ? '/' : path;
 }
 
@@ -156,14 +160,20 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
     if (!/Failed to fetch|NetworkError|Load failed|ERR_BLOCKED_BY_CLIENT/i.test(message)) return false;
     const now = Date.now();
     const hit = guard.blocked.find(
-      (b) => !explained.has(b) && (b.resourceType === 'fetch' || b.resourceType === 'xhr') && now - b.at <= GUARD_WINDOW_MS,
+      (b) =>
+        !explained.has(b) && (b.resourceType === 'fetch' || b.resourceType === 'xhr') && now - b.at <= GUARD_WINDOW_MS,
     );
     if (!hit) return false;
     explained.add(hit);
     return true;
   };
   page.on('pageerror', (e) => {
-    addFinding({ severity: 'high', kind: 'js-exception', message: e.message.slice(0, 300), guardCaused: causedByGuard(e.message) });
+    addFinding({
+      severity: 'high',
+      kind: 'js-exception',
+      message: e.message.slice(0, 300),
+      guardCaused: causedByGuard(e.message),
+    });
   });
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
@@ -190,7 +200,12 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
     const err = req.failure()?.errorText ?? '';
     // BLOCKED_BY_CLIENT は安全装置、ABORTED は遷移で取り消された先読みなので数えない
     if (/ERR_BLOCKED_BY_CLIENT|ERR_ABORTED/.test(err)) return;
-    addFinding({ severity: 'medium', kind: 'request-failed', message: `${err} ${req.method()} ${req.url()}`.slice(0, 300), guardCaused: false });
+    addFinding({
+      severity: 'medium',
+      kind: 'request-failed',
+      message: `${err} ${req.method()} ${req.url()}`.slice(0, 300),
+      guardCaused: false,
+    });
   });
 
   const settle = async (ms = 5_000) => {
@@ -203,7 +218,12 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
   };
 
   const inspectContent = async (when: string) => {
-    const text = (await page.locator('body').innerText({ timeout: 5_000 }).catch(() => '')).trim();
+    const text = (
+      await page
+        .locator('body')
+        .innerText({ timeout: 5_000 })
+        .catch(() => '')
+    ).trim();
     if (!text) {
       addFinding({ severity: 'high', kind: 'blank', message: `真っ白な画面（${when}）`, guardCaused: false });
       return;
@@ -212,12 +232,23 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
     const { headings } = await readSignals(page);
     for (const re of cfg.errorTextPatterns) {
       const m = headings.match(re);
-      if (m) addFinding({ severity: 'high', kind: 'error-text', message: `エラー文言「${m[0].trim()}」（${when}）`, guardCaused: false });
+      if (m)
+        addFinding({
+          severity: 'high',
+          kind: 'error-text',
+          message: `エラー文言「${m[0].trim()}」（${when}）`,
+          guardCaused: false,
+        });
     }
     if (await isLoading()) {
       await page.waitForTimeout(cfg.loadingWaitMs);
       if (await isLoading()) {
-        addFinding({ severity: 'medium', kind: 'loading-stuck', message: `${cfg.loadingWaitMs}ms 後も読み込み中の表示（${when}）`, guardCaused: false });
+        addFinding({
+          severity: 'medium',
+          kind: 'loading-stuck',
+          message: `${cfg.loadingWaitMs}ms 後も読み込み中の表示（${when}）`,
+          guardCaused: false,
+        });
       }
     }
   };
@@ -229,7 +260,10 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
 
   const collectLinks = async (t: string) => {
     const links = await page.$$eval('a[href]', (as) =>
-      as.map((a) => ({ href: (a as HTMLAnchorElement).href, text: (a.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40) })),
+      as.map((a) => ({
+        href: (a as HTMLAnchorElement).href,
+        text: (a.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40),
+      })),
     );
     for (const { href, text } of links) {
       let u: URL;
@@ -256,8 +290,13 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
         const type = (e.getAttribute('type') ?? '').toLowerCase();
         return {
           index,
-          label: (e.getAttribute('aria-label') || e.textContent || e.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 40),
-          isSubmit: type === 'submit' || (e.tagName === 'BUTTON' && !!e.closest('form') && type !== 'button' && type !== 'reset'),
+          label: (e.getAttribute('aria-label') || e.textContent || e.getAttribute('title') || '')
+            .trim()
+            .replace(/\s+/g, ' ')
+            .slice(0, 40),
+          isSubmit:
+            type === 'submit' ||
+            (e.tagName === 'BUTTON' && !!e.closest('form') && type !== 'button' && type !== 'reset'),
           isLink: e.tagName === 'A' && e.hasAttribute('href'),
           inChrome: !!e.closest('header, nav, footer, [role="banner"], [role="navigation"]'),
           visible: e.getClientRects().length > 0,
@@ -315,7 +354,11 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
           addEdge(t, templateOf(after), 'button', info.label);
           continue;
         }
-        const dialogOpen = await page.locator('[role="dialog"], dialog[open]').first().isVisible().catch(() => false);
+        const dialogOpen = await page
+          .locator('[role="dialog"], dialog[open]')
+          .first()
+          .isVisible()
+          .catch(() => false);
         buttons.push({ template: t, label: info.label, result: dialogOpen ? 'dialog' : 'no-navigation' });
         await inspectContent(`「${info.label}」を押した後`);
         if (dialogOpen) {
@@ -341,7 +384,12 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
     } catch (e) {
       const msg = e instanceof Error ? e.message.split('\n')[0] : String(e);
       const hang = /Timeout/i.test(msg);
-      addFinding({ severity: 'high', kind: hang ? 'hang' : 'navigation-error', message: hang ? `${cfg.hangMs}ms で表示が終わらない` : msg, guardCaused: /ERR_BLOCKED_BY_CLIENT/.test(msg) });
+      addFinding({
+        severity: 'high',
+        kind: hang ? 'hang' : 'navigation-error',
+        message: hang ? `${cfg.hangMs}ms で表示が終わらない` : msg,
+        guardCaused: /ERR_BLOCKED_BY_CLIENT/.test(msg),
+      });
       return;
     }
     // 表示にかかった時間は load まで。networkidle の待ち（常時通信する画面では最大 5 秒）は含めない
@@ -350,7 +398,8 @@ export async function crawl(context: BrowserContext, guard: Guard, opts: CrawlOp
     s.status = response?.status();
     s.finalUrl = page.url();
     s.title = await page.title().catch(() => '');
-    if (s.loadMs > cfg.slowMs) addFinding({ severity: 'low', kind: 'slow', message: `表示に ${cfg.slowMs}ms 以上かかった`, guardCaused: false });
+    if (s.loadMs > cfg.slowMs)
+      addFinding({ severity: 'low', kind: 'slow', message: `表示に ${cfg.slowMs}ms 以上かかった`, guardCaused: false });
 
     const finalT = templateOf(page.url());
     await inspectContent('表示直後');

@@ -39,6 +39,7 @@ test('[DRF-006] 下書きは他のユーザーから見えない', async ({ logg
 
   await test.step('B の下書き一覧に出ない', async () => {
     await page.goto('/drafts');
+    // eslint-disable-next-line playwright/no-networkidle -- 「出ない」ことを確かめるため、描画の終わりを待つ目印が画面に無い。置き換えは #109 の後で検討
     await page.waitForLoadState('networkidle');
     await expect.soft(title, '/drafts').toHaveCount(0);
   });
@@ -52,11 +53,14 @@ test('[DRF-006] 下書きは他のユーザーから見えない', async ({ logg
     await test.step(`${path} を開いても内容が出ない`, async () => {
       await page.goto(path);
       // 画面の描画（クライアント側のフォームを含む）を待ってから判定する
+      // eslint-disable-next-line playwright/no-networkidle -- 上と同じ
       await page.waitForLoadState('networkidle');
       await expect.soft(title, path).toHaveCount(0);
       // 編集フォームは入力欄の value に入るので getByText では拾えない。入力欄があるときだけ中身を確かめる
       const titleInput = page.getByPlaceholder('タイトルを入力してください');
+      // eslint-disable-next-line playwright/no-conditional-in-test -- 開く URL によって編集フォームがあったりなかったりする（上の説明）
       if (await titleInput.count()) {
+        // eslint-disable-next-line playwright/no-conditional-expect -- 上と同じ
         await expect.soft(titleInput, `${path} のタイトル入力欄`).not.toHaveValue(draft.title);
       }
     });

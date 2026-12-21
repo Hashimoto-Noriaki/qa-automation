@@ -35,6 +35,7 @@ test('[ART-012] 記事本文に書いた HTML のタグは、文字として表�
   await test.step('タグがスクリプトとして動かない', async () => {
     // img の onerror は画像の読み込み失敗後に動く。タグが文字になっていれば読み込み自体が起きず待つ対象が無いため、
     // 通信の静まりは待たず（networkidle は非推奨で、Vercel では解析などの通信で不安定になりうる）、固定で少し待つ
+    // eslint-disable-next-line playwright/no-wait-for-timeout -- 待つ対象が無いことを確かめるため（上の説明）
     await page.waitForTimeout(1000);
     expect(executed).toEqual([]);
   });
@@ -43,6 +44,7 @@ test('[ART-012] 記事本文に書いた HTML のタグは、文字として表�
     // タグが文字として出るか取り除かれていれば、目印入りの script 要素やイベント属性は DOM に無い
     // Next.js がページのデータを埋め込む script（self.__next_f.push(...)）には、本文がエスケープされた文字列として入る。
     // これはデータで実行されないため数えない
+    // eslint-disable-next-line no-restricted-syntax -- script 要素を数えるだけ（DOM を書き換えない）。script は画面に出ないため
     const scripts = await page.evaluate(
       (m) =>
         [...document.querySelectorAll('script')].filter(

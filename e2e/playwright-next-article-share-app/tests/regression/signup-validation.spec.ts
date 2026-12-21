@@ -5,7 +5,11 @@ import { createPassword, logout, submitSignup, tryLogin } from '../../helpers/au
 // 書き込み許可ホストに限定する testUser の fixture を使う。
 // testUser 以外の認証情報で送るときは、送信前に cleanupAlso に登録して後片付けの対象にする
 
-test('[AUTH-005] 新規登録の入力チェックでエラーが表示される（空欄・パスワードの文字数）', async ({ page, testUser, cleanupAlso }) => {
+test('[AUTH-005] 新規登録の入力チェックでエラーが表示される（空欄・パスワードの文字数）', async ({
+  page,
+  testUser,
+  cleanupAlso,
+}) => {
   await test.step('必須項目が空欄だと各項目にエラーが表示される', async () => {
     await submitSignup(page, { name: '', email: '', password: '' });
     await expect(page.getByText('名前を入力してください')).toBeVisible();
@@ -32,6 +36,7 @@ test('[AUTH-005] 新規登録の入力チェックでエラーが表示される
 test('[AUTH-005] 新規登録の入力チェックでエラーが表示される（メール形式）', async ({ page, baseURL, testUser }) => {
   const origin = new URL(baseURL ?? 'http://localhost:3000').origin;
   const blockedPosts: string[] = [];
+  // eslint-disable-next-line no-restricted-syntax -- 応答の差し替えではなく、書き込みを止める安全装置（上の説明）
   await page.route(
     (url) => url.origin === origin,
     (route) => {
@@ -48,6 +53,7 @@ test('[AUTH-005] 新規登録の入力チェックでエラーが表示される
   // typeMismatch はフォームに noValidate が付いても true のままなので、
   // ブラウザのチェックが効いている（noValidate でない）ことも合わせて確かめる
   await submitSignup(page, { ...testUser, email: 'e2e-not-an-email' });
+  // eslint-disable-next-line no-restricted-syntax -- ブラウザのチェックの状態を読むだけ。メッセージはブラウザの言語で変わり、画面の文言で確かめられない
   const state = await page.getByPlaceholder('メールアドレス').evaluate((el: HTMLInputElement) => ({
     typeMismatch: el.validity.typeMismatch,
     noValidate: el.form?.noValidate,
@@ -56,7 +62,11 @@ test('[AUTH-005] 新規登録の入力チェックでエラーが表示される
   expect(blockedPosts).toEqual([]);
 });
 
-test('[AUTH-006] 登録済みのメールアドレスでは新規登録できない', async ({ loggedInPage: page, testUser, cleanupAlso }) => {
+test('[AUTH-006] 登録済みのメールアドレスでは新規登録できない', async ({
+  loggedInPage: page,
+  testUser,
+  cleanupAlso,
+}) => {
   // 同じメールアドレス・別のパスワード。登録されてしまったら、このパスワードでログインできるようになる
   const duplicate = { name: 'e2e-dup', email: testUser.email, password: createPassword(12) };
   cleanupAlso(duplicate);
