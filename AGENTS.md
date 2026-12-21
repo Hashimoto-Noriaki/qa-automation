@@ -21,7 +21,7 @@
   - `poc/mobile-e2e-dev/poc-plan.md` — [e2e](https://e2e.com/) で Android / iOS のアプリを試す PoC。題材は同じ公式 LINE で、着手の条件と安全のルールは Maestro の PoC を引き継ぐ。AI で操作すると画面がモデルの提供元に送られるので、テスト用の端末・アカウントに限る。
   - `poc/targets/`, `poc/tools/` は clone した外部コードの置き場で git 管理外。リポジトリに取り込まない。
 
-ビルドのスクリプトは無い。Playwright の 2 つのプロジェクト（`e2e/playwright-next-article-share-app`・`exploratory/next-article-share-app`）には ESLint（`npm run lint`）・Prettier（`npm run format` / `format:check`）・型チェック（`npm run typecheck`）がある。設定はルートの `lint/eslint.base.mjs`（ESLint のルール）と `.prettierrc.json` に共通で置き、プロジェクトごとに書き写さない。Markdown は Prettier で整形しない。わざと利用者にできない操作（`evaluate`・`route` など）を使うときは `// eslint-disable-next-line <ルール> -- 理由` で行ごとに無効にする。`typescript` は typescript-eslint のために TypeScript 6 の互換パッケージを指しているので、型チェックに `npx tsc` を使わない。`playwright-next-article-share-app` には、型チェック・ESLint・Prettier などをまとめた静的チェック `scripts/check.sh` と、環境を指定して実行する `scripts/run.sh` がある。
+ビルドのスクリプトは無い。Playwright の 2 つのプロジェクト（`e2e/playwright-next-article-share-app`・`exploratory/next-article-share-app`）には ESLint（`npm run lint`）・Prettier（`npm run format` / `format:check`）・型チェック（`npm run typecheck`）がある。設定はルートの `lint/eslint.base.mjs`（ESLint のルール）と `.prettierrc.json` に共通で置き、プロジェクトごとに書き写さない。Markdown は Prettier で整形しない。わざと利用者にできない操作（`evaluate`・`route` など）を使うときは `// eslint-disable-next-line <ルール> -- 理由` で行ごとに無効にする。`typescript` は typescript-eslint のために TypeScript 6 の互換パッケージを指しているので、型チェックに `npx tsc` を使わない。`playwright-next-article-share-app` には、型チェック・ESLint・Prettier などをまとめた静的チェック `scripts/check.sh` と、環境を指定して実行する `scripts/run.sh` がある。Markdown は markdownlint（設定はルートの `.markdownlint-cli2.jsonc`、ローカルでは `npx markdownlint-cli2@0.25.0` をルートで実行）、シェルのスクリプトは shellcheck で見る。どちらもルートに `package.json` を置かずに動かす。PR と `master` への push では `.github/workflows/lint.yml` が、markdownlint・shellcheck・e2e の `check.sh`・exploratory の lint と `npm run selftest` をリポジトリ全体に流す（アプリにもステージングにも接続しない）。指摘は 0 件に保ち、わざとのものは設定か行ごとの無効化で理由を書いて残す。
 
 ## コマンド
 
@@ -38,6 +38,8 @@ npm run test:smoke                               # @smoke のみ（next-article-
 npm run lint                                     # ESLint（Playwright の 2 つのプロジェクト）
 npm run format                                   # Prettier で整形（format:check は確かめるだけ）
 npm run typecheck                                # 型チェック（npx tsc は使わない）
+npx markdownlint-cli2@0.25.0                     # Markdown のチェック（リポジトリのルートで。--fix で機械的に直せるものを直す）
+git ls-files '*.sh' | xargs shellcheck           # シェルのスクリプトのチェック（リポジトリのルートで）
 ./scripts/run.sh <local|stg|prod>                # 環境を指定して実行（next-article-share-app のみ。prod は @smoke のみ）
 
 npx playwright test tests/smoke/auth.spec.ts     # ファイル指定
@@ -76,7 +78,7 @@ BASE_URL=https://example.com/ npm test           # 接続先の切り替え
 - 対象外: パスワードリセット（Gmail）、画像アップロード（Cloudinary）、OAuth（GitHub / Google）。
 - タイムアウトが長いのはサーバーレス環境（Vercel / Cloud Run）のコールドスタート対策。
 
-poc-plan.md の「ディレクトリ構成（案）」は `poc/next-article-share-app/` 配下を想定しているが、実装は `e2e/playwright-next-article-share-app/` にある。実装済みなのは `@smoke` のシナリオ 1〜3（`tests/smoke/`）と、fixture を使うシナリオ 4・5（`tests/regression/`。どちらもケース ID ごとに分けた。シナリオ 4 は AUTH-004・007・008 と USR-006（`withdraw.spec.ts`）、シナリオ 5 は記事の CRUD として `article-crud.spec.ts` にある）。書き込み系テストは `fixtures/index.ts` の `test` を使う（`testUser` は後片付けで退会させ、記事も一緒に削除される）。書き込み系は許可したホスト（`WRITABLE_HOSTS`）でのみ動く。GitHub Actions はステージング向けの手動実行（`.github/workflows/e2e-next-article-share-app.yml`、`workflow_dispatch`）のみ。デプロイ後の自動起動と本番は未着手。
+poc-plan.md の「ディレクトリ構成（案）」は `poc/next-article-share-app/` 配下を想定しているが、実装は `e2e/playwright-next-article-share-app/` にある。実装済みなのは `@smoke` のシナリオ 1〜3（`tests/smoke/`）と、fixture を使うシナリオ 4・5（`tests/regression/`。どちらもケース ID ごとに分けた。シナリオ 4 は AUTH-004・007・008 と USR-006（`withdraw.spec.ts`）、シナリオ 5 は記事の CRUD として `article-crud.spec.ts` にある）。書き込み系テストは `fixtures/index.ts` の `test` を使う（`testUser` は後片付けで退会させ、記事も一緒に削除される）。書き込み系は許可したホスト（`WRITABLE_HOSTS`）でのみ動く。テストを流す GitHub Actions はステージング向けの手動実行（`.github/workflows/e2e-next-article-share-app.yml`、`workflow_dispatch`）のみ（PR では静的なチェックの `lint.yml` だけが流れる）。デプロイ後の自動起動と本番は未着手。
 
 ## セキュリティ PoC の安全境界
 
