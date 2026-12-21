@@ -1,0 +1,4 @@
+# Markdown は整形しない（日本語の改行や表が崩れやすい。markdownlint だけで見る。#109）
+*.md
+package-lock.json
+baseline/

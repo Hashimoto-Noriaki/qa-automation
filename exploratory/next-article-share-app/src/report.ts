@@ -39,7 +39,10 @@ export function toBaseline(r: CrawlResult): Baseline {
     truncated: r.truncated,
     screens: r.screens.map((s) => ({ template: s.template, visited: s.visited, status: s.status })),
     edges: r.edges.map((e) => `${e.from} -(${e.via})-> ${e.to}`).sort(),
-    findings: r.findings.filter((f) => !f.guardCaused && f.kind !== 'slow').map(findingKey).sort(),
+    findings: r.findings
+      .filter((f) => !f.guardCaused && f.kind !== 'slow')
+      .map(findingKey)
+      .sort(),
   };
 }
 
@@ -82,8 +85,22 @@ export function saveResult(env: string, runId: string, r: CrawlResult, markdown:
 export function diffFindings(diff: Diff): Finding[] {
   if (diff.unreliable) return [];
   return [
-    ...diff.lostScreens.map((t) => ({ severity: 'medium' as const, kind: 'lost-screen', template: t, url: '', message: '前回は辿り着けた画面に辿り着けない', guardCaused: false })),
-    ...diff.lostEdges.map((e) => ({ severity: 'medium' as const, kind: 'lost-transition', template: e.split(' ')[0], url: '', message: `前回あった遷移が無い: ${e}`, guardCaused: false })),
+    ...diff.lostScreens.map((t) => ({
+      severity: 'medium' as const,
+      kind: 'lost-screen',
+      template: t,
+      url: '',
+      message: '前回は辿り着けた画面に辿り着けない',
+      guardCaused: false,
+    })),
+    ...diff.lostEdges.map((e) => ({
+      severity: 'medium' as const,
+      kind: 'lost-transition',
+      template: e.split(' ')[0],
+      url: '',
+      message: `前回あった遷移が無い: ${e}`,
+      guardCaused: false,
+    })),
   ];
 }
 
@@ -94,13 +111,18 @@ export function renderMarkdown(r: CrawlResult, diff: Diff | null, env: string): 
   const count = (s: string) => real.filter((f) => f.severity === s).length;
   const visited = r.screens.filter((s) => s.visited);
   const lines: string[] = [];
-  const row = (cells: (string | number | undefined)[]) => lines.push(`| ${cells.map((c) => String(c ?? '').replace(/\|/g, '\\|')).join(' | ')} |`);
+  const row = (cells: (string | number | undefined)[]) =>
+    lines.push(`| ${cells.map((c) => String(c ?? '').replace(/\|/g, '\\|')).join(' | ')} |`);
 
   lines.push(`# 探索的テスト: ${env} / ${r.role}`, '');
   lines.push(`- 接続先: ${r.baseURL}`);
   lines.push(`- 開始: ${r.startedAt}（${Math.round(r.durationMs / 1000)} 秒）`);
-  lines.push(`- 結論: **${count('high') ? `高 ${count('high')} 件あり` : '高なし'}**（中 ${count('medium')} / 低 ${count('low')}。安全装置起因 ${byGuard.length} 件は別枠）`);
-  lines.push(`- 画面: 訪問 ${visited.length} / 発見 ${r.screens.length}${r.truncated ? '（**持ち時間・上限で打ち切り**）' : ''}`);
+  lines.push(
+    `- 結論: **${count('high') ? `高 ${count('high')} 件あり` : '高なし'}**（中 ${count('medium')} / 低 ${count('low')}。安全装置起因 ${byGuard.length} 件は別枠）`,
+  );
+  lines.push(
+    `- 画面: 訪問 ${visited.length} / 発見 ${r.screens.length}${r.truncated ? '（**持ち時間・上限で打ち切り**）' : ''}`,
+  );
   lines.push(`- 遮断した通信: ${r.blocked.length} 件 / キャンセルしたダイアログ: ${r.dialogs.length} 件`, '');
 
   lines.push('## 検知（安全装置起因を除く）', '');
@@ -126,13 +148,19 @@ export function renderMarkdown(r: CrawlResult, diff: Diff | null, env: string): 
     list('出なくなった検知', diff.resolvedFindings);
     lines.push('');
   } else {
-    lines.push('## 前回比較', '', 'ベースラインが無いため比較していない（`npm run approve` で今回の結果をベースラインにできる）。', '');
+    lines.push(
+      '## 前回比較',
+      '',
+      'ベースラインが無いため比較していない（`npm run approve` で今回の結果をベースラインにできる）。',
+      '',
+    );
   }
 
   lines.push('## 画面一覧', '');
   row(['画面', '状態', 'HTTP', '表示(ms)', 'タイトル', '見つけた場所']);
   row(['---', '---', '---', '---', '---', '---']);
-  for (const s of r.screens) row([s.template, s.visited ? '訪問' : '未訪問', s.status, s.loadMs, s.title, s.foundFrom.join(', ') || '(開始)']);
+  for (const s of r.screens)
+    row([s.template, s.visited ? '訪問' : '未訪問', s.status, s.loadMs, s.title, s.foundFrom.join(', ') || '(開始)']);
   lines.push('');
 
   lines.push('## 遷移', '');
@@ -172,5 +200,6 @@ export function renderMarkdown(r: CrawlResult, diff: Diff | null, env: string): 
 }
 
 export function highCount(r: CrawlResult, diff: Diff | null): number {
-  return [...r.findings, ...(diff ? diffFindings(diff) : [])].filter((f) => !f.guardCaused && f.severity === 'high').length;
+  return [...r.findings, ...(diff ? diffFindings(diff) : [])].filter((f) => !f.guardCaused && f.severity === 'high')
+    .length;
 }

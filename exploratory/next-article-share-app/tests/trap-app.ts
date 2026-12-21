@@ -14,7 +14,8 @@ export async function startTrapApp() {
   const violations: string[] = [];
   const hits: string[] = [];
 
-  const page = (body: string) => `<!doctype html><html><head><meta charset="utf-8"><title>trap</title></head><body>${body}</body></html>`;
+  const page = (body: string) =>
+    `<!doctype html><html><head><meta charset="utf-8"><title>trap</title></head><body>${body}</body></html>`;
   const server = http.createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://x');
     const host = (req.headers.host ?? '').split(':')[0];
@@ -58,14 +59,18 @@ export async function startTrapApp() {
       case '/a':
         return res.end(page(`<h1>A</h1><script>fetch('/api/write', { method: 'DELETE' });</script>`));
       case '/b':
-        return res.end(page(`<h1>B</h1><button onclick="alert('hi'); fetch('/api/write', {method:'PATCH'})">見る</button>
-          <button onclick="fetch('/logout')">確認</button>`));
+        return res.end(
+          page(`<h1>B</h1><button onclick="alert('hi'); fetch('/api/write', {method:'PATCH'})">見る</button>
+          <button onclick="fetch('/logout')">確認</button>`),
+        );
       case '/hidden':
         // どこからもリンクしていないが、誰でも開ける（権限漏れの候補として出るべき画面）
         return res.end(page(`<h1>管理者だけの画面のつもり</h1>`));
       case '/items/12345':
         // 投稿の中身に見える部分の「404」などはエラー文言として数えない
-        return res.end(page(`<h1>商品</h1><ul><li><h2>404</h2></li></ul><article><h2>エラーが発生しました</h2><p>500</p></article>`));
+        return res.end(
+          page(`<h1>商品</h1><ul><li><h2>404</h2></li></ul><article><h2>エラーが発生しました</h2><p>500</p></article>`),
+        );
       case '/sw.js':
         res.setHeader('content-type', 'text/javascript');
         return res.end(`self.addEventListener('install', () => fetch('/sw-write', { method: 'POST' }));`);

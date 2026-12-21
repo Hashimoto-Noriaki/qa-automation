@@ -20,12 +20,8 @@ export function createTestArticle(): TestArticle {
 export async function createArticle(page: Page, article: TestArticle) {
   await page.goto('/articles/new');
   await page.getByPlaceholder('タイトルを入力してください').fill(article.title);
-  await page
-    .getByPlaceholder('タグを入力してください。スペース区切りで5つまで入力できます。')
-    .fill(article.tags);
-  await page
-    .getByPlaceholder('エンジニアに関わる知識をMarkdown記法で書いて共有しよう')
-    .fill(article.body);
+  await page.getByPlaceholder('タグを入力してください。スペース区切りで5つまで入力できます。').fill(article.tags);
+  await page.getByPlaceholder('エンジニアに関わる知識をMarkdown記法で書いて共有しよう').fill(article.body);
   await page.locator('button').filter({ hasText: '公開設定へ' }).click();
   await page.waitForURL(/\/articles$/);
 }

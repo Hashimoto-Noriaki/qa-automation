@@ -8,7 +8,11 @@ import { likeButton } from '../../helpers/like';
  * 他人役の使い捨てユーザーを別コンテキストで登録して記事を作り、記事の URL を返す（退会で記事ごと消える）。
  * 登録を送る前に後片付けの対象にする（途中で失敗しても残さない）
  */
-async function createOthersArticle(browser: Browser, baseURL: string | undefined, cleanupAlso: (user: TestUser) => void) {
+async function createOthersArticle(
+  browser: Browser,
+  baseURL: string | undefined,
+  cleanupAlso: (user: TestUser) => void,
+) {
   const other = createTestUser();
   cleanupAlso(other);
   const context = await browser.newContext({ baseURL });

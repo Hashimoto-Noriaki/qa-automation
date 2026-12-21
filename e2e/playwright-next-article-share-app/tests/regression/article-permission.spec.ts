@@ -30,7 +30,12 @@ async function createOthersArticle(
   }
 }
 
-test('[ART-007] 他人の記事には編集・削除ボタンが表示されない', async ({ loggedInPage: page, browser, baseURL, cleanupAlso }) => {
+test('[ART-007] 他人の記事には編集・削除ボタンが表示されない', async ({
+  loggedInPage: page,
+  browser,
+  baseURL,
+  cleanupAlso,
+}) => {
   const { article, url } = await createOthersArticle(browser, baseURL, cleanupAlso);
 
   await page.goto(url);
@@ -46,7 +51,12 @@ test('[ART-007] 他人の記事には編集・削除ボタンが表示されな�
 // app#535 で投稿者本人でなければ 404 にするよう直り、2026-12-13 にステージングで確かめた。
 // Issue: https://github.com/Hashimoto-Noriaki/next-article-share-app/issues/527
 // 保存がサーバー側で止まることは、編集画面が出なくなって外からは試せないため見ていない（外部から叩ける API が無い）
-test('[ART-008] 他人の記事の編集 URL に直接アクセスしても編集できない', async ({ loggedInPage: page, browser, baseURL, cleanupAlso }) => {
+test('[ART-008] 他人の記事の編集 URL に直接アクセスしても編集できない', async ({
+  loggedInPage: page,
+  browser,
+  baseURL,
+  cleanupAlso,
+}) => {
   const { article, url } = await createOthersArticle(browser, baseURL, cleanupAlso);
 
   const response = await page.goto(`${url}/edit`);

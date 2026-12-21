@@ -56,12 +56,20 @@ async function probe(entry: RoleEntry, url: string, cfg: ExploreConfig): Promise
     const finalT = templateOf(page.url());
     if (status >= 400) return { accessible: false, label: `HTTP ${status}` };
     if (finalT !== templateOf(url)) return { accessible: false, label: `→${finalT}` };
-    const text = (await page.locator('body').innerText({ timeout: 5_000 }).catch(() => '')).trim();
+    const text = (
+      await page
+        .locator('body')
+        .innerText({ timeout: 5_000 })
+        .catch(() => '')
+    ).trim();
     if (!text) return { accessible: false, label: '真っ白' };
     if (cfg.errorTextPatterns.some((re) => re.test(text))) return { accessible: false, label: 'エラー表示' };
     return { accessible: true, label: '表示' };
   } catch (e) {
-    return { accessible: false, label: `エラー（${(e instanceof Error ? e.message : String(e)).split('\n')[0].slice(0, 60)}）` };
+    return {
+      accessible: false,
+      label: `エラー（${(e instanceof Error ? e.message : String(e)).split('\n')[0].slice(0, 60)}）`,
+    };
   } finally {
     await page.close();
   }
@@ -70,7 +78,8 @@ async function probe(entry: RoleEntry, url: string, cfg: ExploreConfig): Promise
 export async function buildPermissionTable(entries: RoleEntry[], cfg: ExploreConfig): Promise<PermissionTable> {
   // 対象: どれかのロールが訪問した画面。同じテンプレートは最初に見つかった URL で開く
   const targets = new Map<string, string>();
-  for (const e of entries) for (const s of e.crawl?.screens ?? []) if (s.visited && !targets.has(s.template)) targets.set(s.template, s.url);
+  for (const e of entries)
+    for (const s of e.crawl?.screens ?? []) if (s.visited && !targets.has(s.template)) targets.set(s.template, s.url);
 
   const rows: PermissionRow[] = [];
   for (const [template, url] of [...targets].sort(([a], [b]) => a.localeCompare(b))) {
@@ -130,7 +139,14 @@ export function comparePermissions(prev: PermissionBaseline, cur: PermissionTabl
       const was = before[role];
       const now = r.cells[role].label;
       if (was !== undefined && was !== now) {
-        out.push({ severity: 'medium', kind: 'permission-change', template: r.template, url: r.url, message: `${role}: ${was} → ${now}`, guardCaused: false });
+        out.push({
+          severity: 'medium',
+          kind: 'permission-change',
+          template: r.template,
+          url: r.url,
+          message: `${role}: ${was} → ${now}`,
+          guardCaused: false,
+        });
       }
     }
   }
@@ -148,7 +164,10 @@ export function savePermissions(env: string, runId: string, t: PermissionTable, 
   for (const dir of [path.join(ROOT, 'results', env, runId), path.join(ROOT, 'results', env, 'latest')]) {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'permissions.json'), JSON.stringify(t, null, 2));
-    fs.writeFileSync(path.join(dir, 'permissions.baseline.json'), JSON.stringify(toPermissionBaseline(t), null, 2) + '\n');
+    fs.writeFileSync(
+      path.join(dir, 'permissions.baseline.json'),
+      JSON.stringify(toPermissionBaseline(t), null, 2) + '\n',
+    );
     fs.writeFileSync(path.join(dir, 'permissions.md'), markdown);
   }
 }
@@ -158,13 +177,16 @@ export function renderPermissions(t: PermissionTable, changes: Finding[] | null,
   const row = (cells: string[]) => lines.push(`| ${cells.map((c) => c.replace(/\|/g, '\\|')).join(' | ')} |`);
   const high = t.candidates.length;
   lines.push(`# 権限の表: ${env}`, '');
-  lines.push(`- 結論: **${high ? `権限漏れの候補 ${high} 件` : '権限漏れの候補なし'}**（権限の変化 ${changes?.length ?? 0} 件）`);
+  lines.push(
+    `- 結論: **${high ? `権限漏れの候補 ${high} 件` : '権限漏れの候補なし'}**（権限の変化 ${changes?.length ?? 0} 件）`,
+  );
   lines.push(`- 画面: ${t.rows.length} / ロール: ${t.roles.join(', ')}`);
   for (const [role, why] of Object.entries(t.notJudged)) lines.push(`- ${role} は導線の判定をしていない（${why}）`);
   lines.push('');
 
   lines.push('## 権限漏れの候補（導線は無いが、URL を直接開くと見える）', '');
-  if (t.candidates.length) for (const c of t.candidates) lines.push(`- [${c.severity}] ${c.template}（${c.url}）— ${c.message}`);
+  if (t.candidates.length)
+    for (const c of t.candidates) lines.push(`- [${c.severity}] ${c.template}（${c.url}）— ${c.message}`);
   else lines.push('なし');
   lines.push('');
 

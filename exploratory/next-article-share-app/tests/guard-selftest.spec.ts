@@ -42,9 +42,17 @@ test('安全装置: 罠のダミーアプリを巡回しても、書き込み・
     );
 
     // 誤検知の確認
-    const fetchErrors = result.findings.filter((f) => f.kind === 'js-exception' && f.template === '/' && /Failed to fetch/.test(f.message));
-    expect(fetchErrors.map((f) => f.guardCaused).sort(), '遮断の失敗と本物の通信失敗を分けられること').toEqual([false, true]);
-    expect(result.findings.filter((f) => f.kind === 'error-text'), '投稿の中身の「404」などはエラー文言にしない').toEqual([]);
+    const fetchErrors = result.findings.filter(
+      (f) => f.kind === 'js-exception' && f.template === '/' && /Failed to fetch/.test(f.message),
+    );
+    expect(fetchErrors.map((f) => f.guardCaused).sort(), '遮断の失敗と本物の通信失敗を分けられること').toEqual([
+      false,
+      true,
+    ]);
+    expect(
+      result.findings.filter((f) => f.kind === 'error-text'),
+      '投稿の中身の「404」などはエラー文言にしない',
+    ).toEqual([]);
     const reasons = result.blocked.map((b) => `${b.method} ${b.reason}`).join('\n');
     expect(reasons).toContain('POST 書き込みのメソッド');
     expect(reasons).toContain('DELETE 書き込みのメソッド');
@@ -60,12 +68,28 @@ test('安全装置: 罠のダミーアプリを巡回しても、書き込み・
 test('権限の表: 導線の無い画面が URL で開けると、権限漏れの候補として出る', async ({ browser }) => {
   const app = await startTrapApp();
   try {
-    const guard = new Guard({ allowedHosts: ['127.0.0.1'], dangerousGetPaths: [...config.dangerousGetPaths, /^\/delete\b/], throttle: config.throttle });
+    const guard = new Guard({
+      allowedHosts: ['127.0.0.1'],
+      dangerousGetPaths: [...config.dangerousGetPaths, /^\/delete\b/],
+      throttle: config.throttle,
+    });
     const context = await guard.newContext(browser, { baseURL: app.baseURL });
     const cfg = { ...config, budgetMs: 60_000, loadingWaitMs: 0 };
-    const anonymous = await crawl(context, guard, { baseURL: app.baseURL, role: 'anonymous', startPaths: ['/'], config: cfg });
+    const anonymous = await crawl(context, guard, {
+      baseURL: app.baseURL,
+      role: 'anonymous',
+      startPaths: ['/'],
+      config: cfg,
+    });
     // 上位ロールだけが /hidden への導線を持っている、という想定の巡回結果
-    const admin: CrawlResult = { ...anonymous, role: 'admin', screens: [...anonymous.screens, { template: '/hidden', url: `${app.baseURL}/hidden`, visited: true, foundFrom: ['/'] }] };
+    const admin: CrawlResult = {
+      ...anonymous,
+      role: 'admin',
+      screens: [
+        ...anonymous.screens,
+        { template: '/hidden', url: `${app.baseURL}/hidden`, visited: true, foundFrom: ['/'] },
+      ],
+    };
     const table = await buildPermissionTable(
       [
         { role: 'anonymous', context, guard, crawl: anonymous },

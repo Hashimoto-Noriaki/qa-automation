@@ -10,7 +10,12 @@ import { createTestUser, signup } from '../../helpers/auth';
 //
 // 2026-12-07 時点のステージングではメールアドレスが表示されて落ちていた（next-article-share-app#531）。app#532 で直り、
 // 2026-12-12 にステージングで通ることを確かめた。
-test('[USR-007] 他の利用者のユーザーページにメールアドレスが表示されない', async ({ loggedInPage: page, browser, baseURL, cleanupAlso }) => {
+test('[USR-007] 他の利用者のユーザーページにメールアドレスが表示されない', async ({
+  loggedInPage: page,
+  browser,
+  baseURL,
+  cleanupAlso,
+}) => {
   const owner = createTestUser();
   const userPagePath = await test.step('A を登録し、自分のユーザーページの URL を取る', async () => {
     // 登録を送る前に後片付けの対象にする（途中で失敗しても残さない）

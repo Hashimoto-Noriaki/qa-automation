@@ -65,14 +65,26 @@ export class Guard {
     await context.route('**/*', async (route, request) => {
       const reason = this.judge(request.method(), request.url());
       if (reason) {
-        this.blocked.push({ method: request.method(), url: request.url(), reason, resourceType: request.resourceType(), at: Date.now() });
+        this.blocked.push({
+          method: request.method(),
+          url: request.url(),
+          reason,
+          resourceType: request.resourceType(),
+          at: Date.now(),
+        });
         await route.abort('blockedbyclient');
         return;
       }
       await route.continue();
     });
     await context.routeWebSocket(/.*/, (ws) => {
-      this.blocked.push({ method: 'WS', url: ws.url(), reason: 'WebSocket', resourceType: 'websocket', at: Date.now() });
+      this.blocked.push({
+        method: 'WS',
+        url: ws.url(),
+        reason: 'WebSocket',
+        resourceType: 'websocket',
+        at: Date.now(),
+      });
       ws.close().catch(() => {});
     });
     context.on('page', (page) => {

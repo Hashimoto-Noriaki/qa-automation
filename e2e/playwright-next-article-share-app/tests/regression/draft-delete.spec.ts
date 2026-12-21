@@ -16,7 +16,9 @@ test('[DRF-005] 下書きを削除できる', async ({ loggedInPage: page }) => 
       dialogMessage = dialog.message();
       await dialog.accept();
     });
-    await draftCard(page, draft.title).getByRole('button', { name: /下書きを削除する/ }).click();
+    await draftCard(page, draft.title)
+      .getByRole('button', { name: /下書きを削除する/ })
+      .click();
     await expect.poll(() => dialogMessage).toBe('この下書きを削除しますか？');
   });
 

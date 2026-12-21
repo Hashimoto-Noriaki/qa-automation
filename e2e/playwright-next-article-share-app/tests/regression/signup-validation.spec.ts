@@ -5,7 +5,11 @@ import { createPassword, logout, submitSignup, tryLogin } from '../../helpers/au
 // 書き込み許可ホストに限定する testUser の fixture を使う。
 // testUser 以外の認証情報で送るときは、送信前に cleanupAlso に登録して後片付けの対象にする
 
-test('[AUTH-005] 新規登録の入力チェックでエラーが表示される（空欄・パスワードの文字数）', async ({ page, testUser, cleanupAlso }) => {
+test('[AUTH-005] 新規登録の入力チェックでエラーが表示される（空欄・パスワードの文字数）', async ({
+  page,
+  testUser,
+  cleanupAlso,
+}) => {
   await test.step('必須項目が空欄だと各項目にエラーが表示される', async () => {
     await submitSignup(page, { name: '', email: '', password: '' });
     await expect(page.getByText('名前を入力してください')).toBeVisible();
@@ -56,7 +60,11 @@ test('[AUTH-005] 新規登録の入力チェックでエラーが表示される
   expect(blockedPosts).toEqual([]);
 });
 
-test('[AUTH-006] 登録済みのメールアドレスでは新規登録できない', async ({ loggedInPage: page, testUser, cleanupAlso }) => {
+test('[AUTH-006] 登録済みのメールアドレスでは新規登録できない', async ({
+  loggedInPage: page,
+  testUser,
+  cleanupAlso,
+}) => {
   // 同じメールアドレス・別のパスワード。登録されてしまったら、このパスワードでログインできるようになる
   const duplicate = { name: 'e2e-dup', email: testUser.email, password: createPassword(12) };
   cleanupAlso(duplicate);
