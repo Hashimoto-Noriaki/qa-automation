@@ -1,0 +1,39 @@
+[
+  {
+    "number": 10,
+    "title": "ログインで 500 が出る（AUTH-003）",
+    "state": "OPEN",
+    "stateReason": null,
+    "url": "https://github.com/example/app/issues/10",
+    "labels": [{ "name": "found-in-stg" }, { "name": "blocker" }, { "name": "bug" }],
+    "createdAt": "2026-12-20T00:00:00Z",
+    "closedAt": null,
+    "closedByPullRequestsReferences": [],
+    "body": "AUTH-001 で再現。ZZZ-001 は registry に無いので数えない",
+    "comments": [{ "body": "AUTH-003 でも出る" }, { "body": null }]
+  },
+  {
+    "number": 5,
+    "title": "入力チェックの文言が違う",
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "url": "https://github.com/example/app/issues/5",
+    "labels": [{ "name": "found-in-stg" }],
+    "createdAt": "2026-12-01T00:00:00Z",
+    "closedAt": "2026-12-03T12:00:00Z",
+    "closedByPullRequestsReferences": [{ "number": 12 }, { "number": 13 }],
+    "body": "AUTH-005",
+    "comments": []
+  },
+  {
+    "number": 7,
+    "title": "ケース ID の無い不具合",
+    "state": "OPEN",
+    "stateReason": "",
+    "url": "https://github.com/example/app/issues/7",
+    "labels": [{ "name": "found-in-stg" }],
+    "createdAt": "2026-12-21T00:00:00Z",
+    "body": null,
+    "comments": []
+  }
+]

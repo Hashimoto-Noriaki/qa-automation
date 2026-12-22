@@ -1,0 +1,8 @@
+id,area,title,priority,stg
+AUTH-001,auth,ログインできる,P1,auto
+AUTH-002,auth,ログアウトできる,P1,auto
+AUTH-003,auth,誤ったパスワードで弾かれる,P2,auto
+AUTH-004,auth,新規登録できる,P1,auto
+AUTH-005,auth,入力チェック,P3,auto
+AUTH-010,auth,GitHub でログイン,P2,manual
+メモ,,ID でない行は読まない,,

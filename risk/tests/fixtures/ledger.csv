@@ -1,0 +1,9 @@
+id,title,priority,review
+AUTH-001,ログインできる,P1,
+AUTH-002,ログアウトできる,P2,
+AUTH-003,誤ったパスワード,P3,
+AUTH-004,新規登録,P1,
+AUTH-005,入力チェック,P3,
+AUTH-008,【廃止】古いケース,P3,
+AUTH-009,どの行にも当たらない,P2,
+AUTH-010,見直しで落とす,P2,drop

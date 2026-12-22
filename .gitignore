@@ -7,3 +7,6 @@ poc/tools/
 # Playwright 等のテスト出力
 test-results/
 playwright-report/
+
+# Python のキャッシュ（dashboards・risk のスクリプトとテスト）
+__pycache__/

@@ -85,6 +85,8 @@ def load_rows(path: Path) -> list[dict]:
             continue
         if any(not 1 <= x <= 4 for x in scores):
             errors.append(f"{where}: 点数は 1〜4")
+            # 範囲外の点数で表を引くと IndexError で止まる（起きやすさ 0）か、別の列を黙って引く（5）ので、計算しない
+            continue
         c, s, f, lk = scores
         lift = r["引き上げ"].strip()
         if lift not in ("", "SV0", "SV1"):
