@@ -47,6 +47,8 @@ GitHub Actions からの自動実行は未着手（[poc-plan.md](../../../poc/ne
 
    `--reporter=list` などを付けると設定の reporter（html・json）が置き換わり、ダッシュボード用の `reports/results.json` が出ない。経過は `npm run report` の HTML で見る
 
+   逆に、`--reporter` を付けずに `npx playwright test --list` を流すと、テストの一覧だけ（全件 skipped）で `reports/results.json` と HTML レポートが上書きされる。ダッシュボードを作り終えるまでは流さない（`check.sh` は `--reporter` を付けているので上書きしない。#120）
+
 3. 失敗があれば [失敗したとき](#失敗したとき) に沿って切り分ける
 4. [テストケース台帳](https://claude.ai/artifact/MgNuPUxHXpuNYDJKb2Zy83) で stg が `manual` のケースのうち P1・P2 を手で確認し、実施記録を残す
 5. [Regression Result](https://claude.ai/artifact/9NU8tDbKgK2crcvgjqz9zb) を更新する（手順は [`dashboards/README.md`](../../../dashboards/README.md#regression-result-の更新)）

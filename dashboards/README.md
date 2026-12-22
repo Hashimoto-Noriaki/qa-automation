@@ -19,7 +19,7 @@
 
 自動では更新されないので、ステージングで全件を流したら次の手順で作り直す。コマンドはリポジトリのルートで実行する。
 
-1. `e2e/playwright-next-article-share-app` で `./scripts/run.sh stg` を流す。同じディレクトリの `reports/results.json`（git 管理外）に json の結果が出る。`--reporter=list` などを付けると json が出ない
+1. `e2e/playwright-next-article-share-app` で `./scripts/run.sh stg` を流す。同じディレクトリの `reports/results.json`（git 管理外）に json の結果が出る。`--reporter=list` などを付けると json が出ない。逆に、`--reporter` を付けずに `npx playwright test --list` を流すと、テストの一覧だけ（全件 skipped）で上書きされる（`check.sh` は上書きしない。#120）
 2. 台帳の Artifact の「CSV で書き出す」で CSV を出す（`~/Downloads/regression-test-cases-YYYYMMDD.csv`）
 3. JSON を作る
 
@@ -29,7 +29,7 @@
      --env stg --app-commit "$APP" > dashboards/out/regression-result.json
    ```
 
-   渡す結果は全件を流したものだけにする（`@smoke` や `-g` で絞った結果だと、流していない自動のケースが `not_run` になる。`prod` は `@smoke` のみなので使わない）。`not_run` があるときや結果が 24 時間より古いときは、stderr に警告が出る。
+   渡す結果は全件を流したものだけにする（`@smoke` や `-g` で絞った結果だと、流していない自動のケースが `not_run` になる。`prod` は `@smoke` のみなので使わない）。`not_run` があるときや結果が 24 時間より古いときは、stderr に警告が出る。`--list` で上書きされた結果（全件 skipped で、どのテストも流れていない）を渡すと、エラーで止まる。
 
 4. Claude Code に「regression-result を `dashboards/out/regression-result.json` で更新して」と頼む（Artifact の Sources から差し替えてもよい）
 

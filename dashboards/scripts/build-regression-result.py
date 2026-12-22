@@ -90,8 +90,24 @@ def test_outcome(test: dict) -> str:
     return "passed"
 
 
+class ListOutputError(ValueError):
+    """テストを流さずに一覧だけを出した結果（npx playwright test --list）を読んだ。"""
+
+
+def is_list_output(report: dict) -> bool:
+    """--list で作られた結果か。全件 skipped で、どのテストにも実行の記録（results）が無い。
+
+    --list でも設定の json reporter が動き、reports/results.json をこの中身で上書きする（#120）。
+    実際に流して skipped になったテストには results が 1 件以上あるので、本当に流した結果とは区別できる。
+    """
+    tests = [t for top in report.get("suites", []) for spec, _ in walk(top) for t in spec.get("tests", [])]
+    return bool(tests) and all(t.get("status") == "skipped" and not t.get("results") for t in tests)
+
+
 def read_results(path: Path) -> tuple[dict[str, dict], dict]:
     report = json.loads(path.read_text(encoding="utf-8"))
+    if is_list_output(report):
+        raise ListOutputError(str(path))
     cases: dict[str, dict] = {}
     for top in report.get("suites", []):
         for spec, file in walk(top):
@@ -165,7 +181,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--app-commit", default="")
     a = ap.parse_args(argv)
 
-    results, stats = read_results(a.results)
+    try:
+        results, stats = read_results(a.results)
+    except ListOutputError:
+        print("エラー: 結果がテストの一覧だけになっている（全件 skipped で、どのテストも流れていない）: " + str(a.results)
+              + "\n  --list（check.sh の古い版を含む）で上書きされた可能性がある。ステージングで全件を流し直してから作る", file=sys.stderr)
+        return 1
     registry = read_registry(a.registry)
     risk = read_risk(a.risk)
     ledger = read_ledger(a.ledger)

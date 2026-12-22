@@ -51,7 +51,9 @@ else
 fi
 
 echo "[4/6] .only の残り"
-if npx playwright test --list --forbid-only >"$tmp/only.txt" 2>&1; then
+# --reporter を付けないと、設定の json reporter が --list でも動き、ダッシュボードの元データ（reports/results.json）を
+# 「全件 skipped」の一覧で上書きする（#120）。list reporter はファイルを書かない
+if npx playwright test --list --forbid-only --reporter=list >"$tmp/only.txt" 2>&1; then
   ok ".only なし"
 else
   indent <"$tmp/only.txt"
