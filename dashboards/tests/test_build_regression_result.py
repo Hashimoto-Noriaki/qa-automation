@@ -65,6 +65,26 @@ class ReadResultsTest(unittest.TestCase):
             self.assertEqual(cases["X-001"]["result"], "failed", first)
 
 
+class ListOutputTest(unittest.TestCase):
+    """--list で上書きされた結果を読んだら止める（#120）。"""
+
+    def test_一覧だけの結果は読まない(self):
+        with self.assertRaises(m.ListOutputError):
+            m.read_results(FIX / "results-list-only.json")
+
+    def test_実際に流して全件skippedになった結果は読む(self):
+        # 流して skipped になったテストには results が 1 件ある（静的な test.skip でも同じ）
+        report = json.loads((FIX / "results-list-only.json").read_text(encoding="utf-8"))
+        for top in report["suites"]:
+            for spec in top["specs"]:
+                spec["tests"][0]["results"] = [{"status": "skipped", "duration": 0}]
+        self.assertFalse(m.is_list_output(report))
+
+    def test_ふつうの結果とテストが0件の結果は一覧扱いしない(self):
+        self.assertFalse(m.is_list_output(json.loads((FIX / "results.json").read_text(encoding="utf-8"))))
+        self.assertFalse(m.is_list_output({"suites": []}))
+
+
 class ReadInputsTest(unittest.TestCase):
     def test_registryの状態とファイル(self):
         reg = m.read_registry(FIX / "registry")
@@ -146,6 +166,12 @@ class MainTest(unittest.TestCase):
         self.assertEqual(len(data["rows"]), 7)
         self.assertIn("not_run が 1 件", err)
         self.assertIn("24 時間より古い", err)
+
+    def test_一覧だけの結果なら止める(self):
+        code, out, err = self.run_main(*self.base_args(**{"--results": FIX / "results-list-only.json"}))
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("テストの一覧だけ", err)
 
     def test_台帳が読めなければ止める(self):
         with tempfile.TemporaryDirectory() as d:
