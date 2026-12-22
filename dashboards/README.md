@@ -79,6 +79,24 @@
 - SV0 の事象（権限のすり抜けなど）はケースが無くてもブロッカーだが、ページが数えるのは Issue に `blocker` ラベルを付けてから
 - ガイドラインでは 2 回続けて落ちたものだけを NG にする。手元で流すと Playwright の retries が 0（CI だけ。通常は 1 回、タイムアウトと `net::ERR_*` は 3 回）なので、1 回落ちただけでも failed になる。failed が出たらそのテストを流し直し、また落ちたときだけブロッカー・要判断として扱う。retries で通ったものは flaky になり、参考に入る
 
+## テスト
+
+判定（qa-decision の `window.qdFindings` と `verdict`）と 2 本のスクリプトには、小さな入力の例で確かめるテストがある（[#111](https://github.com/Hashimoto-Noriaki/qa-automation/issues/111)）。リポジトリのルートで流す。アプリにも GitHub にも接続しない（`gh` を呼ぶところはテストで差し替える）。PR では `.github/workflows/lint.yml` の「リリースの判断のスクリプトのテスト」で流れる。
+
+```bash
+python3 -m unittest discover -s dashboards/tests     # build-regression-result.py・build-staging-issues.py
+node --test 'dashboards/tests/*.test.mjs'           # qa-decision の判定（Node 22 以上）
+```
+
+- 入力の例は `tests/fixtures/`（中身は同じディレクトリの `README.md`）。スクリプトもテストも標準ライブラリだけで、`package.json` は置かない
+- qa-decision のテストは、ページの控え（`next-article-share-app/qa-decision/index.html`）から `<script>` を取り出し、`dash` を差し替えて読む。判定を直したら、Artifact と控えを同じ PR で直し、テストの例も足す。控えを直し忘れると、テストは古い計算を見る
+- [#98](https://github.com/Hashimoto-Noriaki/qa-automation/pull/98) でふさいだ「Go が誤って出る穴」（結果が 0 件・`blockers` に無い blocker の Issue・優先度が空の NG と未知の結果）は、テスト名の先頭が「#98 の穴」のもの。直す前のページで落ちることは次で確かめられる
+
+  ```bash
+  git show a884e39^:dashboards/next-article-share-app/qa-decision/index.html > /tmp/qa-decision-old.html
+  QD_HTML=/tmp/qa-decision-old.html node --test 'dashboards/tests/*.test.mjs'   # 「#98 の穴」だけが落ちる
+  ```
+
 ## 構成
 
 ```text
@@ -91,5 +109,6 @@ dashboards/
     regression-result/index.html # Artifact のページの控え
     staging-issues/index.html
     qa-decision/index.html
+  tests/                         # 上の 3 つのテスト（入力の例は tests/fixtures/）
   out/                           # スクリプトの出力（git 管理外）
 ```

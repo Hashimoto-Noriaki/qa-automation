@@ -41,4 +41,12 @@ uat/          依頼票をどの順に流すか
 |---|---|
 | [`scripts/build-priority.py`](scripts/build-priority.py) | `impact-list.tsv` から総合ランク・リスク優先度を計算し、テストの穴・自動化の候補・台帳との食い違いを出す。標準ライブラリだけ（Python 3.9+） |
 
+テスト（[#111](https://github.com/Hashimoto-Noriaki/qa-automation/issues/111)）は `tests/` にあり、入力の例（`tests/fixtures/`）だけを読む。本物の `impact-list.tsv`・`priority-table.md` は読まない・書かない。リポジトリのルートで流す（PR では `.github/workflows/lint.yml` で流れる）。
+
+```bash
+python3 -m unittest discover -s risk/tests
+```
+
+`impact.md`・`priority.md` の決まり（基本ランク・表）を変えたら、スクリプトと同じ PR でテストの期待値も直す。
+
 ケースの優先度の正本はテストケース台帳、自動化の状況の正本は `e2e/<プロジェクト>/test-management/<機能>/TEST_CASE_ID_REGISTRY.md`。ここには二重に持たず、台帳と食い違うケースは見直しの一覧に出す（`docs/priority.md` 4 章）。

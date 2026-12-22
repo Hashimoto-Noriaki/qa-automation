@@ -2,9 +2,10 @@
 #
 # どれもアプリ（next-article-share-app）にもステージングにも接続しない。
 # exploratory の自己テストは、罠のダミーアプリを 127.0.0.1 で立てて巡回するだけ。
+# dashboards・risk のスクリプトのテストも、tests/fixtures/ の入力の例だけを読む（gh も呼ばない）。
 # 変更したファイルだけでなく、毎回リポジトリ全体を見る（関係ない PR で落ちないよう、指摘は 0 件に保つ）。
 #
-# master は ruleset「master: 静的なチェックを必須にする（#109）」で、下の 4 つの job を必須にしている（落ちた PR はマージできない）。
+# master は ruleset「master: 静的なチェックを必須にする（#109）」で、下の 5 つの job を必須にしている（落ちた PR はマージできない）。
 # 必須のチェックは job の name で結び付くので、name を変える・job を足す/消すときは ruleset も直す
 # （Settings → Rules → Rulesets。直さないと、古い名前のチェックを待ち続けてどの PR もマージできなくなる）。
 name: Lint
@@ -90,3 +91,21 @@ jobs:
           name: playwright-report-selftest
           path: exploratory/next-article-share-app/playwright-report/
           retention-days: 7
+
+  decision-scripts:
+    name: リリースの判断のスクリプトのテスト
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # Python は Ubuntu のランナーに最初から入っている。スクリプトもテストも標準ライブラリだけ
+      - run: python3 --version
+      # build-regression-result.py・build-staging-issues.py（#111）
+      - run: python3 -m unittest discover -s dashboards/tests -v
+      # build-priority.py（#111）
+      - run: python3 -m unittest discover -s risk/tests -v
+      # qa-decision の判定（qdFindings・verdict）。ページの控えの HTML から計算を取り出して Node の標準のテストで流す
+      - run: node --test 'dashboards/tests/*.test.mjs'

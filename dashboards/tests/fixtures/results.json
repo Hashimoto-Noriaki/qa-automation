@@ -1,0 +1,37 @@
+{
+  "stats": { "startTime": "2026-12-20T01:00:00.000Z", "duration": 12345, "expected": 3, "unexpected": 1, "flaky": 1, "skipped": 1 },
+  "suites": [
+    {
+      "title": "smoke/auth.spec.ts",
+      "file": "tests/smoke/auth.spec.ts",
+      "specs": [
+        { "title": "[AUTH-001] ログインできる（メール）", "tests": [{ "status": "expected", "results": [{ "duration": 1000 }] }] }
+      ],
+      "suites": [
+        {
+          "title": "describe",
+          "specs": [
+            { "title": "[AUTH-001] ログインできる（もう 1 本）", "tests": [{ "status": "unexpected", "results": [{ "duration": 500 }, { "duration": 700 }] }] },
+            { "title": "[AUTH-002] ログアウトできる", "tests": [{ "status": "flaky", "results": [{ "duration": 300 }, { "duration": 200 }] }] }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "regression/login.spec.ts",
+      "file": "tests/regression/login.spec.ts",
+      "specs": [
+        { "title": "[AUTH-003] 誤ったパスワードで弾かれる", "tests": [{ "status": "expected", "results": [{ "duration": 2000 }] }] },
+        { "title": "ID の無いテストは数えない", "tests": [{ "status": "unexpected", "results": [{ "duration": 10 }] }] }
+      ]
+    },
+    {
+      "title": "regression/signup.spec.ts",
+      "file": "tests/regression/signup.spec.ts",
+      "specs": [
+        { "title": "[AUTH-005] 入力チェック", "tests": [{ "status": "skipped", "results": [] }] },
+        { "title": "[ART-999] 台帳に無いケース", "tests": [{ "status": "expected", "results": [{ "duration": 400 }] }] }
+      ]
+    }
+  ]
+}

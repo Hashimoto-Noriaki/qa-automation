@@ -30,7 +30,7 @@ REPO = HERE.parent.parent
 CASE_ID = re.compile(r"\b([A-Z]{2,5}-\d{3})\b")
 TABLE_ROW = re.compile(r"^\|(.+)\|\s*$")
 ISSUE_LIMIT = 500
-FIELDS ="number,title,state,stateReason,url,labels,createdAt,closedAt,closedByPullRequestsReferences,body,comments"
+FIELDS = "number,title,state,stateReason,url,labels,createdAt,closedAt,closedByPullRequestsReferences,body,comments"
 
 
 def cells(line: str) -> list[str]:
@@ -79,30 +79,9 @@ def parse_time(s: str | None) -> datetime | None:
     return datetime.fromisoformat(s.replace("Z", "+00:00")) if s else None
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--repo", default="Hashimoto-Noriaki/next-article-share-app")
-    ap.add_argument("--label", default="found-in-stg")
-    ap.add_argument("--ledger", type=Path)
-    ap.add_argument("--registry", type=Path, default=REPO / "e2e/playwright-next-article-share-app/test-management")
-    ap.add_argument("--risk", type=Path, default=REPO / "risk/next-article-share-app/priority-table.md")
-    a = ap.parse_args()
-
-    known = registry_ids(a.registry)
-    if not known:
-        print(f"エラー: registry からケース ID を 1 件も読めなかった: {a.registry}", file=sys.stderr)
-        return 1
-    risk = read_risk(a.risk)
-    priority = read_ledger(a.ledger)
-    try:
-        issues = gh_issues(a.repo, a.label)
-    except (OSError, subprocess.CalledProcessError) as e:
-        print(f"エラー: gh で Issue を読めなかった: {e}", file=sys.stderr)
-        return 1
-    if len(issues) >= ISSUE_LIMIT:
-        print(f"警告: Issue が {ISSUE_LIMIT} 件に達した。古いものが漏れている可能性がある", file=sys.stderr)
-
-    now = datetime.now(timezone.utc)
+def build_rows(issues: list[dict], known: set[str], risk: dict[str, str], priority: dict[str, str],
+               label: str, now: datetime) -> list[dict]:
+    """Issue 1 件につき 1 行。now は開いている Issue の hours_open の計算に使う。"""
     rows = []
     for i in sorted(issues, key=lambda x: x["number"]):
         text = "\n".join([i.get("title", ""), i.get("body") or ""] + [c.get("body") or "" for c in i.get("comments", [])])
@@ -125,9 +104,38 @@ def main() -> int:
             "priority": prios[0] if prios else "",
             "risk": risks[0] if risks else "",
             "blocker": "blocker" in labels,
-            "labels": " ".join(l for l in labels if l != a.label),
+            "labels": " ".join(l for l in labels if l != label),
             "fix_prs": " ".join(f"#{p['number']}" for p in i.get("closedByPullRequestsReferences", [])),
         })
+    return rows
+
+
+def main(argv: list[str] | None = None, fetch=gh_issues) -> int:
+    """fetch は Issue を読む関数（テストでは gh を呼ばないものに差し替える）。"""
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--repo", default="Hashimoto-Noriaki/next-article-share-app")
+    ap.add_argument("--label", default="found-in-stg")
+    ap.add_argument("--ledger", type=Path)
+    ap.add_argument("--registry", type=Path, default=REPO / "e2e/playwright-next-article-share-app/test-management")
+    ap.add_argument("--risk", type=Path, default=REPO / "risk/next-article-share-app/priority-table.md")
+    a = ap.parse_args(argv)
+
+    known = registry_ids(a.registry)
+    if not known:
+        print(f"エラー: registry からケース ID を 1 件も読めなかった: {a.registry}", file=sys.stderr)
+        return 1
+    risk = read_risk(a.risk)
+    priority = read_ledger(a.ledger)
+    try:
+        issues = fetch(a.repo, a.label)
+    except (OSError, subprocess.CalledProcessError) as e:
+        print(f"エラー: gh で Issue を読めなかった: {e}", file=sys.stderr)
+        return 1
+    if len(issues) >= ISSUE_LIMIT:
+        print(f"警告: Issue が {ISSUE_LIMIT} 件に達した。古いものが漏れている可能性がある", file=sys.stderr)
+
+    now = datetime.now(timezone.utc)
+    rows = build_rows(issues, known, risk, priority, a.label, now)
 
     meta = [
         {"label": "リポジトリ", "value": a.repo},

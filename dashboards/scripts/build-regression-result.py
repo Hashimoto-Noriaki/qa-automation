@@ -109,6 +109,44 @@ def read_results(path: Path) -> tuple[dict[str, dict], dict]:
     return cases, report.get("stats", {})
 
 
+def build_rows(ledger: list[dict], results: dict[str, dict], registry: dict[str, dict],
+               risk: dict[str, str], env: str, run_at: str) -> list[dict]:
+    """台帳のケース 1 件につき 1 行。台帳に無いケース ID のテストは後ろに足す。"""
+    rows = []
+    seen = set()
+    for r in ledger:
+        cid = r["id"]
+        seen.add(cid)
+        reg = registry.get(cid, {})
+        res = results.get(cid)
+        if res:
+            result = res["result"]
+        elif reg.get("status") == "対象外":
+            result = "manual"
+        else:
+            result = "not_run"
+        rows.append({
+            "id": cid, "area": r.get("area", ""), "title": r.get("title", ""),
+            "priority": r.get("priority", ""), "risk": risk.get(cid, ""),
+            "stg": r.get("stg", ""), "registry": reg.get("status", "未登録"),
+            "result": result,
+            "duration_s": round(res["duration_ms"] / 1000, 1) if res else None,
+            "spec": (res or {}).get("spec") or reg.get("file", ""),
+            "env": env, "run_at": run_at,
+        })
+    for cid, res in sorted(results.items()):
+        if cid in seen:
+            continue
+        reg = registry.get(cid, {})
+        rows.append({
+            "id": cid, "area": "", "title": "（台帳に無い）", "priority": "", "risk": risk.get(cid, ""),
+            "stg": "", "registry": reg.get("status", "未登録"), "result": res["result"],
+            "duration_s": round(res["duration_ms"] / 1000, 1), "spec": res["spec"],
+            "env": env, "run_at": run_at,
+        })
+    return rows
+
+
 def git_commit() -> str:
     try:
         return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO,
@@ -117,7 +155,7 @@ def git_commit() -> str:
         return ""
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--results", type=Path, default=PROJECT / "reports/results.json")
     ap.add_argument("--ledger", type=Path, required=True)
@@ -125,7 +163,7 @@ def main() -> int:
     ap.add_argument("--risk", type=Path, default=REPO / "risk/next-article-share-app/priority-table.md")
     ap.add_argument("--env", required=True, choices=["local", "stg", "prod"])
     ap.add_argument("--app-commit", default="")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
 
     results, stats = read_results(a.results)
     registry = read_registry(a.registry)
@@ -147,38 +185,7 @@ def main() -> int:
             print(f"警告: 結果が 24 時間より古い（実行開始 {run_at}）。古い results.json ではないか確認する", file=sys.stderr)
     except ValueError:
         print("警告: 結果に実行開始の日時が無い", file=sys.stderr)
-    rows = []
-    seen = set()
-    for r in ledger:
-        cid = r["id"]
-        seen.add(cid)
-        reg = registry.get(cid, {})
-        res = results.get(cid)
-        if res:
-            result = res["result"]
-        elif reg.get("status") == "対象外":
-            result = "manual"
-        else:
-            result = "not_run"
-        rows.append({
-            "id": cid, "area": r.get("area", ""), "title": r.get("title", ""),
-            "priority": r.get("priority", ""), "risk": risk.get(cid, ""),
-            "stg": r.get("stg", ""), "registry": reg.get("status", "未登録"),
-            "result": result,
-            "duration_s": round(res["duration_ms"] / 1000, 1) if res else None,
-            "spec": (res or {}).get("spec") or reg.get("file", ""),
-            "env": a.env, "run_at": run_at,
-        })
-    for cid, res in sorted(results.items()):
-        if cid in seen:
-            continue
-        reg = registry.get(cid, {})
-        rows.append({
-            "id": cid, "area": "", "title": "（台帳に無い）", "priority": "", "risk": risk.get(cid, ""),
-            "stg": "", "registry": reg.get("status", "未登録"), "result": res["result"],
-            "duration_s": round(res["duration_ms"] / 1000, 1), "spec": res["spec"],
-            "env": a.env, "run_at": run_at,
-        })
+    rows = build_rows(ledger, results, registry, risk, a.env, run_at)
 
     not_run = sum(1 for r in rows if r["result"] == "not_run")
     if not_run:
