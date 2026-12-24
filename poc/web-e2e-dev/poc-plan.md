@@ -164,3 +164,25 @@ APP_URL=https://article-share-stg.vercel.app npx e2e run
 - ブラウザは同じ置き場（`~/Library/Caches/ms-playwright`）に、バージョンごとの別のディレクトリで入る（e2e は `chromium_headless_shell-1255`、Playwright 1.66 は `-1260`）。上書きし合わない。そのぶんディスクを使う（Chrome Headless Shell で約 107MB）
 - e2e のサンプルを入れたあとで、Playwright の `@smoke` 6 本をステージングに流して全部通った（10.3 秒）。続けて e2e のサンプルも通った（3.0 秒）
 - 注意: e2e と Playwright でブラウザのバージョンが 1 つ違う（Chromium のリビジョン 1255 と 1260）。#106 で実行時間・安定性を比べるときは、この差を結果に書く。e2e が Playwright 1.66 に上がったら、そろえて測り直すかを決める
+
+### No. 3 (A) で読み取りだけのケースをステージングで通す — できた（2026-12-24）
+
+- `tests/smoke/auth.e2e.ts` に AUTH-001〜003 を決定的な書き方（`app` / `screen` / `browser` / `expect`。`agent` は使わない）で書いた。Playwright 版（`tests/smoke/auth.spec.ts`）と同じ期待結果を、同じ文言・プレースホルダーで確かめている
+- 1 回目から 3 本とも通った。続けて 3 回流しても全部通った（全体 4.8〜8.3 秒。Playwright の同じ 3 本は 2.9〜7.6 秒）
+- 設定はコールドスタートを考えて Playwright 版にそろえた（`timeout: 60_000`・`assertionTimeout: 10_000`）。e2e の既定は 120 秒・5 秒
+- タグは `{ tags: ['smoke'] }` で付け、`npx e2e run --tag smoke` で絞れる。`npx e2e list` でテスト名が `[ケースID] タイトル` のまま出る（No. 8 の前半）
+- サンプル（`tests/example.e2e.ts`）は消した
+
+Playwright との書き方の違い（#106 の「実装の手間」「壊れにくさ」に関係する）:
+
+| 項目 | Playwright | e2e |
+| --- | --- | --- |
+| import | `@playwright/test` から `test`・`expect` | `test` は `@e2e-dev/web`（`browser` の型のため）、`expect` は `e2e` |
+| ページ | `page` 1 つ | `app`（開く）・`screen`（探す・操作する）・`browser`（URL・ネットワークなど） |
+| 開く | `page.goto('/x')` | `app.open('/x')` |
+| URL の確認 | `expect(page).toHaveURL(...)` | `expect(browser).toHaveURL(...)` |
+| クリック | `click()` | `tap()`（モバイルと共通の名前） |
+| 文字の一致 | 既定は部分一致 | **既定で完全一致**（`exact: false` で部分一致）。そのため `getByRole('button', 'ログイン')` が「GitHub でログイン」などに当たらず、Playwright 版の `locator('button[type="submit"]').filter(...)` が要らなかった |
+| 複数に当たったとき | 操作・確認でエラー（strict） | 同じ（`LOCATOR_AMBIGUOUS`） |
+
+比べるときの注入（#106。`addInitScript`・`route`）は、e2e の `browser` に `browser.addInitScript`・`browser.route`・`browser.unroute` がある（`node_modules/e2e/docs/reference/web.mdx`）。実際に注入して効くかは #106 で確かめる。記事の削除の確認ダイアログ（No. 4 以降）は `browser.onDialog` で受ける見込み。

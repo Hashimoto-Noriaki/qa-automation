@@ -2,6 +2,9 @@ import type { E2EConfig } from 'e2e';
 import { web } from '@e2e-dev/web';
 
 export default {
+  // サーバーレス（Vercel）のコールドスタートを考えて、Playwright 版（timeout 60 秒・expect 10 秒）にそろえる
+  timeout: 60_000,
+  assertionTimeout: 10_000,
   targets: [{
     engine: web(),
     app: {
