@@ -186,3 +186,27 @@ Playwright との書き方の違い（#106 の「実装の手間」「壊れに�
 | 複数に当たったとき | 操作・確認でエラー（strict） | 同じ（`LOCATOR_AMBIGUOUS`） |
 
 比べるときの注入（#106。`addInitScript`・`route`）は、e2e の `browser` に `browser.addInitScript`・`browser.route`・`browser.unroute` がある（`node_modules/e2e/docs/reference/web.mdx`）。実際に注入して効くかは #106 で確かめる。記事の削除の確認ダイアログ（No. 4 以降）は `browser.onDialog` で受ける見込み。
+
+### No. 4 (A) で書き込みありのケースと後片付け — できた（2026-12-24）
+
+- `tests/regression/login.e2e.ts` に AUTH-007（新規登録 → ログアウト → ログインし直す）を書き、ステージングで通った（1 本 10〜16 秒）
+- fixture は `tests/fixtures.ts`（`test.extend`）。Playwright 版と同じく `testUser`（使い捨ての認証情報）と `loggedInUser`（登録してログイン済みにする）に分けた。`use` のあとに書いた後片付け（ログインできたら退会）は、テストが失敗しても走る
+- 操作は `tests/helpers/auth.ts` に、Playwright 版の `helpers/auth.ts` と同じ手順で書いた
+- **失敗しても後片付けが走るか**: 登録したあとでわざと落とすテストを 2 本（`expect` の失敗・例外）流した。2 本とも落ち、そのあと同じ認証情報でログインを試すとエラーになった（退会済み）。成功した AUTH-007 も後片付けの手順（`afterEach`）が全部 passed。わざと落とすテストは確かめたあとで消した（コミットしていない）
+- データ: ステージングに作ったユーザーはすべて退会済み
+
+Playwright と違ったところ:
+
+| 項目 | Playwright | e2e | 対応 |
+| --- | --- | --- | --- |
+| 後片付けのセッション | `browser.newContext()` で新しいコンテキストを作る | `browser` にコンテキストを作る API が無い | 同じブラウザで `browser.clearCookies()` してからログインし直す |
+| 2 つの待ちを競わせる（ログインの成功か失敗か） | `Promise.race` で書ける | `Promise.race` だと、負けた方の待ちが残って `STEP_NOT_AWAITED` で落ちる（すべての手順を `await` しきる決まり） | `loggedIn.or(rejected).waitFor()` で 1 つの待ちにし、どちらかを `isVisible()` で見る |
+| URL を関数で待つ | `waitForURL((url) => ...)` | 関数は受け付けない（`INVALID_ARGUMENT`） | 正規表現で待つ（例: `/^(?!.*\/settings).*$/`） |
+| ダイアログ | `page.once('dialog', ...)` | `browser.onDialog('accept')`（解除の関数が返る） | そのまま置き換えられた |
+| `@smoke` のテストで書き込み系の fixture を使わせない | fixture の中で `testInfo.tags` を見て例外にする | fixture からテストのタグを読む API が見当たらない | 入れていない。本番は `--tag smoke` だけを流し、さらに下の許可制でスキップされるので、書き込みは起きない |
+
+### No. 5 書き込みの許可制（`WRITABLE_HOSTS` に当たるもの） — できた（2026-12-24）
+
+- `tests/fixtures.ts` の `testUser` で、`app.baseUrl` のホストが許可リストに無ければ `test.skip(...)` する。許可リストは Playwright のプロジェクトの `environments.json`（local / stg）から作り、二重に持たない（`127.0.0.1` も許可）
+- 本番の代わりに `APP_URL=https://example.com` で流した。AUTH-007 はスキップされ（理由: 「example.com は書き込み許可リスト（tests/fixtures.ts）に無いため…」）、記録された手順は 0 件（画面を 1 つも開いていない）。後片付けも走らない（`use` の前でスキップするため）。終了コードは 0
+- 本番の URL は使っていない（本番には向けない決まりのため）
