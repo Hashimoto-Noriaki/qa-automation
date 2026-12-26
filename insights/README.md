@@ -13,8 +13,9 @@
 ```text
 insights/
   industry/
-    sources.md          # 情報源の一覧（日本の会社の QA チームの節を含む）
+    sources.md          # 情報源の一覧（日本の会社の QA チーム・海外の会社・定番の技術記事・個人の節を含む）
     jp-qa-teams.md      # 日本の会社の QA チームとこのリポジトリのやり方の比較（月で区切らず書き足す）
+    overseas-qa.md      # 海外の会社・個人・定番の記事とこのリポジトリのやり方の比較（同上）
     YYYY/
       YYYY-MM.md        # 月ごとのまとめ
       README.md         # その年のまとめ（年末に書く）
