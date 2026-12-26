@@ -66,3 +66,25 @@
 | ISTQB | <https://istqb.org/> | 資格・標準 | 開催時 | シラバスの改訂（JSTQB の元） | 使う | 2026-12-20 |
 | EuroSTAR | <https://conference.eurostarsoftwaretesting.com/> | カンファレンス | 開催時 | 欧州のテストのカンファレンス | 使う | 未確認 |
 | Test Guild | <https://testguild.com/> | ポッドキャスト・記事 | 毎月 | テスト自動化・AI × テストのインタビュー | 使う | 未確認 |
+
+## 定番の技術記事
+
+テストの考え方の定番になっている記事（#114）。古くても今も参照されているものを入れ、頻度は決めない（月ごとのまとめや比べる表で考え方を引くときに読む）。2026-12-26 に 1 件ずつ開いて、題・著者・公開日を確かめた。
+
+- 公開日は記事に書かれている日。改訂の記録がある記事は最後の改訂の日も書く
+- 確認の列の「題・日付のみ」は、ページは開けたが本文を取れず、題・著者・日付だけを確かめたもの。要点を書くときに読み直す
+- 開けなかったもの: Cindy Sridharan「Testing in Production, the safe way」（Medium。403 で開けなかったので入れていない）
+
+| 記事 | 著者 | URL | 公開 | テーマ | このリポジトリでの使いどころ | 確認 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Test Pyramid | Martin Fowler | <https://martinfowler.com/bliki/TestPyramid.html> | 2012-05-01（改訂 2017-11-15） | テストの粒度ごとの数の配分。UI を通すテストは少なく | 外部 E2E だけを持つこのリポジトリの立ち位置を説明するとき | 2026-12-26 |
+| The Practical Test Pyramid | Ham Vocke | <https://martinfowler.com/articles/practical-test-pyramid.html> | 2018-02-26 | テストピラミッドを実際のサービスでどう組むか（単体・結合・契約・UI・E2E） | 同上。e2e で何を持ち、何をアプリ側に任せるか | 2026-12-26 |
+| Eradicating Non-Determinism in Tests | Martin Fowler | <https://martinfowler.com/articles/nonDeterminism.html> | 2011-04-14 | Flaky なテストはすぐ隔離して直す。原因の分類（分離不足・非同期・外部サービス・時刻・資源の漏れ） | e2e のステージングでの失敗の切り分け、ダッシュボードの失敗の分類 | 2026-12-26 |
+| Contract Test | Martin Fowler | <https://martinfowler.com/bliki/ContractTest.html> | 2011-01-12（改訂 2018-01-01） | テストダブルが本物のサービスと同じ形を返すかを定期的に確かめる | 外部の API に頼るテストを作るときの考え方 | 2026-12-26 |
+| Testing Strategies in a Microservice Architecture | Toby Clemson | <https://martinfowler.com/articles/microservice-testing/> | 2014-11-18 | マイクロサービスでの単体・結合・コンポーネント・契約・E2E の分け方（スライド形式） | 同上 | 2026-12-26（目次のみ） |
+| Just Say No to More End-to-End Tests | Mike Wacker（Google Testing Blog） | <https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html> | 2015-04-22 | E2E を増やしすぎない。コメント欄では反対の意見も多い | 外部 E2E を足すかどうかの判断。反対の意見も合わせて読む | 2026-12-26（題・日付のみ） |
+| Flaky Tests at Google and How We Mitigate Them | John Micco（Google Testing Blog） | <https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html> | 2016-05-27 | 大規模なテストでの Flaky の扱い（再実行・CI の関門から外す） | e2e の再実行の方針 | 2026-12-26（題・日付のみ） |
+| Test Flakiness - One of the main challenges of automated testing | George Pirocanac（Google Testing Blog） | <https://testing.googleblog.com/2020/12/test-flakiness-one-of-main-challenges.html> | 2020-12-16 | Flaky の原因の分類と切り分けの手順 | 失敗の分類（製品の不具合か、テスト・環境の問題か） | 2026-12-26（題・日付のみ） |
+| Write tests. Not too many. Mostly integration. | Kent C. Dodds | <https://kentcdodds.com/blog/write-tests> | 2019-07-13 | 網羅率より安心の量で考える。結合テストを中心に | テストの量の決め方 | 2026-12-26 |
+| The Testing Trophy and Testing Classifications | Kent C. Dodds | <https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications> | 2021-06-03 | Testing Trophy は費用対効果の目安。分類の呼び方より、安心・速さ・信頼できる失敗が大事 | 同上 | 2026-12-26 |
+| Software Engineering at Google 11 章 Testing Overview | Adam Bender（編 Tom Manshreck） | <https://abseil.io/resources/swe-book/html/ch11.html> | 記載なし（本は 2020 年） | テストをサイズ（使う資源）とスコープ（見る範囲）で分ける。単体・結合・E2E の目安の比率 | テストの分類と、risk/ の優先度との対応 | 2026-12-26 |
