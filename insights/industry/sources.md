@@ -67,6 +67,32 @@
 | EuroSTAR | <https://conference.eurostarsoftwaretesting.com/> | カンファレンス | 開催時 | 欧州のテストのカンファレンス | 使う | 未確認 |
 | Test Guild | <https://testguild.com/> | ポッドキャスト・記事 | 毎月 | テスト自動化・AI × テストのインタビュー | 使う | 未確認 |
 
+## 海外の会社の QA・テスト
+
+事業会社がテスト・品質について書いたもの（#114）。観点は日本の会社の表と同じ。2026-12-27 に、各社のエンジニアリングブログのテストのタグ・検索のページを開いて、2026 年のテスト・品質の記事の数と最新の記事を数えた。自動の取得を断るサイト（Netflix・Shopify・Atlassian）は Chrome で開いた。
+
+- 発信の量: 日本の会社の表と同じ（`多い` は 2026 年に 5 件以上、`ある` は 1〜4 件）
+- 会社の名前は出典として書くだけで、良い・悪いの評価はしない
+
+| 会社 | 主な発信先 | 発信の量 | 2026 年のテスト・品質の記事 | 最新の記事 | 確認 |
+| --- | --- | --- | --- | --- | --- |
+| Google | <https://testing.googleblog.com/> | 多い | 8 件（ブログ全体。Testing on the Toilet の短い記事が中心） | 2026-10-05 Two-Way Doors: Don't Code Yourself into a Corner | 2026-12-27 |
+| GitLab | <https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/developer-experience/> （ハンドブック。品質の部門のページは無くなり、Developer Experience にまとめられた） | ある | ブログではなくハンドブック。Test Governance のグループは廃止され、テストは機能のチームが持つ。CI の失敗の分類・テストの所要時間・Flaky の率などの指標を公開している | 2026-12-07 ハンドブックの更新（Developer Experience の目標。エージェントでの開発を前提にする） | 2026-12-27 |
+| Slack | <https://slack.engineering/?s=testing> （テストのカテゴリーは無く、検索） | ある | 1 件（検索の 1 ページ目） | 2026-06-11 Agentic Testing: Where Agents Fit in the E2E Testing Stack | 2026-12-27 |
+| Meta | <https://engineering.fb.com/category/developer-tools/> （テストのカテゴリーは無い） | ある | 1 件 | 2026-10-15 Sapienz（テストの自動生成）が ISSTA 2026 の Impact Paper Award を受けた記事 | 2026-12-27 |
+| Airbnb | <https://airbnb.tech/> （テストのトピックは無い） | ある | 1 件 | 2026-10-06 Beyond synthetic testing（本番の DB の負荷を記録して再生する） | 2026-12-27 |
+
+入れなかったもの（2026-12-27 に確認。テスト・品質の発信が見当たらない、または更新が止まっている）:
+
+| 会社 | 見たところ | 理由 |
+| --- | --- | --- |
+| Uber | <https://www.uber.com/en-US/blog/engineering/> | テストのカテゴリーが無く、2026 年の記事の題にテストが無い。近いのは 2026-12-03 の本番での切り替えの検証の記事 |
+| Spotify | <https://engineering.atspotify.com/tag/testing> | testing タグはあるが、出てくるのは A/B テストの統計の記事（2026-09-08）だけ |
+| Netflix | <https://netflixtechblog.com/search?q=testing> | testing のトピックが無く、検索で出たのは A/B テストの記事だけ |
+| Shopify | <https://shopify.engineering/> | テストのトピックが無い（`/topics/testing` は 404）。トップに出る記事にもテストの記事が無い |
+| Atlassian | <https://www.atlassian.com/blog> | エンジニアリングのブログが全体のブログに統合され、トップにテスト・品質の記事が無い |
+| Microsoft（Playwright のチーム） | <https://dev.to/playwright> ・ <https://playwright.dev/community/conference-videos> | ブログの最新は 2024-09、動画の一覧は 2025 年まで。Playwright の変更は上の「海外」の表のリリースで見る |
+
 ## 定番の技術記事
 
 テストの考え方の定番になっている記事（#114）。古くても今も参照されているものを入れ、頻度は決めない（月ごとのまとめや比べる表で考え方を引くときに読む）。2026-12-26 に 1 件ずつ開いて、題・著者・公開日を確かめた。
