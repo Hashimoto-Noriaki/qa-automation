@@ -29,6 +29,8 @@
 
 `e2e/` に移す・Maestro と入れ替えるかは、結果を見てから決める。
 
+Web（next-article-share-app）は Playwright のままにし、e2e はモバイルの候補として試す（2026-12-24 決定。理由は [Web の PoC](../web-e2e-dev/poc-plan.md) の「Web とモバイルの道具の分け方」）。
+
 ## Maestro の PoC との関係
 
 対象（エルメの公式 LINE）と安全のルールは Maestro の PoC と同じものを使う。着手の条件（テスト用の公式アカウント・規約の確認）もそのまま引き継ぎ、そろうまで LINE アプリには流さない。

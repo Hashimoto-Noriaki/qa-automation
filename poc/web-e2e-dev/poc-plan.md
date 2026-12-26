@@ -4,6 +4,15 @@
 
 Playwright（`e2e/playwright-next-article-share-app`）と数値で比べるのは [#106](https://github.com/Hashimoto-Noriaki/qa-automation/issues/106)。この PoC は、その前に **このアプリ・この環境で使えるか** だけを見る。スマホの PoC は [`../mobile-e2e-dev/poc-plan.md`](../mobile-e2e-dev/poc-plan.md)（#101）。
 
+## Web とモバイルの道具の分け方（2026-12-24 決定）
+
+- **Web は Playwright のまま**。next-article-share-app の外部 E2E（`e2e/playwright-next-article-share-app`、54 本）は Playwright で書き続け、e2e には移さない
+- **モバイル（ネイティブアプリ）は Playwright 以外**。Playwright はスマホ幅・モバイルブラウザのエミュレーションはできるが、LINE のようなアプリは操作できない。e2e（#101、[`../mobile-e2e-dev/poc-plan.md`](../mobile-e2e-dev/poc-plan.md)）と Maestro（#46）のどちらにするかは、それぞれの PoC の結果で決める（まだ決めていない）
+- 理由: Web は Playwright に実績があり、No. 3〜5 で e2e の決定的な書き方に Playwright を上回る点が見つからなかった（決まりが厳しい・0.x・`@smoke` のガードを入れられない、など。下の「結果」）。e2e の「Web とモバイルを同じ書き方で書ける」利点は失うが、テストする相手が別のアプリなので、同じテストを使い回す場面がほとんど無い
+- 分けても、次はそろえる: テスト名を `[ケースID] タイトル` にし、registry で自動化の状況を持つ・結果を機械が読める形（JSON）で出してダッシュボード（#23）に同じ形で載せる・安全のルール（本番に書き込まない・テスト用のアカウントだけ・AI に送る画面に気をつける）・ESLint と Prettier はルートの設定を使う
+
+これに合わせて、#106 の問いは「Web を e2e に移すか」ではなく **「Web は Playwright のままで、e2e のエージェントの書き方（`agent.act` / `agent.assert`）を一部で使う価値があるか」** にする。比べ方（3 通り・測る項目・重み）は変えない。価値があれば、壊れやすい画面や意味の上の確認だけを e2e で書く使い分けを考える。
+
 ## e2e とは（Web の場合）
 
 - Playwright の上で動く TypeScript のテストランナー。`@e2e-dev/web` が `playwright-core` を持つ
@@ -61,7 +70,7 @@ APP_URL=https://article-share-stg.vercel.app npx e2e run
 
 ## #106 の比較の計画
 
-この PoC（#125）に合格したら、同じケースを 3 通り（Playwright・e2e の (A) 決定的な書き方・e2e の (B) エージェントの書き方）で書いて数値で比べる（[#106](https://github.com/Hashimoto-Noriaki/qa-automation/issues/106)）。好みで決めないよう、**ケース・測り方・重み・点数の出し方は測り始める前に確定する**。対象のケースと重みは 2026-12-24 に確定した（リスクベースドテストの考え方で、認証を中心に R1・R2 を優先する）。ほかは「（案）」のものを測り始める前に確定する。#125 で使えないと分かったら、この比較はしない。
+この PoC（#125）に合格したら、同じケースを 3 通り（Playwright・e2e の (A) 決定的な書き方・e2e の (B) エージェントの書き方）で書いて数値で比べ、(B) を一部で使う価値があるかを決める（上の「Web とモバイルの道具の分け方」）（[#106](https://github.com/Hashimoto-Noriaki/qa-automation/issues/106)）。好みで決めないよう、**ケース・測り方・重み・点数の出し方は測り始める前に確定する**。対象のケースと重みは 2026-12-24 に確定した（リスクベースドテストの考え方で、認証を中心に R1・R2 を優先する）。ほかは「（案）」のものを測り始める前に確定する。#125 で使えないと分かったら、この比較はしない。
 
 ### 対象のケース（2026-12-24 確定）
 
@@ -139,7 +148,7 @@ APP_URL=https://article-share-stg.vercel.app npx e2e run
 
 ### e2e のプロジェクトの作り方
 
-- PoC のあいだは `poc/web-e2e-dev/` で書く。e2e に移すことになったら `e2e/e2e-next-article-share-app` にする（#106 で決定）
+- PoC のあいだは `poc/web-e2e-dev/` で書く。(B) を一部で使うことになったら `e2e/e2e-next-article-share-app` に置く（#106 で決定）
 - 移すときは、最初から ESLint（ルートの `lint/eslint.base.mjs`）・Prettier（ルートの `.prettierrc.json`）・型チェックを入れる（#109 の残り）。e2e が公式の ESLint の設定を出しているかも確かめる
 - 書き込みの許可制（`WRITABLE_HOSTS` に当たるもの）は #125 の No. 5 で作り、比較でもそれを使う
 
