@@ -2,7 +2,7 @@
 #
 # どれもアプリ（next-article-share-app）にもステージングにも接続しない。
 # exploratory の自己テストは、罠のダミーアプリを 127.0.0.1 で立てて巡回するだけ。
-# dashboards・risk のスクリプトのテストも、tests/fixtures/ の入力の例だけを読む（gh も呼ばない）。
+# dashboards・risk・insights/security のスクリプトのテストも、tests/fixtures/ の入力の例だけを読む（gh もネットワークも使わない）。
 # 変更したファイルだけでなく、毎回リポジトリ全体を見る（関係ない PR で落ちないよう、指摘は 0 件に保つ）。
 #
 # master は ruleset「master: 静的なチェックを必須にする（#109）」で、下の 5 つの job を必須にしている（落ちた PR はマージできない）。
@@ -107,5 +107,7 @@ jobs:
       - run: python3 -m unittest discover -s dashboards/tests -v
       # build-priority.py（#111）
       - run: python3 -m unittest discover -s risk/tests -v
+      # fetch-security-news.py（#126）。リリースの判断のスクリプトではないが、job を足すと ruleset も直す必要があるので、同じ Python のテストとしてここで流す
+      - run: python3 -m unittest discover -s insights/security/tests -v
       # qa-decision の判定（qdFindings・verdict）。ページの控えの HTML から計算を取り出して Node の標準のテストで流す
       - run: node --test 'dashboards/tests/*.test.mjs'

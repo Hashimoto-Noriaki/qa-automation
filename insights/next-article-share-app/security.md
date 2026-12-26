@@ -2,6 +2,32 @@
 
 アプリが使っている技術のセキュリティの勧告・脆弱性・権限の不具合の事例。書式は [insights の README](../README.md#next-article-share-appテーマmd)。新しいものを上に足す。
 
+## 2026-12-27 の確認
+
+[セキュリティのニュースの 2026-12 のまとめ](../security/2026/2026-12.md)（#126）で当たったもの。アプリの commit は前回と同じ `2d77cb8`（`next` 15.5.29）。「影響」はアプリのコードを読んで判断し、ステージング・本番に向けて試してはいない。
+
+### Next.js: 12 月のセキュリティリリース（15.5.31、2026-12-15）
+
+- 出典: <https://nextjs.org/blog/december-2026-security-release> （Next.js のブログ、2026-12-15）。勧告は Next.js のリポジトリの勧告（`gh api /repos/vercel/next.js/security-advisories/<ID>`）で影響の範囲を確かめた。2026-12-27 の時点では GitHub Advisory Database（グローバル）にまだ載っていない
+- 取った日: 2026-12-27
+- 分類: 勧告
+- 重大度: 高 5 件・中 3 件（下の表）
+- 影響するバージョン: 15.x は 15.5.29 以下（勧告によって下限は 15.0.0・15.2.1・15.5.0）。15.5.31 で直った。アプリは 15.5.29 で 8 件とも**当たる**
+- 要点: 下の表の 8 件。あわせて、middleware（Proxy）のすり抜けは今回から脆弱性として扱わず、普通のバグとして直す（認可は Server Components・Server Actions・Route Handlers などデータに近い所でする前提）
+- アプリへの影響: **あるかもしれない**（2 件）。下の表
+- 次の行動: Issue にする候補（`next` を 15.5.31 以上に上げる。[app#539](https://github.com/Hashimoto-Noriaki/next-article-share-app/issues/539) と同じ依存の更新でまとめるか、ユーザーに確認する）
+
+| 勧告 | 重大度 | 内容 | アプリへの影響 |
+| --- | --- | --- | --- |
+| GHSA-4f2j-f7g9-g3gf | 高 | Server Action のリダイレクトの連鎖で、プラットフォームの資格情報が攻撃者のオリジンに漏れる | 無い見込み。Server Action からのリダイレクトはログアウト（`auth.action.ts` の `signOut({ redirectTo: '/login' })`）だけで、行き先の `/login` が外のオリジンへさらにリダイレクトすることは無い（middleware がログイン中の人を送るのは `/articles`）。勧告の条件の「アプリの中のパスを経て、攻撃者のオリジンへリダイレクトする」連鎖が作れない |
+| GHSA-rq6j-fh97-5944 | 高 | `distDir` を公開のディレクトリと重ねると、ビルドの成果物と Server Action の暗号鍵が見える | 無い。`next.config.ts` に `distDir` が無い（既定の `.next`） |
+| GHSA-88fg-wmqf-r2vf | 高 | ストリーミングの GET の Route Handler への HEAD で、メモリを上限なく使う | 無い見込み。Route Handler は `api/auth/[...nextauth]`・`api/upload` だけで、自分で書いたストリーミングの GET は無い |
+| GHSA-8887-pcm3-cj28 | 高 | 画像の最適化で、細工した TIFF でサービス停止 | **あるかもしれない**。`next/image` を 4 か所で使い、`remotePatterns` に `res.cloudinary.com` がある。利用者がアップロードした画像（Cloudinary）は「攻撃者が中身を決められる、許可されたオリジンの画像」に当たる。Vercel の画像の最適化が Next.js の最適化の処理を通るかは未確認。Cloud Run に移ると自分のサーバーで処理するので当たる |
+| GHSA-7v27-pfr2-q832 | 高 | 画像の最適化で、縦横比が極端な PNG でサービス停止 | **あるかもしれない**。上と同じ |
+| GHSA-v7pf-f7p7-pj9g | 中 | App Router で、別オリジンへの `Link` の先読みで XSS | 無い見込み。`Link` の `href` はアプリが組み立てた内部のパスだけ。記事の本文の Markdown のリンクは `react-markdown` の `<a>` で、`Link` ではない |
+| GHSA-v3w4-h9c5-whmh | 中 | 同じ名前のクエリのパラメーターを重ねて、middleware の認可をすり抜ける | 無い。middleware の認可（`auth.config.ts` の `authorized`）は `nextUrl.pathname` だけを見ていて、クエリで判断していない。各画面・Server Actions も `session?.user?.id` で確かめている（2026-12-21 の確認） |
+| GHSA-ccxq-p9j9-rxm5 | 中 | Turbopack のフォントの取得が、侵害された認証局を信用する | 無い見込み。ビルドのときの通信の話で、動いているアプリへの攻撃ではない |
+
 ## 2026-12-21 の確認
 
 [GitHub Advisory Database](https://github.com/advisories) で、アプリの `package-lock.json`（`2d77cb8`、いまのステージングと同じ commit）のバージョンに当たる勧告を引いた（`gh api "/advisories?ecosystem=npm&affects=<パッケージ>@<バージョン>"`）。

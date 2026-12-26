@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>例</title>
+  <item><title>Reactive streams library flaw</title><link>https://example.com/security/1</link><description>not about the UI library</description><pubDate>Tue, 15 Dec 2026 18:00:00 GMT</pubDate></item>
+  <item><title>React Server Components bug</title><link>https://example.com/news/2</link><description>affects react</description><pubDate>Wed, 16 Dec 2026 18:00:00 GMT</pubDate></item>
+  <item><title>npm サプライチェーン攻撃</title><link>https://example.com/security/3</link><pubDate>Thu, 17 Dec 2026 01:00:00 GMT</pubDate></item>
+</channel></rss>
