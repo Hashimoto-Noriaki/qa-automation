@@ -8,6 +8,7 @@
 # master は ruleset「master: 静的なチェックを必須にする（#109）」で、下の 5 つの job を必須にしている（落ちた PR はマージできない）。
 # 必須のチェックは job の name で結び付くので、name を変える・job を足す/消すときは ruleset も直す
 # （Settings → Rules → Rulesets。直さないと、古い名前のチェックを待ち続けてどの PR もマージできなくなる）。
+# ローカルでは skill の ci-check（.claude/skills/ci-check/SKILL.md）がこのファイルを読んで同じチェックを流す。
 name: Lint
 
 on:
