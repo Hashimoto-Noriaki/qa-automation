@@ -24,7 +24,7 @@
 | CISA KEV（悪用が確認された脆弱性） | <https://www.cisa.gov/known-exploited-vulnerabilities-catalog> | <https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json> | kev | キーワード | 実際に悪用されている脆弱性。優先度を上げる根拠になる | 使う | 2026-12-27 |
 | Node.js の脆弱性の報告 | <https://nodejs.org/en/blog/vulnerability> | <https://nodejs.org/en/feed/vulnerability.xml> | rss | すべて | アプリ・e2e・CI が動く Node.js のセキュリティリリース | 使う | 2026-12-27 |
 | Next.js のブログ | <https://nextjs.org/blog> | <https://nextjs.org/feed.xml> | rss | すべて | セキュリティリリースの解説はここに出る（月に数件なので全件見る） | 使う | 2026-12-27 |
-| GitHub Blog（Security） | <https://github.blog/security/> | <https://github.blog/security/feed/> | rss | URL: `/security/` | npm・GitHub Actions のサプライチェーンの対策の変更・GitHub のセキュリティの事故の報告。フィードにはセキュリティ以外の記事も入るので、URL で絞る | 使う | 2026-12-27 |
+| GitHub Blog（Security） | <https://github.blog/security/> | <https://blog.github.com/feed/> | rss | URL: `/security/` | npm・GitHub Actions のサプライチェーンの対策の変更・GitHub のセキュリティの事故の報告。Security のフィード（`github.blog/security/feed/`）は全記事のフィードに転送されるので、全記事のフィードを URL で絞る | 使う | 2026-12-27 |
 | The Hacker News | <https://thehackernews.com/> | <https://feeds.feedburner.com/TheHackersNews> | rss | キーワード | セキュリティのニュース全般。件数が多いのでキーワードで絞る | 使う | 2026-12-27 |
 | BleepingComputer | <https://www.bleepingcomputer.com/> | <https://www.bleepingcomputer.com/feed/> | rss | キーワード | 同上 | 使う | 2026-12-27 |
 | Vercel のセキュリティの告知 | <https://vercel.com/changelog> | - | 手で | - | ホスティングの勧告。changelog のフィードは件数が多くセキュリティ以外が大半なので、月ごとのまとめのときに開く | 使う | 未確認 |

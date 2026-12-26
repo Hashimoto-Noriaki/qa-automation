@@ -5,10 +5,12 @@
 """
 from __future__ import annotations
 
+import http.client
 import importlib.util
 import sys
 import unittest
 import urllib.error
+import urllib.request
 from datetime import date
 from pathlib import Path
 
@@ -42,7 +44,10 @@ ROUTES = {
 
 def fake_get(url: str):
     if url.startswith("https://api.github.com/advisories?type=reviewed"):
-        assert "ecosystem=npm" in url and "published=2026-12-01..2026-12-31" in url, url
+        assert "published=2026-12-01..2026-12-31" in url, url
+        if "ecosystem=actions" in url:
+            return (FIX / "ghsa-page1.json").read_bytes(), {}
+        assert "ecosystem=npm" in url, url
         return (FIX / "ghsa-page1.json").read_bytes(), {"link": f'<{PAGE2}>; rel="next"'}
     if url in ROUTES:
         return (FIX / ROUTES[url]).read_bytes(), {}
@@ -58,12 +63,12 @@ class ParseSourcesTest(unittest.TestCase):
         cfg = config()
         self.assertEqual(
             [s.name for s in cfg.sources],
-            ["RDF の例", "RSS の例", "URL で絞る例", "Atom の例", "KEV の例", "GHSA の例", "壊れた例"],
+            ["RDF の例", "RSS の例", "URL で絞る例", "壊れた例", "Atom の例", "KEV の例", "GHSA の例", "GHSA をキーワードで絞る例"],
         )
         self.assertEqual([s.name for s in cfg.manual], ["手の例"])
         self.assertEqual(cfg.sources[0].feed, "https://example.jp/rss.rdf")
         self.assertEqual(cfg.sources[0].region, "日本")
-        self.assertEqual(cfg.sources[5].feed, "npm")
+        self.assertEqual(cfg.sources[6].feed, "npm")
 
     def test_キーワードとパッケージ(self):
         cfg = config()
@@ -95,9 +100,14 @@ class ParseFeedTest(unittest.TestCase):
         self.assertEqual(items[1].published.date(), date(2026, 12, 16))
 
     def test_atom(self):
-        (it,) = m.parse_atom((FIX / "feed.atom").read_bytes())
+        it, _ = m.parse_atom((FIX / "feed.atom").read_bytes())
         self.assertEqual(it.url, "https://example.com/atom/1")
         self.assertEqual(it.published.date(), date(2026, 12, 5))
+
+    def test_atomのxhtmlの要約は子要素のテキストも取る(self):
+        _, it = m.parse_atom((FIX / "feed.atom").read_bytes())
+        self.assertEqual(it.summary, "This week: a Next.js advisory")
+        self.assertEqual(m.keyword_hits(it, ["Next.js"]), ["Next.js"])
 
     def test_kev(self):
         items = m.parse_kev((FIX / "kev.json").read_bytes())
@@ -109,11 +119,73 @@ class ParseFeedTest(unittest.TestCase):
         self.assertEqual(items[0].packages, ["next"])
         self.assertEqual(items[0].title, "Next.js: cache poisoning（GHSA-aaaa-bbbb-cccc、CVE-2026-1111）")
         self.assertEqual(items[1].title, "next-mdx: XSS（GHSA-dddd-eeee-ffff）")
+        # キーワードで絞るときのために、要約・ID・パッケージを照合に使う
+        self.assertIn("Next.js: cache poisoning", items[0].haystack)
+        self.assertIn("CVE-2026-1111", items[0].haystack)
+
+    def test_JSONの形が違えばValueError(self):
+        for data in (b'{"vulnerabilities": null}', b"[]", b'{"vulnerabilities": [null]}'):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                m.parse_kev(data)
+        for data in (b"[null]", b"{}", b'[{"vulnerabilities": "x"}]'):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                m.parse_ghsa(data)
+
+    def test_空の配列は受け付ける(self):
+        self.assertEqual(m.parse_kev(b'{"vulnerabilities": []}'), [])
+        self.assertEqual(m.parse_ghsa(b"[]"), [])
 
     def test_next_link(self):
         self.assertEqual(m.next_link(f'<{PAGE2}>; rel="next", <https://x/last>; rel="last"'), PAGE2)
         self.assertIsNone(m.next_link('<https://x/1>; rel="prev"'))
         self.assertIsNone(m.next_link(""))
+
+    def test_next_linkがAPIの外を指していたらたどらない(self):
+        for url in ("https://evil.example/advisories?page=2", "https://api.github.com/repos/x?page=2"):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                m.next_link(f'<{url}>; rel="next"')
+
+
+class SafetyTest(unittest.TestCase):
+    def redirect(self, old, new):
+        req = urllib.request.Request(old, headers={"Authorization": "Bearer x"})
+        return m.SameHostRedirect().redirect_request(req, None, 302, "Found", {}, new)
+
+    def test_同じホストへのhttpsの転送には従う(self):
+        self.assertEqual(self.redirect("https://a.example/feed", "https://a.example/feed2").full_url, "https://a.example/feed2")
+
+    def test_別のホストやhttpへの転送には従わない(self):
+        for new in ("https://b.example/feed", "http://a.example/feed"):
+            with self.subTest(new=new), self.assertRaises(urllib.error.URLError):
+                self.redirect("https://a.example/feed", new)
+
+    def test_https以外には接続しない(self):
+        with self.assertRaises(ValueError):
+            m.http_get("http://example.com/feed")
+
+    def test_GHSAはページの上限で打ち切ったら取りこぼしを書く(self):
+        calls = []
+
+        def endless(url):
+            calls.append(url)
+            return b"[]", {"link": f'<{PAGE2}>; rel="next"'}
+
+        items, gap = m.fetch_ghsa("npm", SINCE, UNTIL, endless)
+        self.assertEqual(len(calls), m.GHSA_MAX_PAGES)
+        self.assertEqual(items, [])
+        self.assertIn("ページの上限", gap)
+
+    def test_本文の途中で切れても次の情報源に進む(self):
+        cfg = config()
+
+        def incomplete(url):
+            if url == "https://example.jp/rss.rdf":
+                raise http.client.IncompleteRead(b"partial", 100)
+            return fake_get(url)
+
+        out = m.run(cfg, SINCE, UNTIL, date(2026, 12, 27), get=incomplete)
+        self.assertIn("- 取れなかった: IncompleteRead", out)
+        self.assertIn("React Server Components bug", out)
 
 
 class KeywordTest(unittest.TestCase):
@@ -172,11 +244,18 @@ class RunTest(unittest.TestCase):
     def test_取れなかった情報源はエラーを書いて続ける(self):
         self.assertIn("- 取れなかった: URLError", self.section("壊れた例"))
         self.assertIn("| 壊れた例 | すべて | 0 | 取れなかった | - |", self.out)
-        self.assertIn("### Atom の例", self.out)
+        # 壊れた例より後の情報源も、見出しだけでなく記事まで出る
+        self.assertIn("Vercel security bulletin", self.section("Atom の例"))
+        self.assertIn("CVE-2025-29927", self.section("KEV の例"))
+
+    def test_GHSAをキーワードで絞れる(self):
+        s = self.section("GHSA をキーワードで絞る例")
+        self.assertIn("Next.js: cache poisoning", s)
+        self.assertNotIn("next-mdx", s)
 
     def test_期間の始まりまでさかのぼれないフィードは取りこぼしありにする(self):
         # feed.atom はいちばん古いものが 2026-12-05 なので、12-01 からの期間では取りこぼしがある
-        self.assertIn("| Atom の例 | すべて | 1 | 1 | あり（2026-12-05 より前） |", self.out)
+        self.assertIn("| Atom の例 | すべて | 2 | 2 | あり（2026-12-05 より前） |", self.out)
         # feed.rdf は 11-30 まであるので取りこぼしは無い
         self.assertIn("| RDF の例 | すべて | 1 | 1 | - |", self.out)
         # GHSA は期間で引くので見ない

@@ -14,11 +14,14 @@
 - 出力は下書きで、そのままコミットしない。読んで、関係のあるものだけを
   insights/security/YYYY/YYYY-MM.md に書式どおりに書く。
 - 送るのは公開のフィードへの GET だけ（GitHub の API には、環境変数 GITHUB_TOKEN があれば付ける）。
+  接続先は https だけで、転送（リダイレクト）は元と同じホストにだけ従う。GHSA の次のページも
+  https://api.github.com/advisories のものだけをたどる（応答の内容で、設定していない宛先に接続しないため）。
 - 標準ライブラリだけを使う。
 """
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import re
@@ -30,6 +33,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 SOURCES = HERE.parent / "sources.md"
@@ -39,6 +43,7 @@ BULLET_CODE = re.compile(r"^- `([^`]+)`\s*$")
 USER_AGENT = "qa-automation-insights/1.0 (+https://github.com/Hashimoto-Noriaki/qa-automation)"
 TIMEOUT = 30
 GHSA_MAX_PAGES = 20
+GHSA_API = "https://api.github.com/advisories"
 SUMMARY_MAX = 160
 
 NS = {
@@ -133,8 +138,8 @@ def parse_sources(text: str) -> Config:
 # ---------- フィードを読む ----------
 
 
-def parse_date(text: str | None) -> datetime | None:
-    if not text:
+def parse_date(text: object) -> datetime | None:
+    if not isinstance(text, str) or not text:
         return None
     text = text.strip()
     try:
@@ -160,7 +165,10 @@ def _text(el: ET.Element | None, path: str) -> str:
     if el is None:
         return ""
     found = el.find(path, NS)
-    return (found.text or "").strip() if found is not None and found.text else ""
+    if found is None:
+        return ""
+    # Atom の type="xhtml" は本文が子要素（<div>）に入るので、子孫のテキストもつなぐ
+    return "".join(found.itertext()).strip()
 
 
 def parse_rdf(data: bytes) -> list[Item]:
@@ -222,10 +230,19 @@ def parse_atom(data: bytes) -> list[Item]:
     return items
 
 
+def _objects(value: object, what: str) -> list[dict]:
+    """JSON の配列で、要素がすべてオブジェクトであることを確かめる。違えば ValueError（情報源ごとのエラーになる）。"""
+    if not isinstance(value, list) or not all(isinstance(v, dict) for v in value):
+        raise ValueError(f"{what} の形が想定と違う（オブジェクトの配列ではない）")
+    return value
+
+
 def parse_kev(data: bytes) -> list[Item]:
     doc = json.loads(data)
+    if not isinstance(doc, dict):
+        raise ValueError("KEV の形が想定と違う（オブジェクトではない）")
     items = []
-    for v in doc.get("vulnerabilities", []):
+    for v in _objects(doc.get("vulnerabilities"), "KEV の vulnerabilities"):
         cve = v.get("cveID", "")
         title = f"{cve} {v.get('vendorProject', '')} {v.get('product', '')}: {v.get('vulnerabilityName', '')}"
         items.append(
@@ -242,22 +259,25 @@ def parse_kev(data: bytes) -> list[Item]:
 
 def parse_ghsa(data: bytes) -> list[Item]:
     items = []
-    for a in json.loads(data):
+    for a in _objects(json.loads(data), "GHSA の応答"):
+        vulns = _objects(a.get("vulnerabilities") or [], "GHSA の vulnerabilities")
         pkgs = sorted(
             {
-                (v.get("package") or {}).get("name", "")
-                for v in a.get("vulnerabilities") or []
-                if (v.get("package") or {}).get("name")
+                str(v["package"]["name"])
+                for v in vulns
+                if isinstance(v.get("package"), dict) and v["package"].get("name")
             }
         )
         ident = a.get("ghsa_id", "")
         if a.get("cve_id"):
             ident += f"、{a['cve_id']}"
+        summary = a.get("summary") or ""
         items.append(
             Item(
-                title=f"{a.get('summary', '')}（{ident}）",
+                title=f"{summary}（{ident}）",
                 url=a.get("html_url", ""),
                 published=parse_date(a.get("published_at")),
+                haystack=f"{summary} {ident} {' '.join(pkgs)}",
                 packages=pkgs,
                 severity=a.get("severity") or "",
             )
@@ -271,7 +291,22 @@ PARSERS = {"rdf": parse_rdf, "rss": parse_rss, "atom": parse_atom, "kev": parse_
 # ---------- 取ってくる ----------
 
 
+class SameHostRedirect(urllib.request.HTTPRedirectHandler):
+    """転送は、元のリクエストと同じホストへの https にだけ従う。"""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        old, new = urlsplit(req.full_url), urlsplit(newurl)
+        if new.scheme != "https" or new.hostname != old.hostname:
+            raise urllib.error.URLError(f"別のホストへの転送には従わない: {newurl}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+OPENER = urllib.request.build_opener(SameHostRedirect)
+
+
 def http_get(url: str) -> tuple[bytes, dict[str, str]]:
+    if urlsplit(url).scheme != "https":
+        raise ValueError(f"https 以外には接続しない: {url}")
     headers = {"User-Agent": USER_AGENT}
     if url.startswith("https://api.github.com/"):
         headers["Accept"] = "application/vnd.github+json"
@@ -279,7 +314,7 @@ def http_get(url: str) -> tuple[bytes, dict[str, str]]:
         if token:
             headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as res:
+    with OPENER.open(req, timeout=TIMEOUT) as res:
         return res.read(), {k.lower(): v for k, v in res.headers.items()}
 
 
@@ -287,33 +322,42 @@ def next_link(link_header: str) -> str | None:
     for part in link_header.split(","):
         m = re.search(r'<([^>]+)>;\s*rel="next"', part)
         if m:
-            return m.group(1)
+            url = m.group(1)
+            # 次のページは GHSA の API のものだけをたどる
+            if not url.startswith(GHSA_API + "?"):
+                raise ValueError(f"GHSA の次のページが API の外を指している: {url}")
+            return url
     return None
 
 
-def fetch_ghsa(ecosystem: str, since: date, until: date, get=http_get) -> list[Item]:
+def fetch_ghsa(ecosystem: str, since: date, until: date, get=http_get) -> tuple[list[Item], str | None]:
+    """勧告と、取りこぼしの注記（ページの上限で打ち切ったとき）を返す。"""
     url: str | None = (
-        "https://api.github.com/advisories?type=reviewed"
+        f"{GHSA_API}?type=reviewed"
         f"&ecosystem={ecosystem}&published={since.isoformat()}..{until.isoformat()}&per_page=100"
     )
     items: list[Item] = []
     for _ in range(GHSA_MAX_PAGES):
-        if not url:
-            break
         data, headers = get(url)
         items.extend(parse_ghsa(data))
         url = next_link(headers.get("link", ""))
-    return items
+        if not url:
+            return items, None
+    return items, f"あり（ページの上限 {GHSA_MAX_PAGES} で打ち切った。期間を分けて取り直す）"
 
 
-def fetch(src: Source, since: date, until: date, get=http_get) -> list[Item]:
+def fetch(src: Source, since: date, until: date, get=http_get) -> tuple[list[Item], str | None]:
+    """記事と、取りこぼしの注記（無ければ None）を返す。"""
     if src.kind == "ghsa":
         return fetch_ghsa(src.feed, since, until, get)
     parser = PARSERS.get(src.kind)
     if parser is None:
         raise ValueError(f"知らない形式: {src.kind}")
     data, _ = get(src.feed)
-    return parser(data)
+    items = parser(data)
+    oldest = oldest_date(src, items)
+    gap = f"あり（{oldest.isoformat()} より前）" if oldest and oldest > since else None
+    return items, gap
 
 
 # ---------- 絞り込み ----------
@@ -385,7 +429,8 @@ def fmt_item(it: Item, hits: list[str]) -> str:
     return line
 
 
-Result = tuple[Source, "list | Exception", int, "date | None"]
+# 情報源・載せたもの（取れなかったら例外）・期間内の件数・取りこぼしの注記
+Result = tuple[Source, "list | Exception", int, "str | None"]
 
 
 def render(cfg: Config, results: list[Result], since: date, until: date, today: date) -> str:
@@ -401,10 +446,9 @@ def render(cfg: Config, results: list[Result], since: date, until: date, today: 
         "| 情報源 | 絞り込み | 期間内 | 載せた | 取りこぼし |",
         "| --- | --- | --- | --- | --- |",
     ]
-    for src, res, in_period, oldest in results:
+    for src, res, in_period, gap in results:
         shown = "取れなかった" if isinstance(res, Exception) else str(len(res))
-        gap = f"あり（{oldest.isoformat()} より前）" if oldest and oldest > since else "-"
-        lines.append(f"| {src.name} | {src.filter} | {in_period} | {shown} | {gap} |")
+        lines.append(f"| {src.name} | {src.filter} | {in_period} | {shown} | {gap or '-'} |")
     region = None
     for src, res, _, _ in results:
         if src.region != region:
@@ -424,8 +468,8 @@ def render(cfg: Config, results: list[Result], since: date, until: date, today: 
 
 
 def oldest_date(src: Source, items: list[Item]) -> date | None:
-    # GHSA は期間を指定して API で引くので、取りこぼしは起きない
-    if src.kind in ("ghsa", "kev"):
+    # KEV は全件の一覧なので、さかのぼれないことは無い（GHSA は fetch_ghsa でページの打ち切りを見る）
+    if src.kind == "kev":
         return None
     dates = [it.published.date() for it in items if it.published]
     return min(dates) if dates else None
@@ -435,10 +479,18 @@ def run(cfg: Config, since: date, until: date, today: date, get=http_get) -> str
     results: list[Result] = []
     for src in cfg.sources:
         try:
-            items = fetch(src, since, until, get)
+            items, gap = fetch(src, since, until, get)
             in_period = sum(1 for it in items if in_range(it, since, until))
-            results.append((src, select(src, items, cfg, since, until), in_period, oldest_date(src, items)))
-        except (urllib.error.URLError, TimeoutError, ET.ParseError, ValueError, OSError) as e:
+            results.append((src, select(src, items, cfg, since, until), in_period, gap))
+        # http.client.HTTPException は本文の途中で切れたとき（IncompleteRead）など
+        except (
+            urllib.error.URLError,
+            http.client.HTTPException,
+            TimeoutError,
+            ET.ParseError,
+            ValueError,
+            OSError,
+        ) as e:
             results.append((src, e, 0, None))
     return render(cfg, results, since, until, today)
 
