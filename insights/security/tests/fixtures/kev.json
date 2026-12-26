@@ -1,0 +1,4 @@
+{"vulnerabilities": [
+  {"cveID": "CVE-2025-29927", "vendorProject": "Vercel", "product": "Next.js", "vulnerabilityName": "Vercel Next.js Improper Authorization Vulnerability", "dateAdded": "2026-12-16", "shortDescription": "authorization bypass"},
+  {"cveID": "CVE-2026-0001", "vendorProject": "Cisco", "product": "ASA", "vulnerabilityName": "Cisco ASA Buffer Overflow", "dateAdded": "2026-12-17", "shortDescription": "overflow"}
+]}

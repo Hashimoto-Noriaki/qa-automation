@@ -1,0 +1,4 @@
+[
+  {"ghsa_id": "GHSA-aaaa-bbbb-cccc", "cve_id": "CVE-2026-1111", "html_url": "https://github.com/advisories/GHSA-aaaa-bbbb-cccc", "summary": "Next.js: cache poisoning", "severity": "high", "published_at": "2026-12-15T00:00:00Z", "vulnerabilities": [{"package": {"ecosystem": "npm", "name": "next"}}]},
+  {"ghsa_id": "GHSA-dddd-eeee-ffff", "cve_id": null, "html_url": "https://github.com/advisories/GHSA-dddd-eeee-ffff", "summary": "next-mdx: XSS", "severity": "medium", "published_at": "2026-12-14T00:00:00Z", "vulnerabilities": [{"package": {"ecosystem": "npm", "name": "next-mdx"}}]}
+]

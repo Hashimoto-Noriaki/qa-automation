@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns="http://purl.org/rss/1.0/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xml:lang="ja">
+  <channel rdf:about="https://example.jp/rss.rdf"><title>例</title></channel>
+  <item rdf:about="https://example.jp/a">
+    <title>Node.js に脆弱性</title>
+    <link>https://example.jp/a</link>
+    <description>&lt;p&gt;JSON.parse の問題&lt;/p&gt;</description>
+    <dc:date>2026-12-18T10:00:00+09:00</dc:date>
+  </item>
+  <item rdf:about="https://example.jp/b">
+    <title>Movable Type に脆弱性</title>
+    <link>https://example.jp/b</link>
+    <dc:date>2026-11-30T10:00:00+09:00</dc:date>
+  </item>
+</rdf:RDF>

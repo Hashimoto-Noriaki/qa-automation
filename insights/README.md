@@ -6,6 +6,7 @@
 | --- | --- |
 | `industry/` | QA の業界の情報（日本と海外）。テストの手法・ツール・AI × QA の事例・カンファレンス・資格や標準の動き |
 | `next-article-share-app/` | アプリが使っている技術（Next.js・NextAuth・Prisma・Vercel・Neon など）について、外のサイトにある資料。セキュリティの勧告・既知の不具合・移行の資料・テストの事例 |
+| `security/` | セキュリティのニュース（勧告・注意喚起・事故・攻撃の動き）。`sources.md` の情報源からスクリプトで自動で取り、アプリ・このリポジトリに関係するものを月ごとにまとめる（#126）。手順と書式は `security/README.md` |
 
 `industry/` は年ごとのディレクトリに分けて月ごとにまとめる（業界の動きは時期で追うため）。`next-article-share-app/` は月で区切らず、テーマごとのファイルに書き足していく（アプリの技術の資料は、時期よりもテーマで引くため）。ファイルは最初に書くときに作る。
 
@@ -20,6 +21,13 @@ insights/
   next-article-share-app/
     README.md           # アプリの技術の一覧とテーマの一覧
     <テーマ>.md         # security.md・auth.md・hosting.md・testing.md など
+  security/
+    README.md           # 手順と書式
+    sources.md          # 情報源・キーワード・パッケージ（スクリプトが読む）
+    scripts/            # 情報源から取ってきて下書きを作るスクリプト
+    tests/
+    YYYY/
+      YYYY-MM.md        # 月ごとのまとめ
 ```
 
 - 月ごとのまとめのファイル名は `12.md` ではなく `2026-12.md` にする（ファイル名だけが見えても、いつのものか分かるように）
@@ -81,5 +89,6 @@ insights/
 
 ## 集め方
 
-- 当面は手で集める。業界の情報は月ごとに（Claude Code に「今月の業界の insights を集めて」と頼む）、アプリの技術の資料は気づいたとき・アプリの依存を上げたときに、テーマのファイルに書き足す（「next-article-share-app の security.md を更新して」など）
+- セキュリティのニュースは、スクリプト（`security/scripts/fetch-security-news.py`）で情報源から取ってきた下書きを読んでまとめる（Claude Code に「今月のセキュリティの insights を集めて」と頼む）。スクリプトを流すのは手で、定期実行はまだしない
+- それ以外は当面は手で集める。業界の情報は月ごとに（Claude Code に「今月の業界の insights を集めて」と頼む）、アプリの技術の資料は気づいたとき・アプリの依存を上げたときに、テーマのファイルに書き足す（「next-article-share-app の security.md を更新して」など）
 - 定期実行（`/schedule` の Claude・RSS など）は、手で 1 回分を集めて書式が固まってから決める。外部に送るのが公開情報とテストの結果だけであることを確かめてから動かす
