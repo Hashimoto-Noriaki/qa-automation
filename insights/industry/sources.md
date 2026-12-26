@@ -93,6 +93,32 @@
 | Atlassian | <https://www.atlassian.com/blog> | エンジニアリングのブログが全体のブログに統合され、トップにテスト・品質の記事が無い |
 | Microsoft（Playwright のチーム） | <https://dev.to/playwright> ・ <https://playwright.dev/community/conference-videos> | ブログの最新は 2024-09、動画の一覧は 2025 年まで。Playwright の変更は上の「海外」の表のリリースで見る |
 
+## QA について発信している個人
+
+テストの考え方を発信している個人（#114）。2026-12-27 に、本人のブログ・ニュースレターの一覧（取れないときは RSS）を開いて、2026 年のテスト・品質の発信の数と最新の発信を数えた。
+
+- 公開されている著作・発信だけを扱い、私生活などの個人の情報は書かない。良い・悪いの評価はしない
+- 有料の本・講座は書名・名前だけを書き、中身には触れない
+- 発信の量: 会社の表と同じ（`多い` は 2026 年にテスト・品質の発信が 5 件以上、`ある` は 1〜4 件）。AI など、テスト以外の記事は数えない
+
+| 名前 | 主な発信先 | 主な著作・取り組み | 発信の量 | 2026 年のテスト・品質の発信 | 最新の発信 | 確認 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Michael Bolton | <https://developsense.com/blog> | Rapid Software Testing（James Bach と。講座は有料） | 多い | 10 件（1 ページ目。2026-07〜12） | 2026-12-21 "All Code Is a Liability." No It Isn't, Dammit. | 2026-12-27 |
+| James Bach | <https://www.satisfice.com/blog> ・ <https://rapid-software-testing.com/> | Rapid Software Testing（Michael Bolton と） | 多い | 10 件（1 ページ目。2026-03〜10） | 2026-10-01 Software Engineers Are Becoming More Like Lawyers | 2026-12-27 |
+| Lisa Crispin | <https://lisacrispin.com/agile-testing-blog/> | 本『Agile Testing』『More Agile Testing』（Janet Gregory と） | 多い | 6 件（1 ページ目） | 2026-12-21 Agile Testing Days のワークショップでの AI を使った協働のアイデア | 2026-12-27 |
+| Lisa Crispin・Janet Gregory | <https://agiletestingfellow.com/blog> （Agile Testing Fellowship。2 人の共著の記事） | 同上。講座は有料 | 多い | 7 件 | 2026-12-11 Talking about courage | 2026-12-27 |
+| Alan Page | <https://angryweasel.substack.com/> （ニュースレター）・ <https://moderntesting.org/> （Modern Testing の原則、AB Testing ポッドキャスト） | Modern Testing の原則（Brent Jensen と）・本『Start Differently』（2026-12） | 多い | 12 件（アーカイブの 1 ページ目。2026-09〜12。テスト・品質の話は 5 件ほど） | 2026-12-20 Why Smart People do Dumb Things（品質の話は 2026-12-13 Ship It） | 2026-12-27 |
+| Maaret Pyhäjärvi | <https://visible-quality.blogspot.com/> | 探索的テスト | ある | 3 件以上（ページの途中までしか取れなかった） | 2026-12-18 Blogging behind calendar doors | 2026-12-27 |
+| Angie Jones | <https://angiejones.tech/blog/> （日付は <https://angiejones.tech/feed/> で確認） | Test Automation University の講座 | ある | 2 件（2026 年は 10 件で、ほかは AI エージェントの記事） | 2026-07-05 Test Pyramid for AI Agents（AI のレビューのリスクベースの進め方は 2026-12-22） | 2026-12-27 |
+
+入れなかったもの（2026-12-27 に確認）:
+
+| 名前 | 見たところ | 理由 |
+| --- | --- | --- |
+| Elisabeth Hendrickson | <https://curiousduck.io/> | 最新の記事が 2025-03 で、2026 年の発信が無い。本『Explore It!』は定番の扱いで、要点を書くときに公開されている紹介の範囲で触れる |
+| Janet Gregory（個人のブログ） | <https://janetgregory.ca/blog/> | 最新の記事が 2025-08。2026 年の発信は Agile Testing Fellowship のブログ（上の表）で見る |
+| Debbie O'Brien | <https://debbie.codes/blog/> | 2026 年の記事は 8 件あるが、テスト・品質の話題ではない（キャリア・CSS・AI など） |
+
 ## 定番の技術記事
 
 テストの考え方の定番になっている記事（#114）。古くても今も参照されているものを入れ、頻度は決めない（月ごとのまとめや比べる表で考え方を引くときに読む）。2026-12-26 に 1 件ずつ開いて、題・著者・公開日を確かめた。
