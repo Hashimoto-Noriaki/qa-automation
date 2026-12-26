@@ -9,7 +9,7 @@
 
 - 情報源・キーワード・パッケージは insights/security/sources.md から読む（状態が「使う」の行だけ）。
   形式が「手で」の行は取らず、下書きの最後に「手で見る」として並べる。
-- --since・--until は公開日（更新日）の範囲。既定は今月の 1 日から今日まで。
+- --since・--until は公開日（更新日）の範囲で、日本時間の日付で比べる。既定は今月の 1 日から今日まで。
 - 取れなかった情報源は下書きにエラーとして書き、ほかの情報源は続ける（終了コードは 0）。
 - 出力は下書きで、そのままコミットしない。読んで、関係のあるものだけを
   insights/security/YYYY/YYYY-MM.md に書式どおりに書く。
@@ -30,7 +30,7 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -45,6 +45,10 @@ TIMEOUT = 30
 GHSA_MAX_PAGES = 20
 GHSA_API = "https://api.github.com/advisories"
 SUMMARY_MAX = 160
+# 応答の大きさの上限（KEV の JSON が 2026-12 で約 1.5MB。壊れた・悪意のある応答でメモリを使い切らないため）
+MAX_BYTES = 20 * 1024 * 1024
+# 期間の判定は日本時間の日付でする（月の区切りを、まとめを書く側の日付にそろえる）
+JST = timezone(timedelta(hours=9))
 
 NS = {
     "rss1": "http://purl.org/rss/1.0/",
@@ -315,7 +319,10 @@ def http_get(url: str) -> tuple[bytes, dict[str, str]]:
             headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, headers=headers)
     with OPENER.open(req, timeout=TIMEOUT) as res:
-        return res.read(), {k.lower(): v for k, v in res.headers.items()}
+        data = res.read(MAX_BYTES + 1)
+        if len(data) > MAX_BYTES:
+            raise ValueError(f"応答が大きすぎる（{MAX_BYTES} バイトを超えた）: {url}")
+        return data, {k.lower(): v for k, v in res.headers.items()}
 
 
 def next_link(link_header: str) -> str | None:
@@ -332,9 +339,11 @@ def next_link(link_header: str) -> str | None:
 
 def fetch_ghsa(ecosystem: str, since: date, until: date, get=http_get) -> tuple[list[Item], str | None]:
     """勧告と、取りこぼしの注記（ページの上限で打ち切ったとき）を返す。"""
+    # API の published は UTC の日付で比べるので、日本時間の期間の始まり（UTC では前日の 15 時）を含めるよう
+    # 1 日前から引く。期間の外のものは select（in_range）で日本時間の日付で落とす
     url: str | None = (
         f"{GHSA_API}?type=reviewed"
-        f"&ecosystem={ecosystem}&published={since.isoformat()}..{until.isoformat()}&per_page=100"
+        f"&ecosystem={ecosystem}&published={(since - timedelta(days=1)).isoformat()}..{until.isoformat()}&per_page=100"
     )
     items: list[Item] = []
     for _ in range(GHSA_MAX_PAGES):
@@ -367,7 +376,7 @@ def in_range(item: Item, since: date, until: date) -> bool:
     # 日付の無いものは落とさない（取りこぼすより、下書きで人が捨てるほうがよい）
     if item.published is None:
         return True
-    return since <= item.published.date() <= until
+    return since <= item.published.astimezone(JST).date() <= until
 
 
 def keyword_hits(item: Item, keywords: list[str]) -> list[str]:
@@ -413,7 +422,7 @@ def select(src: Source, items: list[Item], cfg: Config, since: date, until: date
 
 
 def fmt_item(it: Item, hits: list[str]) -> str:
-    day = it.published.date().isoformat() if it.published else "日付なし"
+    day = it.published.astimezone(JST).date().isoformat() if it.published else "日付なし"
     line = f"- {day} [{it.title}]({it.url})" if it.url else f"- {day} {it.title}"
     extra = []
     if it.severity:
@@ -471,7 +480,7 @@ def oldest_date(src: Source, items: list[Item]) -> date | None:
     # KEV は全件の一覧なので、さかのぼれないことは無い（GHSA は fetch_ghsa でページの打ち切りを見る）
     if src.kind == "kev":
         return None
-    dates = [it.published.date() for it in items if it.published]
+    dates = [it.published.astimezone(JST).date() for it in items if it.published]
     return min(dates) if dates else None
 
 

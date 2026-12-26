@@ -44,7 +44,7 @@ ROUTES = {
 
 def fake_get(url: str):
     if url.startswith("https://api.github.com/advisories?type=reviewed"):
-        assert "published=2026-12-01..2026-12-31" in url, url
+        assert "published=2026-11-30..2026-12-31" in url, url
         if "ecosystem=actions" in url:
             return (FIX / "ghsa-page1.json").read_bytes(), {}
         assert "ecosystem=npm" in url, url
@@ -163,6 +163,31 @@ class SafetyTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.http_get("http://example.com/feed")
 
+    def test_大きすぎる応答は読まない(self):
+        class Res:
+            headers = {}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def read(self, n):
+                return b"x" * n
+
+        class Opener:
+            def open(self, req, timeout):
+                return Res()
+
+        saved = m.OPENER
+        m.OPENER = Opener()
+        try:
+            with self.assertRaises(ValueError):
+                m.http_get("https://example.com/feed")
+        finally:
+            m.OPENER = saved
+
     def test_GHSAはページの上限で打ち切ったら取りこぼしを書く(self):
         calls = []
 
@@ -186,6 +211,21 @@ class SafetyTest(unittest.TestCase):
         out = m.run(cfg, SINCE, UNTIL, date(2026, 12, 27), get=incomplete)
         self.assertIn("- 取れなかった: IncompleteRead", out)
         self.assertIn("React Server Components bug", out)
+
+
+class RangeTest(unittest.TestCase):
+    def item(self, text):
+        return m.Item(title="", url="", published=m.parse_date(text))
+
+    def test_期間は日本時間の日付で比べる(self):
+        # UTC では 11-30 だが、日本時間では 12-01
+        self.assertTrue(m.in_range(self.item("Mon, 30 Nov 2026 20:00:00 GMT"), SINCE, UNTIL))
+        # UTC では 12-31 だが、日本時間では 2027-01-01
+        self.assertFalse(m.in_range(self.item("2026-12-31T16:00:00Z"), SINCE, UNTIL))
+        self.assertTrue(m.in_range(self.item("2026-12-01T00:30:00+09:00"), SINCE, UNTIL))
+
+    def test_日付の無いものは落とさない(self):
+        self.assertTrue(m.in_range(m.Item(title="", url="", published=None), SINCE, UNTIL))
 
 
 class KeywordTest(unittest.TestCase):
