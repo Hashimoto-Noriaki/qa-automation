@@ -45,6 +45,9 @@ jobs:
       # shellcheck は Ubuntu のランナーに最初から入っている
       - run: shellcheck --version
       - run: git ls-files -z '*.sh' | xargs -0 shellcheck
+      # Claude Code の hook（.claude/hooks/guard.sh）が、止めるべきコマンドを止め、通すべきコマンドを通すか。
+      # job を足すと ruleset も直す必要があるので、同じシェルのスクリプトのチェックとしてここで流す。jq はランナーに最初から入っている
+      - run: .claude/hooks/tests/guard.test.sh
 
   e2e-static:
     name: e2e の静的チェック（check.sh）
