@@ -10,3 +10,6 @@ playwright-report/
 
 # Python のキャッシュ（dashboards・risk のスクリプトとテスト）
 __pycache__/
+
+# Claude Code の個人の設定（共有する設定は .claude/settings.json）
+.claude/settings.local.json
