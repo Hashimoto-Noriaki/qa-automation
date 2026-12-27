@@ -51,6 +51,7 @@ next-article-share-app を使ってみた感想と、バグ未満の気づき。
 | INT-005 | 2026-12-13 | CI・レビュー | PR #92、#74 | このリポジトリに CodeRabbit を入れた（`.coderabbit.yaml`）。スター 10 未満なので自動ではレビューされず、PR に `@coderabbitai review` とコメントして起動する。無料枠は 1 時間に 1 回。1 本目では、PR の説明がテンプレートに沿っていないという Claude には無い観点の指摘があった | 様子を見る（#74 で Claude Code Review との使い分けを決める） | 様子見 |
 | INT-006 | 2026-12-13 | テスト | #23 | ステージングの結果を台帳の優先度・リスク優先度・機能ごとに見るダッシュボード（claude.ai の Artifact「Regression Result」）を入れた。Playwright の JSON の結果を `dashboards/scripts/build-regression-result.py` で台帳・registry・リスク優先度と突き合わせる。更新は手で（全件を流す → JSON を作る → 差し替え） | 様子を見る（何回か更新してから、#58 の自動実行に組み込むか決める） | 様子見 |
 | INT-007 | 2026-12-23 | テスト | #111 | リリースの判断に使う qa-decision の判定と、dashboards・risk の 3 本のスクリプトにテストを足し、PR の CI で流すようにした。#98 の修正前のページで流すと「#98 の穴」の 7 本だけが落ちることを確かめた。書いている途中で、影響度リストの起きやすさが 0 だと「点数は 1〜4」のエラーではなく `IndexError` で止まる不具合が見つかり、同じ PR で直した | 運用を変える（判定・スクリプトを直したら、同じ PR でテストの例も足す） | 対応済 |
+| INT-008 | 2026-12-28 | CI・レビュー | PR #148（hook の guard.sh） | 同じ PR に、claude-review は「指摘なし」、CodeRabbit は 7 件（どれも本物）を出した。CodeRabbit は一時ディレクトリの bare リポジトリやダミーの関数で実際に動かして確かめていた（`git push origin +master` が通る、`nmap -sV example.com;` が通る、`git commit && git switch -c` の順でも例外が効く、など）。根本の原因は、コマンドを区切らずに文字列全体で判定していたこと。区切りごとに判定する形に書き直し、テストを 51 件から 76 件にした | 様子を見る（#74 の比較の材料にする。止める・守る仕組みの PR では CodeRabbit も呼ぶ） | 様子見 |
 
 ## 3. テスト運用のふりかえり
 

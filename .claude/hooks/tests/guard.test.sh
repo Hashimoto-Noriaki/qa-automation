@@ -127,5 +127,64 @@ EOF"
 # 入力の形が違うときは通す（Bash 以外・command が無い）
 check pass "$B" ''
 
+# --- PR #148 の CodeRabbit の指摘 ---------------------------------------------
+
+# ヒアストリング（<<<）はヒアドキュメントではない。区切りの語は - を含めて最後まで読む
+check block "$B" 'cat <<< "hello"
+npx tsc --noEmit'
+check block "$B" "cat > notes.md <<'END-TEXT'
+npx tsc --noEmit
+END-TEXT
+npx tsc --noEmit"
+check pass "$B" "cat > notes.md <<'END-TEXT'
+npx tsc --noEmit
+END
+END-TEXT"
+
+# ブランチを切る例外は、commit より前に切ったときだけ
+check block "$M" 'git commit -m "x" && git switch -c feat/y'
+check block "$M" 'git push; git checkout -b feat/y'
+
+# 操作するリポジトリ（git -C・cd）のブランチを見る
+check block "$B" "git -C $M commit -m x"
+check pass "$M" "git -C $B commit -m x"
+check block "$B" "cd $M && git commit -m x"
+check pass "$M" "cd $B && git push -u origin feat/x"
+check block "$B" "(cd $M && git push)"
+
+# 先頭の + が付いた refspec も master への push
+check block "$B" 'git push origin +master'
+check block "$B" 'git push -f origin +HEAD:master'
+check block "$B" 'git push origin "refs/heads/master"'
+check pass "$B" 'git push origin +feat/x'
+
+# 例外・対象は、そのコマンドだけに効く
+check block "$B" 'BASE_URL=https://prod.example.com npm run test:smoke && BASE_URL=https://prod.example.com npm test'
+check block "$B" 'cat exploratory/README.md && BASE_URL=https://prod.example.com npm test'
+check pass "$B" 'nmap -p 18001 127.0.0.1 && curl https://example.com'
+check pass "$B" 'git add -f dashboards/data/x.json && ls poc/targets/'
+check block "$B" 'export BASE_URL=https://prod.example.com; npm test'
+check pass "$B" 'export BASE_URL=https://prod.example.com && npm run test:smoke'
+check pass "$B" 'export BASE_URL=https://article-share-stg.vercel.app && npm test'
+
+# シェルの区切りを外してからホストを見る
+check block "$B" 'nmap -sV example.com;'
+check block "$B" 'nmap -sV example.com; echo done'
+check block "$B" 'nmap -sV example.com|tee out.txt'
+
+# jq が無いときは止めずに通すが、終了コード 1 で知らせる
+if jq -n --arg c 'npx tsc' '{tool_input: {command: $c}}' | GUARD_JQ=/nonexistent/jq "$guard" >/dev/null 2>"$tmp/err"; then
+  rc=0
+else
+  rc=$?
+fi
+if [[ $rc -eq 1 ]] && grep -q 'jq が無い' "$tmp/err"; then
+  pass=$((pass + 1))
+else
+  fail=$((fail + 1))
+  echo "NG: jq が無いときに終了コード 1 と案内を返していない（実際 ${rc}）"
+  sed 's/^/    /' "$tmp/err"
+fi
+
 echo "guard.sh のテスト: OK $pass / NG $fail"
 [[ $fail -eq 0 ]]
