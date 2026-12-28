@@ -1,0 +1,545 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .qi { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .qi-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .qi-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .qi-lede { margin: 0; color: var(--color-fg-muted); max-width: 72ch; line-height: 1.6; }
+  .qi-lede b { color: var(--color-fg); font-variant-numeric: tabular-nums; }
+  .qi-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+  .qi-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+  .qi-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
+  .qi-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .qi-big.qi-warn { color: var(--color-warn); }
+  .qi-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; }
+  .qi-section { display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
+  .qi-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .qi-desc { margin: 0; color: var(--color-fg-muted); max-width: 72ch; line-height: 1.6; font-size: var(--cds-font-size-body); }
+  .qi-controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+  .qi-controls label { display: flex; flex-direction: column; gap: 2px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .qi-search { font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg); background-color: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 10px; min-width: 0; width: 14em; max-width: 100%; }
+  .qi-search:focus-visible, .dash-select:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+  .qi-count { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .qi-tablewrap { overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+  .qi-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-body); }
+  .qi-table th, .qi-table td { text-align: left; vertical-align: top; padding: var(--cds-pad-sm) var(--cds-pad-md); border-bottom: 1px solid var(--color-border-line); }
+  .qi-table th { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); white-space: nowrap; background: var(--color-panel); }
+  .qi-table tbody tr:last-child td { border-bottom: 0; }
+  .qi-table td.qi-num, .qi-table td.qi-date { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .qi-table td.qi-wide { min-width: 16em; max-width: 36em; line-height: 1.5; }
+  .qi-table a { color: var(--color-fg); text-underline-offset: 2px; }
+  .qi-chip { display: inline-block; font-size: var(--cds-font-size-caption); padding: 1px 8px; border-radius: 999px; border: 1px solid var(--color-border-line); white-space: nowrap; }
+  .qi-chip.qi-warn { color: var(--color-warn); border-color: var(--color-warn); }
+  .qi-chip.qi-muted { color: var(--color-fg-muted); }
+  .qi-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); padding: var(--cds-pad-md); }
+  .qi-error { color: var(--color-bad); font-size: var(--cds-font-size-body); padding: var(--cds-pad-md); }
+  .qi-chartcard { position: relative; min-height: 220px; }
+  .qi-chart { width: 100%; min-height: 180px; position: relative; }
+  .qi-chart svg { display: block; width: 100%; overflow: visible; }
+  .qi-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .qi-chart .qi-val { fill: var(--color-fg); font-variant-numeric: tabular-nums; }
+  .qi-legend { display: flex; gap: var(--cds-gap-md); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .qi-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .qi-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .qi-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 10px; font-size: var(--cds-font-size-caption); color: var(--color-fg); white-space: nowrap; z-index: 2; }
+  .qi-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-md); }
+  .qi-foot { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.6; max-width: 72ch; }
+</style>
+
+<div class="qi">
+  <header class="qi-head" id="top">
+    <h1 class="qi-title">QA Insights</h1>
+    <p class="qi-lede">QA の業界の情報源は <b data-draw="lede-sources" data-source="summary" data-field="sources" data-row="0">—</b> 件、月ごとのまとめの記事は <b data-draw="lede-articles" data-source="summary" data-field="articles" data-row="0">—</b> 件。次に読む候補が <b data-draw="lede-next" data-source="summary" data-field="next_read" data-row="0">—</b> 件ある。</p>
+    <p class="qi-note">正本は <code>insights/industry/sources.md</code> と月ごとのまとめ（<code>insights/industry/YYYY/YYYY-MM.md</code>）。このページは読んで見せるだけで、値は直さない。更新は手で行う（<code>dashboards/README.md</code>）。</p>
+  </header>
+
+  <div class="qi-tiles">
+    <div class="qi-card" id="tile-sources" data-embeddable>
+      <span class="qi-label">情報源（入れたもの）</span>
+      <span class="qi-big dash-skeleton" data-draw="tile-sources" data-source="summary" data-field="sources" data-row="0">—</span>
+      <span class="qi-note">情報源・会社・定番の資料・個人の表の行</span>
+    </div>
+    <div class="qi-card" id="tile-articles" data-embeddable>
+      <span class="qi-label">記事</span>
+      <span class="qi-big dash-skeleton" data-draw="tile-articles" data-source="summary" data-field="articles" data-row="0">—</span>
+      <span class="qi-note">月ごとのまとめに要点を書いたもの</span>
+    </div>
+    <div class="qi-card" id="tile-next" data-embeddable>
+      <span class="qi-label">次に読む候補</span>
+      <span class="qi-big qi-warn dash-skeleton" data-draw="tile-next" data-source="summary" data-field="next_read" data-row="0">—</span>
+      <span class="qi-note">未確認・本文を読んでいない・確認から 6 か月たった行</span>
+    </div>
+    <div class="qi-card" id="tile-excluded" data-embeddable>
+      <span class="qi-label">入れなかったもの</span>
+      <span class="qi-big dash-skeleton" data-draw="tile-excluded" data-source="summary" data-field="excluded" data-row="0">—</span>
+      <span class="qi-note">発信が見当たらない・止まっているなどの理由で外した行</span>
+    </div>
+  </div>
+
+  <section class="qi-section" id="next-read" data-embeddable>
+    <h2 class="qi-h2">次に読む候補</h2>
+    <p class="qi-desc">「確認」の列が未確認のもの、題・日付しか見ていないもの、検索だけで確かめたもの、確認から 6 か月たったもの。休止と入れなかった行は含めない。</p>
+    <div class="qi-tablewrap">
+      <table class="qi-table" data-source="sources" data-row-key="id">
+        <thead>
+          <tr>
+            <th data-field="region">地域</th>
+            <th data-field="kind">種類</th>
+            <th data-field="name">名前</th>
+            <th data-field="next_read">理由</th>
+            <th data-field="confirmed">確認</th>
+          </tr>
+        </thead>
+        <tbody data-draw="next-read-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="qi-grid2">
+    <section class="qi-section qi-card qi-chartcard" id="by-kind" data-embeddable>
+      <h2 class="qi-h2">種類ごとの情報源</h2>
+      <div class="qi-legend" data-draw="kind-legend"></div>
+      <div class="qi-chart dash-skeleton" data-draw="kind-chart" data-source="kind_counts"></div>
+    </section>
+    <section class="qi-section qi-card qi-chartcard" id="by-action" data-embeddable>
+      <h2 class="qi-h2">記事の次の行動</h2>
+      <p class="qi-note">要点を書いた後、何につなげたか。「Issue・コメント」と「直す」は、このリポジトリの作業になったもの</p>
+      <div class="qi-chart dash-skeleton" data-draw="action-chart" data-source="action_counts"></div>
+    </section>
+  </div>
+
+  <section class="qi-section" id="sources">
+    <h2 class="qi-h2">情報源の一覧</h2>
+    <div class="qi-controls">
+      <label for="qi-s-region">地域
+        <select class="dash-select" id="qi-s-region" aria-label="地域">
+          <option value="">すべて</option>
+          <option value="日本">日本</option>
+          <option value="海外">海外</option>
+        </select>
+      </label>
+      <label for="qi-s-kind">種類
+        <select class="dash-select" id="qi-s-kind" aria-label="種類">
+          <option value="">すべて</option>
+          <option value="情報源">情報源</option>
+          <option value="会社">会社</option>
+          <option value="定番の資料">定番の資料</option>
+          <option value="個人">個人</option>
+        </select>
+      </label>
+      <label for="qi-s-included">入れたか
+        <select class="dash-select" id="qi-s-included" aria-label="入れたか">
+          <option value="入れた">入れたもの</option>
+          <option value="入れなかった">入れなかったもの</option>
+          <option value="">すべて</option>
+        </select>
+      </label>
+      <label for="qi-s-q">名前・テーマで探す
+        <input class="qi-search" id="qi-s-q" type="search" autocomplete="off">
+      </label>
+      <span class="qi-count" data-draw="sources-count"></span>
+    </div>
+    <div class="qi-tablewrap">
+      <table class="qi-table" data-source="sources" data-row-key="id">
+        <thead>
+          <tr>
+            <th data-field="region">地域</th>
+            <th data-field="kind">種類</th>
+            <th data-field="name">名前</th>
+            <th data-field="type">種類・テーマ</th>
+            <th data-field="amount">発信の量</th>
+            <th data-field="latest">最新・公開</th>
+            <th data-field="note">メモ</th>
+            <th data-field="confirmed">確認</th>
+          </tr>
+        </thead>
+        <tbody data-draw="sources-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="qi-section" id="articles">
+    <h2 class="qi-h2">記事（月ごとのまとめ）</h2>
+    <div class="qi-controls">
+      <label for="qi-a-region">地域
+        <select class="dash-select" id="qi-a-region" aria-label="記事の地域">
+          <option value="">すべて</option>
+          <option value="日本">日本</option>
+          <option value="海外">海外</option>
+        </select>
+      </label>
+      <label for="qi-a-cat">分類
+        <select class="dash-select" id="qi-a-cat" aria-label="分類">
+          <option value="">すべて</option>
+          <option value="手法">手法</option>
+          <option value="AI × QA">AI × QA</option>
+          <option value="事例">事例</option>
+          <option value="ツール">ツール</option>
+          <option value="資格・標準">資格・標準</option>
+          <option value="カンファレンス">カンファレンス</option>
+        </select>
+      </label>
+      <label for="qi-a-kind">次の行動
+        <select class="dash-select" id="qi-a-kind" aria-label="次の行動">
+          <option value="">すべて</option>
+          <option value="Issue・コメント">Issue・コメント</option>
+          <option value="直す">直す</option>
+          <option value="比べる表">比べる表</option>
+          <option value="様子を見る">様子を見る</option>
+          <option value="何もしない">何もしない</option>
+          <option value="そのほか">そのほか</option>
+        </select>
+      </label>
+      <label for="qi-a-q">題で探す
+        <input class="qi-search" id="qi-a-q" type="search" autocomplete="off">
+      </label>
+      <span class="qi-count" data-draw="articles-count"></span>
+    </div>
+    <div class="qi-tablewrap">
+      <table class="qi-table" data-source="articles" data-row-key="id">
+        <thead>
+          <tr>
+            <th data-field="month">月</th>
+            <th data-field="region">地域</th>
+            <th data-field="title">題</th>
+            <th data-field="categories">分類</th>
+            <th data-field="next_kind">次の行動</th>
+            <th data-field="next_action">中身</th>
+            <th data-field="issues">Issue</th>
+          </tr>
+        </thead>
+        <tbody data-draw="articles-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="qi-foot">「入れなかったもの」は、発信が見当たらない・更新が止まっているなどの理由で一覧から外した行。理由は <code>sources.md</code> の各節の「入れなかったもの」の表にある。会社・個人の良い・悪いは評価していない。</p>
+</div>
+
+<script>
+  dash.calc('summary', {
+    inputs: ['sources', 'articles'],
+    title: '件数のまとめ',
+    description: '情報源は「入れた」行だけを数える。次に読む候補は、理由のある行の数',
+    fn: (sources, articles) => [{
+      sources: sources.filter((r) => r.included === '入れた').length,
+      excluded: sources.filter((r) => r.included === '入れなかった').length,
+      next_read: sources.filter((r) => r.next_read).length,
+      articles: articles.length,
+    }],
+  });
+
+  dash.calc('kind_counts', {
+    inputs: ['sources'],
+    title: '種類と地域ごとの情報源の数',
+    description: '「入れた」行だけを、種類と地域で数える',
+    fn: (sources) => {
+      const kinds = ['情報源', '会社', '定番の資料', '個人'];
+      const out = [];
+      for (const kind of kinds) {
+        for (const region of ['日本', '海外']) {
+          const count = sources.filter((r) => r.included === '入れた' && r.kind === kind && r.region === region).length;
+          out.push({ key: kind + '|' + region, kind, region, count });
+        }
+      }
+      return out;
+    },
+  });
+
+  dash.calc('action_counts', {
+    inputs: ['articles'],
+    title: '次の行動の種類ごとの記事の数',
+    description: '月ごとのまとめの「次の行動」を 6 つの種類（どれにも当たらないものは「そのほか」）に分けて数える',
+    fn: (articles) => {
+      const kinds = ['Issue・コメント', '直す', '比べる表', '様子を見る', '何もしない', 'そのほか'];
+      return kinds.map((next_kind) => ({ next_kind, count: articles.filter((a) => a.next_kind === next_kind).length }));
+    },
+  });
+
+  window.qiFilters = window.qiFilters || { s: {}, a: {} };
+
+  const qiBind = (id, group, key, draw) => {
+    document.querySelectorAll('#' + id).forEach((el) => {
+      const handler = () => {
+        window.qiFilters[group][key] = el.value;
+        dash.draw(draw);
+        dash.draw(group === 's' ? 'sources-count' : 'articles-count');
+      };
+      el.addEventListener('change', handler);
+      el.addEventListener('input', handler);
+    });
+  };
+  qiBind('qi-s-region', 's', 'region', 'sources-rows');
+  qiBind('qi-s-kind', 's', 'kind', 'sources-rows');
+  qiBind('qi-s-included', 's', 'included', 'sources-rows');
+  qiBind('qi-s-q', 's', 'q', 'sources-rows');
+  qiBind('qi-a-region', 'a', 'region', 'articles-rows');
+  qiBind('qi-a-cat', 'a', 'cat', 'articles-rows');
+  qiBind('qi-a-kind', 'a', 'kind', 'articles-rows');
+  qiBind('qi-a-q', 'a', 'q', 'articles-rows');
+</script>
+
+<script>
+  const qiFmt = d3.format(',');
+  const qiSafeUrl = (u) => (typeof u === 'string' && /^https?:\/\//.test(u) ? u : null);
+  const qiKindOrder = { '情報源': 0, '会社': 1, '定番の資料': 2, '個人': 3 };
+
+  const qiSummaryField = (field) => (el) => {
+    const s = dash.data('summary');
+    if (s.status !== 'loading') el.classList.remove('dash-skeleton');
+    el.textContent = s.status === 'ok' && s.data && s.data[0] ? qiFmt(s.data[0][field]) : '—';
+  };
+  dash.draw('lede-sources', qiSummaryField('sources'));
+  dash.draw('lede-articles', qiSummaryField('articles'));
+  dash.draw('lede-next', qiSummaryField('next_read'));
+  dash.draw('tile-sources', qiSummaryField('sources'));
+  dash.draw('tile-articles', qiSummaryField('articles'));
+  dash.draw('tile-next', qiSummaryField('next_read'));
+  dash.draw('tile-excluded', qiSummaryField('excluded'));
+
+  const qiFail = (tbody, cols, status, emptyText) => {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = cols;
+    td.className = status === 'error' ? 'qi-error' : 'qi-empty';
+    td.textContent = status === 'error' ? 'データを読み込めませんでした。Sources でファイルを確かめてください。' : status === 'loading' ? '読み込み中…' : emptyText;
+    tr.appendChild(td);
+    tbody.replaceChildren(tr);
+  };
+
+  const qiCell = (tr, text, cls) => {
+    const td = document.createElement('td');
+    if (cls) td.className = cls;
+    td.textContent = text == null || text === '' ? '—' : text;
+    tr.appendChild(td);
+    return td;
+  };
+
+  const qiNameCell = (tr, name, url) => {
+    const td = document.createElement('td');
+    const safe = qiSafeUrl(url);
+    if (safe) {
+      const a = document.createElement('a');
+      a.href = safe;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = name || safe;
+      td.appendChild(a);
+    } else {
+      td.textContent = name || '—';
+    }
+    tr.appendChild(td);
+    return td;
+  };
+
+  const qiChip = (td, text, cls) => {
+    const span = document.createElement('span');
+    span.className = 'qi-chip' + (cls ? ' ' + cls : '');
+    span.textContent = text;
+    td.appendChild(span);
+  };
+
+  dash.draw('next-read-rows', (tbody) => {
+    const d = dash.data('sources');
+    if (d.status !== 'ok') return qiFail(tbody, 5, d.status, '');
+    const rows = d.data.filter((r) => r.next_read).sort((a, b) => (qiKindOrder[a.kind] - qiKindOrder[b.kind]) || a.region.localeCompare(b.region) || a.name.localeCompare(b.name));
+    if (!rows.length) return qiFail(tbody, 5, 'ok', '次に読む候補はありません。');
+    tbody.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.id;
+      qiCell(tr, r.region);
+      qiCell(tr, r.kind);
+      qiNameCell(tr, r.name, r.url);
+      const reason = document.createElement('td');
+      r.next_read.split('、').forEach((t) => qiChip(reason, t, 'qi-warn'));
+      tr.appendChild(reason);
+      qiCell(tr, r.confirmed, 'qi-date');
+      return tr;
+    }));
+  });
+
+  const qiMatchSource = (r) => {
+    const f = window.qiFilters.s;
+    const included = f.included === undefined ? '入れた' : f.included;
+    if (f.region && r.region !== f.region) return false;
+    if (f.kind && r.kind !== f.kind) return false;
+    if (included && r.included !== included) return false;
+    if (f.q) {
+      const q = f.q.trim().toLowerCase();
+      const hay = [r.name, r.type, r.note, r.works, r.author, r.where].join(' ').toLowerCase();
+      if (q && !hay.includes(q)) return false;
+    }
+    return true;
+  };
+
+  dash.draw('sources-rows', (tbody) => {
+    const d = dash.data('sources');
+    if (d.status !== 'ok') return qiFail(tbody, 8, d.status, '');
+    const rows = d.data.filter(qiMatchSource).sort((a, b) => a.region.localeCompare(b.region) || (qiKindOrder[a.kind] - qiKindOrder[b.kind]));
+    if (!rows.length) return qiFail(tbody, 8, 'ok', '条件に合う情報源はありません。');
+    tbody.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.id;
+      qiCell(tr, r.region);
+      qiCell(tr, r.kind);
+      const name = qiNameCell(tr, r.name, r.url);
+      if (r.reference) qiChip(name, '参考', 'qi-muted');
+      qiCell(tr, r.type || r.works);
+      qiCell(tr, r.amount);
+      qiCell(tr, r.latest, 'qi-wide');
+      qiCell(tr, r.note, 'qi-wide');
+      const conf = qiCell(tr, r.confirmed, 'qi-date');
+      if (r.next_read) {
+        conf.appendChild(document.createElement('br'));
+        qiChip(conf, '次に読む', 'qi-warn');
+      }
+      return tr;
+    }));
+  });
+
+  dash.draw('sources-count', (el) => {
+    const d = dash.data('sources');
+    el.textContent = d.status === 'ok' ? qiFmt(d.data.filter(qiMatchSource).length) + ' 件' : '';
+  });
+
+  const qiMatchArticle = (r) => {
+    const f = window.qiFilters.a;
+    if (f.region && r.region !== f.region) return false;
+    if (f.cat && !r.categories.split(' / ').includes(f.cat)) return false;
+    if (f.kind && r.next_kind !== f.kind) return false;
+    if (f.q) {
+      const q = f.q.trim().toLowerCase();
+      if (q && !(r.title + ' ' + r.source).toLowerCase().includes(q)) return false;
+    }
+    return true;
+  };
+
+  dash.draw('articles-rows', (tbody) => {
+    const d = dash.data('articles');
+    if (d.status !== 'ok') return qiFail(tbody, 7, d.status, '');
+    const rows = d.data.filter(qiMatchArticle);
+    if (!rows.length) return qiFail(tbody, 7, 'ok', '条件に合う記事はありません。');
+    tbody.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.id;
+      qiCell(tr, r.month, 'qi-date');
+      qiCell(tr, r.region);
+      const title = qiNameCell(tr, r.title, r.url);
+      title.className = 'qi-wide';
+      const cats = document.createElement('td');
+      r.categories.split(' / ').filter(Boolean).forEach((c) => qiChip(cats, c));
+      tr.appendChild(cats);
+      const kind = document.createElement('td');
+      qiChip(kind, r.next_kind || '—', r.next_kind === 'Issue・コメント' || r.next_kind === '直す' ? 'qi-warn' : 'qi-muted');
+      tr.appendChild(kind);
+      qiCell(tr, r.next_action, 'qi-wide');
+      qiCell(tr, r.issues, 'qi-num');
+      return tr;
+    }));
+  });
+
+  dash.draw('articles-count', (el) => {
+    const d = dash.data('articles');
+    el.textContent = d.status === 'ok' ? qiFmt(d.data.filter(qiMatchArticle).length) + ' 件' : '';
+  });
+
+  dash.draw('kind-legend', (el) => {
+    el.replaceChildren(...['日本', '海外'].map((name, i) => {
+      const span = document.createElement('span');
+      const sw = document.createElement('i');
+      sw.style.background = dash.colors[i];
+      span.append(sw, document.createTextNode(name));
+      return span;
+    }));
+  });
+
+  const qiTip = (host) => {
+    let tip = host.querySelector('.qi-tip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.className = 'qi-tip';
+      tip.hidden = true;
+      host.appendChild(tip);
+    }
+    return tip;
+  };
+
+  const qiBars = (el, rows, { label, groups, value, color, aria }) => {
+    el.replaceChildren();
+    const width = el.clientWidth || 320;
+    const cats = Array.from(new Set(rows.map(label)));
+    const sub = groups ? Array.from(new Set(rows.map(groups))) : [null];
+    const barH = 16;
+    const rowH = barH * sub.length + 14;
+    const height = cats.length * rowH + 8;
+    const svg = d3.select(el).append('svg').attr('viewBox', [0, 0, width, height]).attr('height', height).attr('role', 'img').attr('aria-label', aria);
+    const probe = svg.append('text').attr('class', 'qi-probe');
+    let left = 0;
+    cats.forEach((c) => { probe.text(c); left = Math.max(left, probe.node().getComputedTextLength()); });
+    probe.remove();
+    left = Math.ceil(left) + 10;
+    const max = d3.max(rows, value) || 1;
+    const x = d3.scaleLinear().domain([0, max]).range([0, Math.max(40, width - left - 36)]);
+    const tip = qiTip(el);
+    cats.forEach((c, ci) => {
+      const y0 = ci * rowH + 4;
+      svg.append('text').attr('x', left - 8).attr('y', y0 + (barH * sub.length) / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(c);
+      sub.forEach((g, gi) => {
+        const r = rows.find((d) => label(d) === c && (!groups || groups(d) === g));
+        if (!r) return;
+        const y = y0 + gi * barH;
+        const v = value(r);
+        svg.append('rect').attr('x', left).attr('y', y + 1).attr('height', barH - 3).attr('width', Math.max(1, x(v))).attr('rx', 2)
+          .style('fill', color(gi))
+          .on('mousemove', (ev) => {
+            const box = el.getBoundingClientRect();
+            tip.textContent = c + (g ? '・' + g : '') + ': ' + qiFmt(v) + ' 件';
+            tip.hidden = false;
+            tip.style.left = Math.min(ev.clientX - box.left + 10, box.width - tip.offsetWidth) + 'px';
+            tip.style.top = ev.clientY - box.top - 32 + 'px';
+          })
+          .on('mouseleave', () => { tip.hidden = true; });
+        svg.append('text').attr('class', 'qi-val').attr('x', left + x(v) + 6).attr('y', y + barH / 2).attr('dy', '0.3em').text(qiFmt(v));
+      });
+    });
+  };
+
+  dash.draw('kind-chart', (el) => {
+    const d = dash.data('kind_counts');
+    if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+    if (d.status !== 'ok' || !d.data) {
+      el.replaceChildren();
+      const p = document.createElement('p');
+      p.className = d.status === 'error' ? 'qi-error' : 'qi-empty';
+      p.textContent = d.status === 'error' ? 'データを読み込めませんでした。' : '—';
+      el.appendChild(p);
+      return;
+    }
+    qiBars(el, d.data, {
+      label: (r) => r.kind,
+      groups: (r) => r.region,
+      value: (r) => r.count,
+      color: (i) => dash.colors[i],
+      aria: '種類（情報源・会社・定番の資料・個人）ごとの、日本と海外の情報源の数',
+    });
+  });
+
+  dash.draw('action-chart', (el) => {
+    const d = dash.data('action_counts');
+    if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+    if (d.status !== 'ok' || !d.data) {
+      el.replaceChildren();
+      const p = document.createElement('p');
+      p.className = d.status === 'error' ? 'qi-error' : 'qi-empty';
+      p.textContent = d.status === 'error' ? 'データを読み込めませんでした。' : '—';
+      el.appendChild(p);
+      return;
+    }
+    qiBars(el, d.data, {
+      label: (r) => r.next_kind,
+      value: (r) => r.count,
+      color: () => dash.colors[0],
+      aria: '記事の次の行動の種類ごとの数',
+    });
+  });
+</script>

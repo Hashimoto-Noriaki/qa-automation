@@ -1,6 +1,6 @@
 # dashboards
 
-テストの結果と、リリースしてよいかの判断の材料を見るダッシュボード（[#23](https://github.com/Hashimoto-Noriaki/qa-automation/issues/23)）。
+テストの結果と、リリースしてよいかの判断の材料を見るダッシュボード（[#23](https://github.com/Hashimoto-Noriaki/qa-automation/issues/23)）。QA の情報源と記事（`insights/`）を見るダッシュボードもここに置く（[#135](https://github.com/Hashimoto-Noriaki/qa-automation/issues/135)）。
 
 - ダッシュボードの本体は claude.ai の Artifact（Data 型）に置く。閲覧には claude.ai へのサインインと共有が必要
 - このディレクトリには、Artifact に載せるデータを作るスクリプト（`scripts/`）と、ページの HTML の控え（`<アプリ>/<ダッシュボード>/index.html`）を置く。Artifact のページを直したら、控えも同じ PR で直す
@@ -14,6 +14,12 @@
 | [Regression Result](https://claude.ai/artifact/9NU8tDbKgK2crcvgjqz9zb) | ステージングでの自動テストの結果を、台帳の優先度（P1〜P3）・リスク優先度（R1〜R4）・機能ごとに見る。P1 の NG の件数 | Playwright の json の結果・台帳の CSV・registry・リスク優先度の表 | 手動（[手順](#regression-result-の更新)） | ✅ |
 | [Staging Issues](https://claude.ai/artifact/NKigxnkTKcac5GRmw5ukDB) | ステージングで見つかったアプリの不具合の件数・未解決の P1・見つけてから閉じるまでの時間 | アプリの GitHub Issue（`found-in-stg` ラベル）・registry・リスク優先度の表・台帳の CSV | 手動（[手順](#staging-issues-の更新)） | ✅ |
 | [QA Decision](https://claude.ai/artifact/CdLdmgKMX2qAs5bUeBhw7k) | リリースの判定の案（No-Go / 判断待ち / Go）と、止める理由・判断が要るものの一覧 | 上の 2 つと同じ JSON・アプリの GitHub Issue（`blocker` ラベル） | 手動（[手順](#qa-decision-の更新)） | ✅ |
+
+## 一覧（アプリに依存しないもの）
+
+| ダッシュボード | 見るもの | 元のデータ | 更新 | 状態 |
+| --- | --- | --- | --- | --- |
+| [QA Insights](https://claude.ai/artifact/4NV2XhWdP6dakYPyLFTXrW) | QA の業界の情報源（日本・海外の情報源・会社・定番の資料・個人）と、月ごとのまとめの記事。種類・地域・分類・次の行動で絞り込み、次に読む候補（未確認・本文を読んでいない・確認から 6 か月）を出す | `insights/industry/sources.md`・`insights/industry/YYYY/YYYY-MM.md` | 手動（[手順](#qa-insights-の更新)） | ✅ |
 
 ## regression-result の更新
 
@@ -79,12 +85,33 @@
 - SV0 の事象（権限のすり抜けなど）はケースが無くてもブロッカーだが、ページが数えるのは Issue に `blocker` ラベルを付けてから
 - ガイドラインでは 2 回続けて落ちたものだけを NG にする。手元で流すと Playwright の retries が 0（CI だけ。通常は 1 回、タイムアウトと `net::ERR_*` は 3 回）なので、1 回落ちただけでも failed になる。failed が出たらそのテストを流し直し、また落ちたときだけブロッカー・要判断として扱う。retries で通ったものは flaky になり、参考に入る
 
+## qa-insights の更新
+
+`insights/industry/sources.md` か月ごとのまとめを直したら作り直す。コマンドはリポジトリのルートで実行する。
+
+1. ファイルを作る
+
+   ```bash
+   python3 dashboards/scripts/build-insights-sources.py --out-dir dashboards/out
+   ```
+
+   `dashboards/out/insights-sources.json`（情報源の表の 1 行につき 1 件）と `dashboards/out/insights-articles.json`（記事 1 件につき 1 件）ができる。どちらも `{rows, meta}` の形で、`meta` に作ったスクリプトの全文と元のファイルの名前が入る。`--today` で基準の日を、`--stale-months`（既定 6）で「確認から日がたった」とみなす月数を変えられる
+
+2. Claude Code に「QA Insights を `dashboards/out/` の 2 つのファイルで更新して」と頼む（Artifact の Sources から差し替えてもよい）
+
+- `sources.md` に `##` の節を足したら、スクリプトの `SECTIONS` にも足す（足さないと、その節の表は読まない）。列を足したら `COLUMNS` にも足す
+- 「入れなかったもの」の表の行は `included` が「入れなかった」になる。「参考」の表（日本の会社の表の下のテストの専門会社）は `reference` が true
+- 次に読む候補は、「確認」の列が未確認・題・日付のみ・目次のみ・検索のみのものと、確認の日から 6 か月たったもの。休止と入れなかった行は入れない
+- 記事の「次の行動」は、括弧の前の言葉で 5 つ（Issue・コメント / 直す / 比べる表 / 様子を見る / 何もしない）に分ける。どれにも当たらないものは「そのほか」で、ページのグラフと絞り込みにも出る
+- 載せるのは `insights/industry/` だけ。`insights/security/` とアプリごとのテーマのファイル（`insights/<アプリ>/`）は読まない
+- このダッシュボードに載せたファイルは、ダッシュボードを開ける人全員が中身を読める（`insights/` に置いてよいのは公開の情報だけなので、出してよい）
+
 ## テスト
 
 判定（qa-decision の `window.qdFindings` と `verdict`）と 2 本のスクリプトには、小さな入力の例で確かめるテストがある（[#111](https://github.com/Hashimoto-Noriaki/qa-automation/issues/111)）。リポジトリのルートで流す。アプリにも GitHub にも接続しない（`gh` を呼ぶところはテストで差し替える）。PR では `.github/workflows/lint.yml` の「リリースの判断のスクリプトのテスト」で流れる。
 
 ```bash
-python3 -m unittest discover -s dashboards/tests     # build-regression-result.py・build-staging-issues.py
+python3 -m unittest discover -s dashboards/tests     # build-regression-result.py・build-staging-issues.py・build-insights-sources.py
 node --test 'dashboards/tests/*.test.mjs'           # qa-decision の判定（Node 22 以上）
 ```
 
@@ -105,10 +132,13 @@ dashboards/
   scripts/
     build-regression-result.py   # regression-result 用の JSON を作る（標準ライブラリのみ）
     build-staging-issues.py      # staging-issues 用の JSON を作る（gh を使う）
+    build-insights-sources.py    # QA Insights 用の 2 つのファイルを作る（標準ライブラリのみ）
   next-article-share-app/
     regression-result/index.html # Artifact のページの控え
     staging-issues/index.html
     qa-decision/index.html
-  tests/                         # 上の 3 つのテスト（入力の例は tests/fixtures/）
+  insights/
+    sources/index.html           # QA Insights のページの控え（アプリに依存しない）
+  tests/                         # 上の 4 つのテスト（入力の例は tests/fixtures/。insights は tests/fixtures/insights/）
   out/                           # スクリプトの出力（git 管理外）
 ```
