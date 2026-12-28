@@ -10,5 +10,8 @@
 | `registry/auth/TEST_CASE_ID_REGISTRY.md` | `test-management/<機能>/TEST_CASE_ID_REGISTRY.md` |
 | `priority-table.md` | `risk/<アプリ>/priority-table.md`（4 章だけを読む） |
 | `issues.json` | `gh issue list --json ...` の出力 |
+| `insights/sources.md` | `insights/industry/sources.md`（知らない見出し・入れなかったもの・参考の表・休止・古い確認日を含む） |
+| `insights/2026/2026-12.md` | `insights/industry/YYYY/YYYY-MM.md`（月ごとのまとめ） |
+| `insights/2026/README.md` | 月ごとのまとめではないファイル（読まないことを確かめる） |
 
 値を変えるときは、テストの期待値も同じ PR で直す。
