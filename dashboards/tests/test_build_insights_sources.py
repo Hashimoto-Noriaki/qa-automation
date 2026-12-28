@@ -125,6 +125,39 @@ class ArticlesTest(unittest.TestCase):
         self.assertEqual(self.articles["Google: 安全な既定値"]["next_kind"], "何もしない")
 
 
+class ParseTest(unittest.TestCase):
+    """PR #155 の CodeRabbit の指摘。"""
+
+    def test_セルの中のエスケープしたパイプは区切りにしない(self):
+        self.assertEqual(mod.split_row(r"| Alpha \| Beta | <https://a.example.com/> | 休止 |"), ["Alpha | Beta", "<https://a.example.com/>", "休止"])
+
+    def test_パイプを含む名前でも列がずれない(self):
+        text = "\n".join([
+            "## 日本",
+            "",
+            "| 情報源 | URL | 種類 | 頻度 | なぜ見るか | 状態 | 確認 |",
+            "| --- | --- | --- | --- | --- | --- | --- |",
+            r"| Alpha \| Beta | <https://a.example.com/> | 技術記事 | 毎月 | メモ | 休止 | 未確認 |",
+        ])
+        row = mod.parse_sources(text)[0]
+        self.assertEqual((row["name"], row["status"], row["confirmed_raw"]), ("Alpha | Beta", "休止", "未確認"))
+        row["confirmed_date"], row["confirm_marks"] = mod.confirm_info(row["confirmed_raw"])
+        self.assertEqual(mod.next_read_reasons(row, TODAY, 6), [])
+
+    def test_山括弧の_URL_は中の閉じ括弧を残す(self):
+        self.assertEqual(mod.first_url("<https://example.com/post_(QA)> （題）"), "https://example.com/post_(QA)")
+
+    def test_裸の_URL_は対応の取れた閉じ括弧を残す(self):
+        self.assertEqual(mod.first_url("見て https://example.com/post_(QA) と"), "https://example.com/post_(QA)")
+
+    def test_Markdown_のリンクの閉じ括弧は外す(self):
+        self.assertEqual(mod.first_url("[記事](https://example.com/a) を読む"), "https://example.com/a")
+        self.assertEqual(mod.first_url("[記事](https://example.com/post_(QA)) を読む"), "https://example.com/post_(QA)")
+
+    def test_全角の閉じ括弧では止まる(self):
+        self.assertEqual(mod.first_url("（https://example.com/a）"), "https://example.com/a")
+
+
 class MonthsBetweenTest(unittest.TestCase):
     def test_暦の月で数える(self):
         self.assertEqual(mod.months_between(dt.date(2025, 11, 1), dt.date(2026, 12, 28)), 13)

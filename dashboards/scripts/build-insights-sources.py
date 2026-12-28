@@ -71,15 +71,23 @@ COLUMNS = {
 UNREAD_MARKS = ("未確認", "題・日付のみ", "目次のみ", "検索のみ")
 OTHER_MARKS = ("URL 変更", "更新が止まっている")
 
-URL_RE = re.compile(r"https?://[^\s<>)）]+")
+# <https://...> の形は > まで取る。裸の URL は空白・山括弧・全角の閉じ括弧で止め、末尾の ) は対応が取れていないものだけ外す
+ANGLE_URL_RE = re.compile(r"<(https?://[^\s<>]+)>")
+URL_RE = re.compile(r"https?://[^\s<>）]+")
+CELL_SPLIT_RE = re.compile(r"(?<!\\)\|")
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 ISSUE_RE = re.compile(r"#(\d+)")
 MONTH_FILE_RE = re.compile(r"^(\d{4})-(\d{2})\.md$")
 
 
 def split_row(line: str) -> list[str]:
-    cells = line.strip().strip("|").split("|")
-    return [c.strip() for c in cells]
+    """表の 1 行をセルに分ける。セルの中の \\| は区切りにせず | に戻す。"""
+    body = line.strip()
+    if body.startswith("|"):
+        body = body[1:]
+    if body.endswith("|") and not body.endswith("\\|"):
+        body = body[:-1]
+    return [c.strip().replace("\\|", "|") for c in CELL_SPLIT_RE.split(body)]
 
 
 def is_divider(cells: list[str]) -> bool:
@@ -87,8 +95,17 @@ def is_divider(cells: list[str]) -> bool:
 
 
 def first_url(text: str) -> str | None:
-    m = URL_RE.search(text)
-    return m.group(0) if m else None
+    angle = ANGLE_URL_RE.search(text)
+    bare = URL_RE.search(text)
+    if angle and (not bare or angle.start(1) <= bare.start()):
+        return angle.group(1)
+    if not bare:
+        return None
+    url = bare.group(0)
+    # [題](https://...) の閉じ括弧のように、URL の中で開いていない ) は末尾から外す
+    while url.endswith(")") and url.count(")") > url.count("("):
+        url = url[:-1]
+    return url
 
 
 def parse_sources(text: str) -> list[dict]:

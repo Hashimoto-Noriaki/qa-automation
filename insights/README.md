@@ -39,7 +39,7 @@ insights/
 | 場所 | 置くもの |
 | --- | --- |
 | `FEEDBACK.md` | 1 件ずつの気づき・感想・ふりかえり・AI への指摘（これまでどおり） |
-| `dashboards/` | テストの結果やリリースの判断の数字を見る。この `insights/` の情報源と記事も、ダッシュボードの QA Insights で絞り込んで見られる（正本はここの Markdown。#135） |
+| `dashboards/` | テストの結果やリリースの判断の数字を見る。`insights/industry/` の情報源（`sources.md`）と月ごとのまとめの記事も、ダッシュボードの QA Insights で絞り込んで見られる（正本はここの Markdown。`security/` とアプリごとのテーマのファイルは載せていない。#135） |
 | アプリの GitHub Issue | バグ |
 | `insights/` | 外のサイトの資料。要点と、このリポジトリ・アプリへの関係と次の行動を書く |
 

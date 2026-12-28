@@ -187,6 +187,7 @@
           <option value="比べる表">比べる表</option>
           <option value="様子を見る">様子を見る</option>
           <option value="何もしない">何もしない</option>
+          <option value="そのほか">そのほか</option>
         </select>
       </label>
       <label for="qi-a-q">題で探す
@@ -248,9 +249,9 @@
   dash.calc('action_counts', {
     inputs: ['articles'],
     title: '次の行動の種類ごとの記事の数',
-    description: '月ごとのまとめの「次の行動」を 5 つの種類に分けて数える',
+    description: '月ごとのまとめの「次の行動」を 6 つの種類（どれにも当たらないものは「そのほか」）に分けて数える',
     fn: (articles) => {
-      const kinds = ['Issue・コメント', '直す', '比べる表', '様子を見る', '何もしない'];
+      const kinds = ['Issue・コメント', '直す', '比べる表', '様子を見る', '何もしない', 'そのほか'];
       return kinds.map((next_kind) => ({ next_kind, count: articles.filter((a) => a.next_kind === next_kind).length }));
     },
   });
