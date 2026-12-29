@@ -19,7 +19,7 @@
 
 | ダッシュボード | 見るもの | 元のデータ | 更新 | 状態 |
 | --- | --- | --- | --- | --- |
-| [QA Insights](https://claude.ai/artifact/4NV2XhWdP6dakYPyLFTXrW) | QA の業界の情報源（日本・海外の情報源・会社・定番の資料・個人）と、月ごとのまとめの記事。種類・地域・分類・次の行動で絞り込み、次に読む候補（未確認・本文を読んでいない・確認から 6 か月）を出す | `insights/industry/sources.md`・`insights/industry/YYYY/YYYY-MM.md` | 手動（[手順](#qa-insights-の更新)） | ✅ |
+| [QA Insights](https://claude.ai/artifact/4NV2XhWdP6dakYPyLFTXrW) | QA の業界の情報源（日本・海外の情報源・会社・定番の資料・個人）と、月ごとのまとめの記事。上の切り替えで日本と海外を分けて見る。種類・分類・次の行動で絞り込み、次に読む候補（未確認・本文を読んでいない・確認から 6 か月）を出す | `insights/industry/sources.md`・`insights/industry/YYYY/YYYY-MM.md` | 手動（[手順](#qa-insights-の更新)） | ✅ |
 
 ## regression-result の更新
 
