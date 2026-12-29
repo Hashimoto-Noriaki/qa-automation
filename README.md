@@ -20,6 +20,19 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 
 最新の内容は台帳を見る（閲覧には claude.ai へのサインインが必要）。運用ルールと、ケース ID と自動テストの対応表（registry）は [`e2e/playwright-next-article-share-app/test-management/`](e2e/playwright-next-article-share-app/test-management/README.md)。
 
+> ## 👉 [QA Insights を開く](https://claude.ai/artifact/4NV2XhWdP6dakYPyLFTXrW)
+>
+> 日本と海外の QA の情報源と、月ごとに読んだ記事をまとめたページです。業界の動きを追い、読んだ記事をこのリポジトリの Issue・運用の修正につなげています。
+
+| 画面 | できること |
+| --- | --- |
+| 日本 / 海外の切り替え | ページ全体を、日本か海外の情報だけにする |
+| 次に読む候補 | 本文を読んでいない・確認から 6 か月たった情報源を出す |
+| 種類ごとの情報源・記事の次の行動 | 情報源の種類（情報源・会社・定番の資料・個人）の数と、読んだ記事を何につなげたか（Issue・比較表・運用の修正など）のグラフ |
+| 情報源の一覧・記事の一覧 | 種類・分類・次の行動で絞り込み、名前や題で探す |
+
+正本は [`insights/industry/`](insights/industry)（情報源の一覧 `sources.md` と月ごとのまとめ）。ページのデータを作るスクリプトとページの控えは [`dashboards/`](dashboards/README.md)。
+
 ## 対象環境
 
 | 環境 | URL | 流すテスト |
@@ -97,7 +110,13 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 - ステージング環境が誰でもアクセスできる状態（検索エンジンへの登録、第三者の利用）になっていることに気づき、対応案をつけて Issue を起票した（[next-article-share-app#526](https://github.com/Hashimoto-Noriaki/next-article-share-app/issues/526)）
 - バグとまでは言えない気づき（UX・アクセシビリティ・文言）や、テスト運用のふりかえりは [`FEEDBACK.md`](FEEDBACK.md) に集めている
 
-### 6. セキュリティテストへの取り組み（計画段階）
+### 6. 業界の情報を集め、自分の運用の改善につなげる
+
+- 日本と海外の QA の情報源（カンファレンス・テックブログ・会社・定番の資料・個人）を 71 件選び、発信の量・最新の記事・確認した日を管理している（[`insights/industry/sources.md`](insights/industry/sources.md)）
+- 読んだ記事は月ごとに要点をまとめ、「次の行動」（Issue にする・比較表に足す・運用を直す・様子を見る）まで決める。2026-12 は 36 本を読み、7 本がこのリポジトリの Issue・コメント・運用の修正につながった
+- 情報源と記事は [QA Insights](https://claude.ai/artifact/4NV2XhWdP6dakYPyLFTXrW) で日本と海外に分けて見られる。確認から 6 か月たった情報源や、本文を読んでいない情報源を「次に読む候補」として出す
+
+### 7. セキュリティテストへの取り組み（計画段階）
 
 - API への攻撃を自動で行うツールと、LLM の入出力を評価するツールについて、QA に取り込めるかを評価する計画を立てた（[`poc/docs/`](poc/docs)）
 - 対象は自分で用意したローカルの練習用アプリに限定し、既知の脆弱性リストを正解にして検出率と誤検知を採点する
