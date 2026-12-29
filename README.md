@@ -97,20 +97,27 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 - ステージング環境が誰でもアクセスできる状態（検索エンジンへの登録、第三者の利用）になっていることに気づき、対応案をつけて Issue を起票した（[next-article-share-app#526](https://github.com/Hashimoto-Noriaki/next-article-share-app/issues/526)）
 - バグとまでは言えない気づき（UX・アクセシビリティ・文言）や、テスト運用のふりかえりは [`FEEDBACK.md`](FEEDBACK.md) に集めている
 
-### 6. セキュリティテストへの取り組み（計画段階）
+### 6. 業界の情報を集め、自分の運用の改善につなげる
+
+- 日本と海外の QA の情報源（カンファレンス・テックブログ・会社・定番の資料・個人）を 71 件選び、発信の量・最新の記事・確認した日を管理している（[`insights/industry/sources.md`](insights/industry/sources.md)）
+- 読んだ記事は月ごとに要点をまとめ、「次の行動」（Issue にする・比較表に足す・運用を直す・様子を見る）まで決める。2026-12 は 36 本を読み、7 本がこのリポジトリの Issue・コメント・運用の修正につながった
+- 情報源と記事は [QA Insights](https://claude.ai/artifact/4NV2XhWdP6dakYPyLFTXrW) で日本と海外に分けて見られる。確認から 6 か月たった情報源や、本文を読んでいない情報源を「次に読む候補」として出す
+
+### 7. セキュリティテストへの取り組み（計画段階）
 
 - API への攻撃を自動で行うツールと、LLM の入出力を評価するツールについて、QA に取り込めるかを評価する計画を立てた（[`poc/docs/`](poc/docs)）
 - 対象は自分で用意したローカルの練習用アプリに限定し、既知の脆弱性リストを正解にして検出率と誤検知を採点する
 
 ## ダッシュボード
 
-テストの結果と、リリースしてよいかの判断の材料を見る場所（[#23](https://github.com/Hashimoto-Noriaki/qa-automation/issues/23)）。claude.ai の Artifact に置いていて、閲覧には claude.ai へのサインインと共有が必要。一覧・更新の手順・データを作るスクリプトは [`dashboards/`](dashboards/README.md)。
+テストの結果と、リリースしてよいかの判断の材料、集めた業界の情報を見る場所（[#23](https://github.com/Hashimoto-Noriaki/qa-automation/issues/23)）。claude.ai の Artifact に置いていて、閲覧には claude.ai へのサインインと共有が必要。一覧・更新の手順・データを作るスクリプトは [`dashboards/`](dashboards/README.md)。
 
 | ダッシュボード | 見るもの | 状態 |
 | --- | --- | --- |
 | [Regression Result](https://claude.ai/artifact/9NU8tDbKgK2crcvgjqz9zb) | ステージングでの自動テストの結果を、台帳の優先度（P1〜P3）・リスク優先度（R1〜R4）・機能ごとに見る。P1 の NG の件数 | ✅ |
 | [Staging Issues](https://claude.ai/artifact/NKigxnkTKcac5GRmw5ukDB) | ステージングで見つかったアプリの不具合（GitHub Issue の `found-in-stg` ラベル）の件数・未解決の P1・閉じるまでの時間 | ✅ |
 | [QA Decision](https://claude.ai/artifact/CdLdmgKMX2qAs5bUeBhw7k) | 上の 2 つと `blocker` の Issue を合わせた、リリースの判定の案（No-Go / 判断待ち / Go） | ✅ |
+| [QA Insights](https://claude.ai/artifact/4NV2XhWdP6dakYPyLFTXrW) | QA の業界の情報源と、月ごとに読んだ記事。日本と海外に分けて、次に読む候補と、記事を何につなげたか（次の行動）を見る | ✅ |
 
 ## 進捗（2026-12-06 時点）
 
