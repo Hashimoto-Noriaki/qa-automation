@@ -20,6 +20,19 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 
 最新の内容は台帳を見る（閲覧には claude.ai へのサインインが必要）。運用ルールと、ケース ID と自動テストの対応表（registry）は [`e2e/playwright-next-article-share-app/test-management/`](e2e/playwright-next-article-share-app/test-management/README.md)。
 
+> ## 👉 [QA Insights を開く](https://claude.ai/artifact/4NV2XhWdP6dakYPyLFTXrW)
+>
+> 日本と海外の QA の情報源と、月ごとに読んだ記事をまとめたページです。業界の動きを追い、読んだ記事をこのリポジトリの Issue・運用の修正につなげています。
+
+| 画面 | できること |
+| --- | --- |
+| 日本 / 海外の切り替え | ページ全体を、日本か海外の情報だけにする |
+| 次に読む候補 | 本文を読んでいない・確認から 6 か月たった情報源を出す |
+| 種類ごとの情報源・記事の次の行動 | 情報源の種類（情報源・会社・定番の資料・個人）の数と、読んだ記事を何につなげたか（Issue・比較表・運用の修正など）のグラフ |
+| 情報源の一覧・記事の一覧 | 種類・分類・次の行動で絞り込み、名前や題で探す |
+
+正本は [`insights/industry/`](insights/industry)（情報源の一覧 `sources.md` と月ごとのまとめ）。ページのデータを作るスクリプトとページの控えは [`dashboards/`](dashboards/README.md)。
+
 ## 対象環境
 
 | 環境 | URL | 流すテスト |
@@ -110,14 +123,13 @@ Web アプリ [next-article-share-app](https://github.com/Hashimoto-Noriaki/next
 
 ## ダッシュボード
 
-テストの結果と、リリースしてよいかの判断の材料、集めた業界の情報を見る場所（[#23](https://github.com/Hashimoto-Noriaki/qa-automation/issues/23)）。claude.ai の Artifact に置いていて、閲覧には claude.ai へのサインインと共有が必要。一覧・更新の手順・データを作るスクリプトは [`dashboards/`](dashboards/README.md)。
+テストの結果と、リリースしてよいかの判断の材料を見る場所（[#23](https://github.com/Hashimoto-Noriaki/qa-automation/issues/23)）。claude.ai の Artifact に置いていて、閲覧には claude.ai へのサインインと共有が必要。一覧・更新の手順・データを作るスクリプトは [`dashboards/`](dashboards/README.md)。
 
 | ダッシュボード | 見るもの | 状態 |
 | --- | --- | --- |
 | [Regression Result](https://claude.ai/artifact/9NU8tDbKgK2crcvgjqz9zb) | ステージングでの自動テストの結果を、台帳の優先度（P1〜P3）・リスク優先度（R1〜R4）・機能ごとに見る。P1 の NG の件数 | ✅ |
 | [Staging Issues](https://claude.ai/artifact/NKigxnkTKcac5GRmw5ukDB) | ステージングで見つかったアプリの不具合（GitHub Issue の `found-in-stg` ラベル）の件数・未解決の P1・閉じるまでの時間 | ✅ |
 | [QA Decision](https://claude.ai/artifact/CdLdmgKMX2qAs5bUeBhw7k) | 上の 2 つと `blocker` の Issue を合わせた、リリースの判定の案（No-Go / 判断待ち / Go） | ✅ |
-| [QA Insights](https://claude.ai/artifact/4NV2XhWdP6dakYPyLFTXrW) | QA の業界の情報源と、月ごとに読んだ記事。日本と海外に分けて、次に読む候補と、記事を何につなげたか（次の行動）を見る | ✅ |
 
 ## 進捗（2026-12-06 時点）
 
