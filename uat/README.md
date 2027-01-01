@@ -20,6 +20,7 @@ UAT は単独の工程にせず、ステージングでの「リリース前の�
 | 本番での書き込み | しない（`AGENTS.md` の「本番に向けて書き込み系テストを流さない」）。書き込みが要る TC は本番では「実行不能」にし、根拠にこの決まりを書く |
 | 機能の ON/OFF | 今は無い |
 | ブロッカーの印 | アプリのリポジトリの `blocker` ラベル。ステージングで見つけた不具合には `found-in-stg` も付ける |
+| 不具合の報告の書き方 | [`bug-report.md`](../bug-report.md) の型で書く（題名は `【UAT】`。リグレッションで見つけたものは `【RT】`） |
 | 台帳の優先度・影響度の SV・リスク優先度 | 台帳（[test-management/README.md](../e2e/playwright-next-article-share-app/test-management/README.md) の Artifact）、[影響度リスト](../risk/next-article-share-app/impact-list.tsv)、[リスク優先度の表](../risk/next-article-share-app/priority-table.md) |
 | ブロッカーを判定する人 | 一人で開発しているので、判定の案も確定も開発者本人。案と確定は分けて記録する |
 
