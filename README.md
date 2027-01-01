@@ -170,4 +170,5 @@ Playwright（TypeScript） / claude.ai Artifact（テストケース台帳・ダ
 | [`uat-automation/`](uat-automation) | UAT を自動化する仕組み（録画つきの操作者・判定の印・証跡の振り分けを持つキットと、夜間の自動実行）の設計 |
 | [`insights/`](insights) | 外のサイトから品質改善に使えそうな資料を集める。QA の業界の情報（日本と海外）と、アプリが使っている技術についての資料 |
 | [`FEEDBACK.md`](FEEDBACK.md) | 品質改善と UX の向上の材料。アプリへのバグ未満の気づき・使ってみた感想、導入したものの効果、テスト運用のふりかえり、AI への指摘 |
+| [`bug-report.md`](bug-report.md) | 不具合の報告書の型。どのテストで見つけても同じ形で、環境・ケース ID・再現手順・証跡を書く。AI は下書きまでで、投稿は人がする |
 | [`poc/`](poc) | 外部 E2E の計画書、セキュリティ系ツールの評価計画、エルメの公式 LINE を Maestro で試す PoC の計画 |
