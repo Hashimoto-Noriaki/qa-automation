@@ -115,7 +115,7 @@
 
 | 項目 | 読み替え |
 | --- | --- |
-| 出す先 | アプリのリポジトリ（[next-article-share-app](https://github.com/Hashimoto-Noriaki/next-article-share-app)）の GitHub Issue。このリポジトリには立てない（バグ未満の気づきは [`FEEDBACK.md`](FEEDBACK.md)） |
+| 出す先 | アプリのリポジトリ（[next-article-share-app](https://github.com/Hashimoto-Noriaki/next-article-share-app)）の GitHub Issue。このリポジトリには立てない（バグ未満の気づきは [`FEEDBACK.md`](FEEDBACK.md)）。アプリのリポジトリは公開なので、脆弱性は Issue にせず、非公開の Security Advisory の下書き（Security タブの Advisories）で出す |
 | プロダクト | `【next-article-share-app】` |
 | 環境 | STG は `https://article-share-stg.vercel.app`。本番の URL はリポジトリに置かないので「PROD」とだけ書く |
 | ケース ID | 台帳のケース ID（`AUTH-001`・`ART-008` など）。ダッシュボードの Staging Issues は、本文のケース ID で台帳の優先度・リスク優先度と結びつける |
